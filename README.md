@@ -29,13 +29,6 @@
 
 ---
 
-## Legend
-
-- **CIE** – Continuous Internal Evaluation (marks)
-- **SEE** – Semester End Examination (marks)
-
----
-
 ## Summary Statistics
 
 | Category | Count | Credits | Total Marks |
