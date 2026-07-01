@@ -10,7 +10,7 @@
 | 3 | U23CS703 | Full Stack Web Development | 40 | 60 | 2 |
 | 4 | U23CS704 | Cryptography and Network Security | 40 | 60 | 3 |
 | 5 | --- | Professional Elective – III | 40 | 60 | 3 |
-| 6 | --- | Open Elective-III | 40 | 60 | 3 |
+| 6 | U23CS706 | Data Mining | 40 | 60 | 3 |
 | *Lab Courses* | | | | | |
 | 7 | U23CS7L1 | Deep Learning Technique Lab | 25 | 50 | 1.5 |
 | 8 | U23CS7L2 | Full Stack Web Development Lab | 25 | 50 | 1.5 |
