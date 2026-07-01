@@ -1,15 +1,5 @@
 # Semester 7 - Course Structure
 
-## Overview
-
-| Field | Value |
-|-------|-------|
-| **Total Credits** | 22 |
-| **Total Contact Hours** | 33 |
-| **Total Marks** | 925 |
-
----
-
 ## Course Structure
 
 | S.No | Course Code | Course Title | CIE | SEE | Credits |
