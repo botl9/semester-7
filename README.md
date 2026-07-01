@@ -27,14 +27,3 @@
 | *Project* | | | | | |
 | 9 | U23CS7P1 | Project Work Phase-I | 100 | - | 2 |
 
----
-
-## Summary Statistics
-
-| Category | Count | Credits | Total Marks |
-|----------|-------|---------|-------------|
-| Theory (PCC) | 4 | 12 | 400 |
-| Theory (PEC/OEC) | 2 | 6 | 200 |
-| Lab (PCC) | 2 | 3 | 150 |
-| Project | 1 | 2 | 100 |
-| **TOTAL** | **9** | **22** | **850** |
