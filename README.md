@@ -12,35 +12,27 @@
 
 ## Course Structure
 
-| S.No | Course Code | Category | Course Title | L | T | P/D | Contact Hrs/Week | CIE | SEE | Duration (hrs) | Credits |
-|------|------------|----------|--------------|---|---|-----|------------------|-----|-----|----------------|---------|
-| *Theory Courses* | | | | | | | | | | |
-| 1 | U23CS701 | PCC | Distributed Systems | 2 | 1 | - | 3 | 40 | 60 | 3 | 3 |
-| 2 | U23CS702 | PCC | Deep Learning Technique | 2 | - | - | 3 | 40 | 60 | 3 | 3 |
-| 3 | U23CS703 | PCC | Full Stack Web Development | 2 | - | - | 3 | 40 | 60 | 3 | 2 |
-| 4 | U23CS704 | PCC | Cryptography and Network Security | 2 | 1 | - | 3 | 40 | 60 | 3 | 3 |
-| 5 | --- | PEC | Professional Elective – III | 3 | - | - | 3 | 40 | 60 | 3 | 3 |
-| 6 | --- | OEC | Open Elective-III | 3 | - | - | 3 | 40 | 60 | 3 | 3 |
-| *Lab Courses* | | | | | | | | | | |
-| 7 | U23CS7L1 | PCC | Deep Learning Technique Lab | - | - | 3 | 3 | 25 | 50 | 3 | 1.5 |
-| 8 | U23CS7L2 | PCC | Full Stack Web Development Lab | - | - | 3 | 3 | 25 | 50 | 3 | 1.5 |
-| *Project* | | | | | | | | | | |
-| 9 | U23CS7P1 | PROJ | Project Work Phase-I | - | - | 4 | 4 | 100 | - | - | 2 |
+| S.No | Course Code | Course Title | CIE | SEE | Credits |
+|------|------------|--------------|-----|-----|---------|
+| *Theory Courses* | | | | | |
+| 1 | U23CS701 | Distributed Systems | 40 | 60 | 3 |
+| 2 | U23CS702 | Deep Learning Technique | 40 | 60 | 3 |
+| 3 | U23CS703 | Full Stack Web Development | 40 | 60 | 2 |
+| 4 | U23CS704 | Cryptography and Network Security | 40 | 60 | 3 |
+| 5 | --- | Professional Elective – III | 40 | 60 | 3 |
+| 6 | --- | Open Elective-III | 40 | 60 | 3 |
+| *Lab Courses* | | | | | |
+| 7 | U23CS7L1 | Deep Learning Technique Lab | 25 | 50 | 1.5 |
+| 8 | U23CS7L2 | Full Stack Web Development Lab | 25 | 50 | 1.5 |
+| *Project* | | | | | |
+| 9 | U23CS7P1 | Project Work Phase-I | 100 | - | 2 |
 
 ---
 
 ## Legend
 
-- **L** – Lecture hours per week
-- **T** – Tutorial hours per week
-- **P/D** – Practical/Drawing hours per week
-- **Contact Hrs/Week** – Total contact hours per week
 - **CIE** – Continuous Internal Evaluation (marks)
 - **SEE** – Semester End Examination (marks)
-- **PCC** – Professional Core Course
-- **PEC** – Professional Elective Course
-- **OEC** – Open Elective Course
-- **PROJ** – Project
 
 ---
 
