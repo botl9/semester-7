@@ -27,6 +27,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   context.locals.user = user;
   context.locals.userId = user.id;
+  context.locals.isAdmin = !!user.isAdmin;
 
   return next();
 });
