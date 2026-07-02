@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SubjectProgressCards from '../components/SubjectProgressCards.svelte';
-import SubjectCharts from '../components/SubjectCharts.svelte';
+import PomodoroTimer from '../components/PomodoroTimer.svelte';
 import { db } from '../lib/db';
 import { subjects, assignments, events, surpriseTests } from '../../db/schema';
 import { eq, and, sql } from 'drizzle-orm';
@@ -125,6 +125,6 @@ const upcomingItems = [
 
     <SubjectProgressCards client:idle />
 
-    <SubjectCharts client:visible />
+    <PomodoroTimer client:load />
   </div>
 </BaseLayout>

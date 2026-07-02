@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { db } from '../../lib/db';
+import { pomodoroSessions } from '../../../db/schema';
+import { eq, desc } from 'drizzle-orm';
+
+const userId = Astro.locals.userId;
+
+const sessions = await db.select()
+  .from(pomodoroSessions)
+  .where(eq(pomodoroSessions.userId, userId))
+  .orderBy(desc(pomodoroSessions.completedAt))
+  .limit(500);
+
+const totalSeconds = sessions.reduce((s, r) => s + r.actualSeconds, 0);
+const focusSeconds = sessions.filter(r => r.source === 'focus').reduce((s, r) => s + r.actualSeconds, 0);
+const breakSeconds = sessions.filter(r => r.source === 'break').reduce((s, r) => s + r.actualSeconds, 0);
+
+function fmt(secs: number): string {
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m`;
+}
+
+function dateStr(ts: Date): string {
+  const d = new Date(ts);
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function timeStr(ts: Date): string {
+  const d = new Date(ts);
+  return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+}
+---
+
+<BaseLayout title="Pomodoro History">
+  <div style="max-width:780px;margin:20px auto;">
+    <div class="win-box" style="padding:0;">
+      <div style="background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:4px 8px;font-size:12px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;">
+        <span>Pomodoro History</span>
+        <a href="/dashboard" style="color:#fff;text-decoration:none;font-size:11px;font-weight:normal;">&times;</a>
+      </div>
+
+      <div style="background:#d4d0c8;padding:8px 12px;border-bottom:1px solid #808080;display:flex;gap:16px;font-size:12px;flex-wrap:wrap;">
+        <div><span style="color:#808080;">Total time:</span> <strong>{fmt(totalSeconds)}</strong></div>
+        <div><span style="color:#808080;">Focus:</span> <strong style="color:#000080;">{fmt(focusSeconds)}</strong></div>
+        <div><span style="color:#808080;">Break:</span> <strong style="color:#808000;">{fmt(breakSeconds)}</strong></div>
+        <div><span style="color:#808080;">Sessions:</span> <strong>{sessions.length}</strong></div>
+      </div>
+
+      <div style="padding:12px;">
+        {sessions.length === 0 ? (
+          <div style="text-align:center;padding:24px;font-size:12px;color:#808080;">
+            No sessions yet. Start a Pomodoro timer from the dashboard.
+          </div>
+        ) : (
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:11px;">
+              <thead>
+                <tr>
+                  <th style="background:#000080;color:#fff;padding:4px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Date</th>
+                  <th style="background:#000080;color:#fff;padding:4px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Time</th>
+                  <th style="background:#000080;color:#fff;padding:4px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Topic</th>
+                  <th style="background:#000080;color:#fff;padding:4px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Duration</th>
+                  <th style="background:#000080;color:#fff;padding:4px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Actual</th>
+                  <th style="background:#000080;color:#fff;padding:4px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Type</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sessions.map((s, i) => (
+                  <tr>
+                    <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{dateStr(s.completedAt)}</td>
+                    <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{timeStr(s.completedAt)}</td>
+                    <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{s.topic || '—'}</td>
+                    <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{s.durationMinutes}m</td>
+                    <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{fmt(s.actualSeconds)}</td>
+                    <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''};color:{s.source === 'focus' ? '#000080' : '#808000'};font-weight:bold;">{s.source === 'focus' ? 'Focus' : 'Break'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div style="background:#d4d0c8;border-top:1px solid #fff;padding:3px 8px;font-size:11px;display:flex;justify-content:space-between;">
+        <span style="color:#808080;">{sessions.length} session{sessions.length !== 1 ? 's' : ''}</span>
+        <a href="/dashboard" style="color:#000080;text-decoration:none;">&larr; Dashboard</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

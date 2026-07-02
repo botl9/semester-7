@@ -113,3 +113,13 @@ export const unitTopics = sqliteTable('unit_topics', {
   unitNo: integer('unit_no').notNull(),
   title: text('title').notNull(),
 });
+
+export const pomodoroSessions = sqliteTable('pomodoro_sessions', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id),
+  topic: text('topic'),
+  durationMinutes: integer('duration_minutes').notNull(),
+  actualSeconds: integer('actual_seconds').notNull(),
+  source: text('source', { enum: ['focus', 'break'] }).notNull(),
+  completedAt: integer('completed_at', { mode: 'timestamp' }).notNull(),
+});
