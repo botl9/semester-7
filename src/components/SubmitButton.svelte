@@ -11,9 +11,10 @@
   type="submit"
   class={className}
   onclick={handleClick}
+  aria-busy={loading}
 >
   {#if loading}
-    <span style="margin-right:4px;">...</span>
+    <span style="margin-right:4px;" aria-hidden="true">...</span>
   {/if}
   {@render children?.()}
 </button>

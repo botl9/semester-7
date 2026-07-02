@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /signin
+Disallow: /signup
+
+Sitemap: https://sem7.ufraan.dev/sitemap.xml

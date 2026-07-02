@@ -5,10 +5,15 @@ import Toast from '../components/Toast.svelte';
 import Analytics from '@vercel/analytics/astro';
 export interface Props {
   title?: string;
+  description?: string;
   showNav?: boolean;
   user?: { username: string; isAdmin?: boolean } | null;
 }
-const { title = 'Semester 7', showNav = true, user } = Astro.props;
+const { title = 'Semester 7', description, showNav = true, user } = Astro.props;
+const siteUrl = 'https://sem7.ufraan.dev';
+const fullUrl = `${siteUrl}${Astro.url.pathname}`;
+const siteDescription = description || 'Semester 7 academic dashboard — track assignments, CIE marks, tests and resources.';
+const ogImage = `${siteUrl}/icon-512.png`;
 ---
 
 <!DOCTYPE html>
@@ -16,6 +21,16 @@ const { title = 'Semester 7', showNav = true, user } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={siteDescription} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta property="og:title" content={`${title} - Semester 7`} />
+    <meta property="og:description" content={siteDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={fullUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={`${title} - Semester 7`} />
+    <meta name="twitter:description" content={siteDescription} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <ViewTransitions />
@@ -25,21 +40,23 @@ const { title = 'Semester 7', showNav = true, user } = Astro.props;
   <body>
     {
       showNav && (
-        <div class="nav-wrap" style="background:#000080;color:#ffffff;padding:2px 6px;font-size:12px;font-weight:bold;display:flex;align-items:center;gap:12px;">
-          <span style="display:flex;align-items:center;gap:4px;"><img src="/win95-logo.png" alt="" style="width:20px;height:20px;" /> semester 7</span>
-          {user && (
-            <>
-              <a href="/dashboard" style="color:#ffffff;text-decoration:none;font-size:12px;">Dashboard</a>
-              <a href="/schedule" style="color:#ffffff;text-decoration:none;font-size:12px;">Schedule</a>
-              <div class="nav-right" style="margin-left:auto;display:flex;align-items:center;gap:8px;">
-                <span style="font-size:11px;font-weight:normal;">{user.username}</span>
-                {user.isAdmin && <a href="/admin" style="color:#ffff00;text-decoration:none;font-size:11px;">Admin</a>}
-                <a href="/settings" style="color:#ffffff;text-decoration:none;font-size:11px;">Settings</a>
-                <a href="/signout" style="color:#ffffff;text-decoration:none;font-size:11px;">Sign out</a>
-              </div>
-            </>
-          )}
-        </div>
+        <nav aria-label="Main navigation">
+          <div class="nav-wrap" style="background:#000080;color:#ffffff;padding:2px 6px;font-size:12px;font-weight:bold;display:flex;align-items:center;gap:12px;">
+            <span style="display:flex;align-items:center;gap:4px;"><img src="/win95-logo.png" alt="" style="width:20px;height:20px;" /> semester 7</span>
+            {user && (
+              <>
+                <a href="/dashboard" aria-current={Astro.url.pathname === '/dashboard' ? 'page' : undefined} style="color:#ffffff;text-decoration:none;font-size:12px;">Dashboard</a>
+                <a href="/schedule" aria-current={Astro.url.pathname === '/schedule' ? 'page' : undefined} style="color:#ffffff;text-decoration:none;font-size:12px;">Schedule</a>
+                <div class="nav-right" style="margin-left:auto;display:flex;align-items:center;gap:8px;" role="group" aria-label="User menu">
+                  <span style="font-size:11px;font-weight:normal;">{user.username}</span>
+                  {user.isAdmin && <a href="/admin" style="color:#ffff00;text-decoration:none;font-size:11px;">Admin</a>}
+                  <a href="/settings" style="color:#ffffff;text-decoration:none;font-size:11px;">Settings</a>
+                  <a href="/signout" style="color:#ffffff;text-decoration:none;font-size:11px;">Sign out</a>
+                </div>
+              </>
+            )}
+          </div>
+        </nav>
       )
     }
     <main style="max-width:960px;margin:0 auto;padding:12px 16px;">

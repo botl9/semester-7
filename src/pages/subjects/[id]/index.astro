@@ -95,17 +95,17 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
       {isLab ? (
         <>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <span class="text-sm font-bold">Experiments</span>
+            <h2 style="font-size:0.875rem;font-weight:700;margin:0;">Experiments</h2>
           </div>
           <p style="font-size:11px;color:#808080;margin-bottom:6px;">
             Click to mark each experiment as Learned / Record Written / Observation Written
           </p>
-          <LabExperimentTable experiments={experiments} subjectId={id} client:load />
+          <LabExperimentTable experiments={experiments} subjectId={id} client:idle />
         </>
       ) : (
         <>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <span class="text-sm font-bold">Units</span>
+            <h2 style="font-size:0.875rem;font-weight:700;margin:0;">Units</h2>
           </div>
           {units.length > 0 ? (
             <div style="display:flex;flex-direction:column;gap:6px;">
@@ -129,7 +129,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
     {isLab ? (
       <div class="win-box">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-          <span class="text-sm font-bold">Schedule</span>
+          <h2 style="font-size:0.875rem;font-weight:700;margin:0;">Schedule</h2>
           {isAdmin && <a href={`/events/add?subjectId=${id}`} class="win-button text-xs">+ Add</a>}
         </div>
         <div style="display:flex;flex-direction:column;gap:4px;">
@@ -148,6 +148,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
                   {isAdmin && (
                     <button
                       data-delete-event={s.id}
+                      aria-label={`Delete event: ${s.title}`}
                       style="font-size:11px;color:#ff0000;cursor:pointer;background:none;border:none;padding:0;"
                       onclick="if(confirm('Delete this event?')){fetch('/events/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.deleteEvent})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}"
                     >X</button>
@@ -164,18 +165,18 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
       <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div class="win-box">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <span class="text-sm font-bold">CIE Progress</span>
+            <h2 style="font-size:0.875rem;font-weight:700;margin:0;">CIE Progress</h2>
             <span style="font-size:12px;color:#808080;">{cieComponent.toFixed(1)} / 20</span>
           </div>
           <div style="height:12px;background:#d4d0c8;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;margin-bottom:6px;">
             <div style={`height:100%;width:${(cieComponent / 20) * 100}%;background:#000080;`} />
           </div>
-          <CieEditor subjectId={id} cie1={cie1 ? { marksObtained: cie1.marksObtained } : null} cie2={cie2 ? { marksObtained: cie2.marksObtained } : null} client:load />
+          <CieEditor subjectId={id} cie1={cie1 ? { marksObtained: cie1.marksObtained } : null} cie2={cie2 ? { marksObtained: cie2.marksObtained } : null} client:idle />
         </div>
 
         <div class="win-box">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <span class="text-sm font-bold">Schedule</span>
+            <h2 style="font-size:0.875rem;font-weight:700;margin:0;">Schedule</h2>
             {isAdmin && <a href={`/events/add?subjectId=${id}`} class="win-button text-xs">+ Add</a>}
           </div>
           <div style="display:flex;flex-direction:column;gap:4px;">
@@ -194,6 +195,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
                     {isAdmin && (
                       <button
                         data-delete-event={s.id}
+                        aria-label={`Delete event: ${s.title}`}
                         style="font-size:11px;color:#ff0000;cursor:pointer;background:none;border:none;padding:0;"
                         onclick="if(confirm('Delete this event?')){fetch('/events/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.deleteEvent})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}"
                       >X</button>
@@ -214,19 +216,19 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div class="win-box">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <span class="text-sm font-bold">Assignments</span>
+            <h2 style="font-size:0.875rem;font-weight:700;margin:0;">Assignments</h2>
             <span style="font-size:12px;color:#808080;">Best 2 avg: {bestAssignAvg.toFixed(1)} / 10</span>
           </div>
           <a href={`/assignments/add?subjectId=${id}`} class="win-button text-xs" style="margin-bottom:6px;display:inline-block;">+ Add</a>
           <p style="font-size:11px;color:#808080;margin-bottom:6px;">Toggle status · click values to edit</p>
           <div style="overflow-x:auto;">
-            <AssignmentTable assignments={assignList.map(a => ({...a, dueDate: a.dueDate?.toISOString(), submittedDate: a.submittedDate?.toISOString()}))} subjectId={id} client:load />
+            <AssignmentTable assignments={assignList.map(a => ({...a, dueDate: a.dueDate?.toISOString(), submittedDate: a.submittedDate?.toISOString()}))} subjectId={id} client:idle />
           </div>
         </div>
 
         <div class="win-box">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <span class="text-sm font-bold">Surprise Tests</span>
+            <h2 style="font-size:0.875rem;font-weight:700;margin:0;">Surprise Tests</h2>
             <span style="font-size:12px;color:#808080;">Best 2 avg: {bestTestAvg.toFixed(1)} / 10</span>
           </div>
           <a href={`/tests/add?subjectId=${id}`} class="win-button text-xs" style="margin-bottom:6px;display:inline-block;">+ Add</a>
@@ -255,10 +257,11 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
                           <span style={`font-size:11px;font-weight:bold;${t?.attended ? 'color:#008000;' : 'color:#808080;'}`}>
                             {t?.attended ? 'Done' : '-'}
                           </span>
-                          <TestToggle test={t ? { id: t.id, attended: t.attended, testNo: t.testNo } : null} subjectId={id} client:load />
+                          <TestToggle test={t ? { id: t.id, attended: t.attended, testNo: t.testNo } : null} subjectId={id} client:idle />
                           {t && (
                             <button
                               data-delete-test={t.id}
+                              aria-label={`Delete test ${t.testNo}`}
                               style="font-size:11px;color:#ff0000;cursor:pointer;background:none;border:none;padding:0;"
                               onclick="if(confirm('Delete this test entry?')){fetch('/tests/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.deleteTest})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}"
                             >
@@ -292,7 +295,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
 
     <div class="win-box">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <span class="text-sm font-bold">Topic Videos</span>
+        <h2 style="font-size:0.875rem;font-weight:700;margin:0;">Topic Videos</h2>
         <a href={`/yt-links/add?subjectId=${id}`} class="win-button text-xs">+ Add</a>
       </div>
       {yt.length > 0 ? (
@@ -331,7 +334,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
 
     <div class="win-box">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <span class="text-sm font-bold">Resources</span>
+        <h2 style="font-size:0.875rem;font-weight:700;margin:0;">Resources</h2>
         <a href={`/resources/add?subjectId=${id}`} class="win-button text-xs">+ Add</a>
       </div>
       {res.length > 0 ? (
@@ -365,9 +368,9 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
 
     <div class="win-box">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <span class="text-sm font-bold">Notes</span>
+        <h2 style="font-size:0.875rem;font-weight:700;margin:0;">Notes</h2>
       </div>
-      <NotesEditor subjectId={id} initialContent={note?.content || ''} client:load />
+      <NotesEditor subjectId={id} initialContent={note?.content || ''} client:idle />
     </div>
   </div>
 </BaseLayout>
