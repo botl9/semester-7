@@ -8,3 +8,8 @@ drizzle/
 .auth/
 test-results/
 .DS_Store
+.ocx/
+.opencode/
+install.sh
+.env.local
+.vite/
