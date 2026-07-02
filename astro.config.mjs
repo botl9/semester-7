@@ -2,7 +2,6 @@ import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import vercel from '@astrojs/vercel';
 import AstroPWA from '@vite-pwa/astro';
-import sentry from '@sentry/astro';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
@@ -34,11 +33,6 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
       },
-    }),
-    sentry({
-      project: 'semester-7',
-      org: 'ufraaan',
-      authToken: process.env.SENTRY_AUTH_TOKEN,
     }),
   ],
   output: 'server',
