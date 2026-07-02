@@ -11,6 +11,10 @@
     "test:e2e": "bash tests/run-e2e.sh",
     "test:e2e:ui": "bash tests/run-e2e.sh --ui",
     "test:e2e:debug": "bash tests/run-e2e.sh --debug",
+    "doctor": "bash scripts/doctor.sh",
+    "reset-db": "bash scripts/reset-db.sh",
+    "dev:reset-db": "bash scripts/reset-db.sh && astro dev",
+    "dev:safe": "bash scripts/dev-safe.sh",
     "prepare": "husky"
   },
   "dependencies": {
