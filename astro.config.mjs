@@ -1,6 +1,5 @@
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
-import tailwind from '@astrojs/tailwind';
 import vercel from '@astrojs/vercel';
 import AstroPWA from '@vite-pwa/astro';
 import sentry from '@sentry/astro';
@@ -18,7 +17,6 @@ export default defineConfig({
   },
   integrations: [
     svelte(),
-    tailwind(),
     AstroPWA({
       registerType: 'autoUpdate',
       manifest: {
