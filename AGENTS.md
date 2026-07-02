@@ -59,7 +59,6 @@ No lint or typecheck scripts configured.
 All UI uses Win2k classes from `global.css` and inline styles. **Never add modern Tailwind utility classes** (`rounded-*`, `shadow-*`, `text-muted`, `focus:ring`, `space-y-*`, etc.). Use `style` attributes for spacing/layout.
 
 ## Vercel Deploy
-- Ignored Build Step (`ignore-build.sh`): skips deploy when only `README.md` changes.
 - Build runs Node.js 22 on Vercel (local may use Node 26+).
 
 ## Database
