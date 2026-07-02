@@ -4,6 +4,10 @@ experimentNo: 9
 subjectCode: U23CS7L2
 ---
 
+## Aim
+
+To build a RESTful API using Express.js that serves portfolio data and handles contact form submissions.
+
 ## Introduction
 
 Express.js is a minimal, unopinionated web framework for Node.js. It simplifies routing, middleware integration, request handling, and response formatting. You will build a **RESTful API** for a portfolio that serves projects and handles contact-form submissions using standard HTTP methods and status codes.

@@ -4,6 +4,10 @@ experimentNo: 4
 subjectCode: U23CS7L2
 ---
 
+## Aim
+
+To add interactivity to the portfolio by dynamically managing project cards, toggling themes, and handling user events.
+
 ## Introduction
 
 The Document Object Model (DOM) is a programming interface that represents an

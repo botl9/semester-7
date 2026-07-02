@@ -4,6 +4,10 @@ experimentNo: 13
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To implement a Generative Adversarial Network using TensorFlow/Keras to generate or transform images.
+
 ## Introduction
 
 Generative Adversarial Networks (GANs), introduced by Ian Goodfellow in 2014,

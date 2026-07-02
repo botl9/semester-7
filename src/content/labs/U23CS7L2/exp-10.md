@@ -4,6 +4,10 @@ experimentNo: 10
 subjectCode: U23CS7L2
 ---
 
+## Aim
+
+To connect the Express API to MongoDB Atlas using Mongoose and perform full CRUD operations on Projects and Contact collections.
+
 ## Introduction
 
 MongoDB is a NoSQL document database that stores data in flexible, JSON-like documents. Mongoose is an ODM (Object Data Modelling) library for Node.js that provides schema validation, query building, and model abstraction. In this experiment you will connect the Express API from Experiment 9 to a cloud MongoDB Atlas database and perform full CRUD operations.

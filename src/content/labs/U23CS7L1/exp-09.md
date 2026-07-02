@@ -4,6 +4,10 @@ experimentNo: 9
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To design and implement a CNN using TensorFlow/Keras to classify multi-category JPG images, evaluate accuracy, and predict labels for new images.
+
 ## Introduction
 
 Convolutional Neural Networks (CNNs) are the backbone of modern image

@@ -4,6 +4,10 @@ experimentNo: 7
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To design and implement an LSTM model using TensorFlow/Keras for sequence prediction and evaluate its accuracy.
+
 ## Introduction
 
 Long Short-Term Memory (LSTM) networks, introduced by Hochreiter &

@@ -4,6 +4,10 @@ experimentNo: 1
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To create tensors and perform basic operations such as arithmetic, matrix multiplication, and reshaping.
+
 ## Introduction
 
 Tensors are the fundamental data structure in deep learning — they are

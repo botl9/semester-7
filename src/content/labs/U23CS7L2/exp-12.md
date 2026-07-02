@@ -4,6 +4,10 @@ experimentNo: 12
 subjectCode: U23CS7L2
 ---
 
+## Aim
+
+To deploy the full MERN portfolio application to the cloud and make it publicly accessible.
+
 ## Introduction
 
 Deployment makes your MERN application accessible to anyone on the internet. You will deploy the **Express backend + React frontend** to cloud platforms that offer free tiers, configure environment variables, and ensure the app runs reliably in production.

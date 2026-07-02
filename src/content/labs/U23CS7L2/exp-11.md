@@ -4,6 +4,10 @@ experimentNo: 11
 subjectCode: U23CS7L2
 ---
 
+## Aim
+
+To integrate React, Express, and MongoDB into a single deployable MERN stack application.
+
 ## Introduction
 
 The **MERN** stack (MongoDB, Express, React, Node) is one of the most popular full-stack JavaScript architectures. In this experiment you will combine the React frontend (Experiment 7), Express API (Experiment 9), and MongoDB database (Experiment 10) into a single project with concurrent development, proxy configuration, and a clear client/server separation.

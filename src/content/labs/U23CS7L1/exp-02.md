@@ -4,6 +4,10 @@ experimentNo: 2
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To create tensors and apply split, merge, and statistical operations using PyTorch.
+
 ## Introduction
 
 Tensors are the core data structure in PyTorch. Beyond basic creation and

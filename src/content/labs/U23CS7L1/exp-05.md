@@ -4,6 +4,10 @@ experimentNo: 5
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To design and implement an MLP using TensorFlow/Keras to classify 32×32 images and evaluate its accuracy.
+
 ## Introduction
 
 Image classification is a canonical deep learning task. In this experiment

@@ -4,6 +4,10 @@ experimentNo: 4
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To design, train, and test a Multi-Layer Perceptron on tabular data and compare various activation functions and optimizers using TensorFlow.
+
 ## Introduction
 
 A Multi-Layer Perceptron (MLP) is a feedforward neural network with one or

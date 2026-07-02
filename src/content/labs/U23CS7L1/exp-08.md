@@ -4,6 +4,10 @@ experimentNo: 8
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To design and implement a Gated Recurrent Unit model using TensorFlow/Keras for sequence prediction and evaluate its accuracy.
+
 ## Introduction
 
 Gated Recurrent Units (GRUs) are a type of recurrent neural network (RNN)

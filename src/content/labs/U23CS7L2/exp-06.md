@@ -4,6 +4,10 @@ experimentNo: 6
 subjectCode: U23CS7L2
 ---
 
+## Aim
+
+To fetch live data from a public API using the Fetch API and async/await, and render it on the portfolio page.
+
 ## Introduction
 
 Modern web applications frequently consume data from third-party APIs. The

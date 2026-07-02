@@ -4,6 +4,10 @@ experimentNo: 1
 subjectCode: U23CS7L2
 ---
 
+## Aim
+
+To build a personal portfolio page using HTML with essential tags including images, forms, and tables for displaying skills and ratings.
+
 ## Introduction
 
 HTML (HyperText Markup Language) is the backbone of every web page. It uses

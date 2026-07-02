@@ -4,6 +4,10 @@ experimentNo: 2
 subjectCode: U23CS7L2
 ---
 
+## Aim
+
+To style the portfolio page using CSS with the box model, Flexbox, CSS Grid for a project gallery, and media queries for responsive design.
+
 ## Introduction
 
 CSS (Cascading Style Sheets) controls the visual presentation of HTML. In this

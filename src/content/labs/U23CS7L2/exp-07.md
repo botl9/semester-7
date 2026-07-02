@@ -4,6 +4,10 @@ experimentNo: 7
 subjectCode: U23CS7L2
 ---
 
+## Aim
+
+To rebuild the portfolio as a React application using functional components, props, and hooks such as useState and useEffect.
+
 ## Introduction
 
 React is a declarative, component-based JavaScript library for building user interfaces. Instead of manually manipulating the DOM, you describe what the UI should look like for any given state, and React handles the updates efficiently. In this experiment you will rebuild a personal portfolio site using **functional components**, **JSX**, **props**, **useState**, and **useEffect**.

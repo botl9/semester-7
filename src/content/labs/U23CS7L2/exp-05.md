@@ -4,6 +4,10 @@ experimentNo: 5
 subjectCode: U23CS7L2
 ---
 
+## Aim
+
+To validate the contact form using regex patterns and implement error handling with try-catch blocks.
+
 ## Introduction
 
 Client-side form validation gives the user immediate feedback before data is

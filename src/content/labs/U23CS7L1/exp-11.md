@@ -4,6 +4,10 @@ experimentNo: 11
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To implement classic CNN architectures such as LeNet, AlexNet, and VGG to classify multi-category satellite images and address overfitting or underfitting.
+
 ## Introduction
 
 Classic CNN architectures established the design principles used in modern

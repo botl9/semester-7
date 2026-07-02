@@ -4,6 +4,10 @@ experimentNo: 3
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To design a single-unit perceptron from scratch and classify the Iris dataset without using predefined models.
+
 ## Introduction
 
 The perceptron, introduced by Frank Rosenblatt in 1958, is the simplest

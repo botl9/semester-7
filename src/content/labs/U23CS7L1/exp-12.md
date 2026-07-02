@@ -4,6 +4,10 @@ experimentNo: 12
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To implement an autoencoder using TensorFlow/Keras to remove noise from images.
+
 ## Introduction
 
 An **autoencoder** is a neural network trained to reconstruct its input. It

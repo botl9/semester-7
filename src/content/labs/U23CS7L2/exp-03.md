@@ -4,6 +4,10 @@ experimentNo: 3
 subjectCode: U23CS7L2
 ---
 
+## Aim
+
+To explore JavaScript fundamentals including operators, control flow, arrays, functions, and string manipulation.
+
 ## Introduction
 
 JavaScript is the programming language of the web. It runs in the browser and

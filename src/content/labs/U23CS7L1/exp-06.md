@@ -4,6 +4,10 @@ experimentNo: 6
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To design and implement a simple Recurrent Neural Network using TensorFlow/Keras for sequence prediction and evaluate its accuracy.
+
 ## Introduction
 
 A Recurrent Neural Network (RNN) processes sequential data by maintaining a

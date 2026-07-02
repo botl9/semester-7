@@ -4,6 +4,10 @@ experimentNo: 8
 subjectCode: U23CS7L2
 ---
 
+## Aim
+
+To install Node.js, understand the event loop, create a basic HTTP server, and use core modules like fs and path.
+
 ## Introduction
 
 Node.js is a JavaScript runtime built on Chrome's V8 engine that allows you to run JavaScript on the server. Its asynchronous, event-driven architecture (the **event loop**) makes it ideal for I/O-heavy applications like web servers, APIs, and file-processing tools. In this experiment you will install Node.js, understand the event loop, and build a static file server using core modules.

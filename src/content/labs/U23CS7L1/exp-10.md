@@ -4,6 +4,10 @@ experimentNo: 10
 subjectCode: U23CS7L1
 ---
 
+## Aim
+
+To design and implement a CNN using TensorFlow/Keras to classify multi-category TIFF images, detect overfitting or underfitting, and apply regularization techniques.
+
 ## Introduction
 
 TIFF (Tagged Image File Format) images are commonly used in scientific and
