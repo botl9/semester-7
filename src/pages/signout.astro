@@ -1,0 +1,11 @@
+---
+import { deleteSession } from '../lib/auth';
+
+const sessionId = Astro.cookies.get('session')?.value;
+if (sessionId) {
+  await deleteSession(sessionId);
+}
+
+Astro.cookies.delete('session', { path: '/' });
+return Astro.redirect('/signin');
+---

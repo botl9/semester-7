@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { db } from '../lib/db';
+import { subjects, cieMarks, assignments, surpriseTests, cieSchedule } from '../../db/schema';
+import { eq, and, sql } from 'drizzle-orm';
+
+const userId = Astro.locals.userId;
+
+const allSubjects = await db.select().from(subjects).orderBy(subjects.sortOrder);
+
+const subjectProgress = await Promise.all(
+  allSubjects.map(async (subject) => {
+    const cie = await db.select().from(cieMarks).where(
+      and(eq(cieMarks.userId, userId), eq(cieMarks.subjectId, subject.id))
+    );
+
+    const cie1 = cie.find((c) => c.examNo === 1);
+    const cie2 = cie.find((c) => c.examNo === 2);
+    const cieTotal = (cie1?.marksObtained || 0) + (cie2?.marksObtained || 0);
+    const cieMax = 80;
+
+    const assignList = await db.select().from(assignments).where(
+      and(eq(assignments.userId, userId), eq(assignments.subjectId, subject.id))
+    );
+    const submittedCount = assignList.filter((a) => a.submitted).length;
+    const totalAssignments = assignList.length || 3;
+
+    const tests = await db.select().from(surpriseTests).where(
+      and(eq(surpriseTests.userId, userId), eq(surpriseTests.subjectId, subject.id))
+    );
+    const testsAttended = tests.filter((t) => t.attended).length;
+
+    const schedule = await db.select().from(cieSchedule).where(
+      eq(cieSchedule.subjectId, subject.id)
+    );
+
+    const nextEvent = schedule
+      .filter((s) => new Date(s.date) > new Date())
+      .sort((a, b) => a.date.getTime() - b.date.getTime())[0];
+
+    return { subject, cie1, cie2, cieTotal, submittedCount, totalAssignments, testsAttended, nextEvent };
+  })
+);
+
+const upcomingDeadlines = subjectProgress
+  .filter((s) => s.nextEvent)
+  .sort((a, b) => a.nextEvent!.date.getTime() - b.nextEvent!.date.getTime())
+  .slice(0, 5);
+---
+
+<BaseLayout title="Dashboard" user={Astro.locals.user}>
+  <div class="space-y-8">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">Dashboard</h1>
+        <p class="mt-1 text-sm text-secondary">{subjectProgress.length} subjects · {Astro.locals.user.username}</p>
+      </div>
+      <a
+        href="/marks/add"
+        class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:opacity-90"
+      >
+        + Add Marks
+      </a>
+    </div>
+
+    {
+      upcomingDeadlines.length > 0 && (
+        <div class="rounded-xl border bg-white p-5">
+          <h2 class="mb-3 text-sm font-medium text-primary">Upcoming</h2>
+          <div class="space-y-2">
+            {upcomingDeadlines.map((item) => {
+              const daysLeft = Math.ceil(
+                (item.nextEvent!.date.getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+              );
+              const label = item.nextEvent!.examNo === 'see' ? 'SEE' : `CIE${item.nextEvent!.examNo}`;
+              return (
+                <div class="flex items-center justify-between text-sm">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class={`h-2 w-2 rounded-full ${
+                        daysLeft <= 3 ? 'bg-red-500' : daysLeft <= 14 ? 'bg-amber-500' : 'bg-green-500'
+                      }`}
+                    />
+                    <span class="text-secondary">
+                      {label} <span class="font-medium text-primary">{item.subject.title}</span>
+                    </span>
+                  </div>
+                  <span class="text-xs text-muted">
+                    {daysLeft === 0 ? 'Today' : `${daysLeft}d`} · {item.nextEvent!.date.toLocaleDateString('en-IN')}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )
+    }
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {subjectProgress.map(({ subject, cie1, cie2, cieTotal, submittedCount, totalAssignments, testsAttended }) => (
+        <a
+          href={`/subjects/${subject.id}`}
+          class="group rounded-xl border bg-white p-5 transition-all hover:shadow-sm hover:border-gray-300"
+        >
+          <div class="mb-3 flex items-start justify-between">
+            <div>
+              <span class="text-xs font-medium text-muted">{subject.code}</span>
+              <h3 class="mt-0.5 text-sm font-medium text-primary group-hover:text-accent transition-colors">
+                {subject.title}
+              </h3>
+            </div>
+            <span class="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-muted">{subject.category}</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <div class="mb-1 flex items-center justify-between text-xs">
+                <span class="text-secondary">CIE</span>
+                <span class="text-muted">{cieTotal}/{cieMax}</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-gray-100">
+                <div
+                  class="h-1.5 rounded-full bg-accent transition-all"
+                  style={`width: ${(cieTotal / cieMax) * 100}%`}
+                />
+              </div>
+            </div>
+
+            <div class="flex gap-4 text-xs text-secondary">
+              <span>Assignments: {submittedCount}/{totalAssignments}</span>
+              <span>Tests: {testsAttended}</span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

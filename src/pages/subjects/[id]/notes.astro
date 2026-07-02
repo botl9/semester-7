@@ -1,0 +1,32 @@
+---
+import crypto from 'node:crypto';
+import { db } from '../../../lib/db';
+import { notes } from '../../../../db/schema';
+import { eq, and } from 'drizzle-orm';
+
+const { id } = Astro.params;
+const userId = Astro.locals.userId;
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const content = formData.get('content')?.toString() || '';
+
+  const [existing] = await db.select().from(notes).where(
+    and(eq(notes.userId, userId), eq(notes.subjectId, id))
+  );
+
+  if (existing) {
+    await db.update(notes).set({ content, updatedAt: new Date() }).where(eq(notes.id, existing.id));
+  } else {
+    await db.insert(notes).values({
+      id: crypto.randomUUID(),
+      userId,
+      subjectId: id,
+      content,
+      updatedAt: new Date(),
+    });
+  }
+}
+
+return Astro.redirect(`/subjects/${id}`);
+---

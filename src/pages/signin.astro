@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { authenticateUser, createSession } from '../lib/auth';
+
+let error: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const username = formData.get('username')?.toString() || '';
+  const pin = formData.get('pin')?.toString() || '';
+
+  const user = await authenticateUser(username, pin);
+
+  if (user) {
+    const session = await createSession(user.id);
+    Astro.cookies.set('session', session.id, {
+      path: '/',
+      httpOnly: true,
+      secure: import.meta.env.PROD,
+      sameSite: 'lax',
+      expires: session.expiresAt,
+    });
+    return Astro.redirect('/dashboard');
+  } else {
+    error = 'Invalid username or PIN';
+  }
+}
+---
+
+<BaseLayout showNav={false} title="Sign in">
+  <div class="flex min-h-[80vh] items-center justify-center">
+    <div class="w-full max-w-sm">
+      <h1 class="mb-1 text-2xl font-semibold tracking-tight">semester 7</h1>
+      <p class="mb-8 text-sm text-secondary">Sign in to your dashboard</p>
+
+      <form method="POST" class="space-y-4">
+        {error && <p class="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
+
+        <div>
+          <label for="username" class="mb-1.5 block text-sm font-medium text-primary">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            required
+            autocomplete="username"
+            class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+            placeholder="Your username"
+          />
+        </div>
+
+        <div>
+          <label for="pin" class="mb-1.5 block text-sm font-medium text-primary">PIN</label>
+          <input
+            type="password"
+            id="pin"
+            name="pin"
+            required
+            inputmode="numeric"
+            class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+            placeholder="Your 4-digit PIN"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90"
+        >
+          Sign in
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-xs text-muted">
+        Don't have an account? <a href="/signup" class="text-accent transition-colors hover:text-accent-hover">Sign up</a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+export interface Props {
+  title?: string;
+  showNav?: boolean;
+  user?: { username: string } | null;
+}
+const { title = 'Semester 7', showNav = true, user } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <title>{title} — Semester 7</title>
+  </head>
+  <body class="min-h-screen antialiased">
+    {
+      showNav && (
+        <header class="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-sm">
+          <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
+            <a href="/dashboard" class="text-sm font-semibold tracking-tight text-primary">semester 7</a>
+            <nav class="flex items-center gap-6 text-sm text-secondary">
+              <a href="/dashboard" class="transition-colors hover:text-primary">Dashboard</a>
+              <a href="/schedule" class="transition-colors hover:text-primary">Schedule</a>
+              {user && (
+                <div class="flex items-center gap-3">
+                  <span class="text-xs text-muted">{user.username}</span>
+                  <a
+                    href="/signout"
+                    class="rounded-lg border px-3 py-1.5 text-xs transition-colors hover:bg-gray-50"
+                  >
+                    Sign out
+                  </a>
+                </div>
+              )}
+            </nav>
+          </div>
+        </header>
+      )
+    }
+    <main class="mx-auto max-w-6xl px-6 py-8">
+      <slot />
+    </main>
+  </body>
+</html>

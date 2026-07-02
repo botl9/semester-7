@@ -1,0 +1,61 @@
+---
+import { db } from '../lib/db';
+import { subjects, cieMarks, assignments, surpriseTests, ytLinks, resources } from '../../db/schema';
+import { eq, and } from 'drizzle-orm';
+
+const userId = Astro.locals.userId;
+
+const allSubjects = await db.select().from(subjects).orderBy(subjects.sortOrder);
+
+let csv = 'Subject Code,Subject Title,Credits,Category,CIE1 Marks,CIE1 Max,CIE2 Marks,CIE2 Max,CIE Total,Assignments Submitted,Assignment Marks,Tests Attended\n';
+
+for (const subject of allSubjects) {
+  const cie = await db.select().from(cieMarks).where(
+    and(eq(cieMarks.userId, userId), eq(cieMarks.subjectId, subject.id))
+  );
+  const cie1 = cie.find((c) => c.examNo === 1);
+  const cie2 = cie.find((c) => c.examNo === 2);
+
+  const assignList = await db.select().from(assignments).where(
+    and(eq(assignments.userId, userId), eq(assignments.subjectId, subject.id))
+  );
+  const submittedCount = assignList.filter((a) => a.submitted).length;
+  const assignMarks = assignList.filter((a) => a.marks != null).map((a) => a.marks).join('; ');
+
+  const tests = await db.select().from(surpriseTests).where(
+    and(eq(surpriseTests.userId, userId), eq(surpriseTests.subjectId, subject.id))
+  );
+  const testsAttended = tests.filter((t) => t.attended).length;
+
+  const cie1Marks = cie1?.marksObtained ?? '';
+  const cie1Max = cie1?.maxMarks ?? '';
+  const cie2Marks = cie2?.marksObtained ?? '';
+  const cie2Max = cie2?.maxMarks ?? '';
+  const cieTotal = (cie1?.marksObtained || 0) + (cie2?.marksObtained || 0);
+
+  csv += subject.code + ',"' + subject.title + '",' + subject.credits + ',' + subject.category + ','
+    + cie1Marks + ',' + cie1Max + ',' + cie2Marks + ',' + cie2Max + ','
+    + cieTotal + ',' + submittedCount + ',"' + assignMarks + '",' + testsAttended + '\n';
+}
+
+csv += '\n\nSubject Code,Subject Title,YT Links,Resources\n';
+for (const subject of allSubjects) {
+  const yt = await db.select().from(ytLinks).where(
+    and(eq(ytLinks.userId, userId), eq(ytLinks.subjectId, subject.id))
+  );
+  const res = await db.select().from(resources).where(
+    and(eq(resources.userId, userId), eq(resources.subjectId, subject.id))
+  );
+
+  const ytTitles = yt.map((y) => y.title).join('; ');
+  const resTitles = res.map((r) => r.title).join('; ');
+
+  csv += subject.code + ',"' + subject.title + '","' + ytTitles + '","' + resTitles + '"\n';
+}
+
+const filename = 'semester-7-export-' + new Date().toISOString().split('T')[0] + '.csv';
+Astro.response.headers.set('Content-Type', 'text/csv; charset=utf-8');
+Astro.response.headers.set('Content-Disposition', 'attachment; filename="' + filename + '"');
+---
+
+{csv}

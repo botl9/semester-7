@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { db } from '../lib/db';
+import { cieSchedule, subjects, assignments } from '../../db/schema';
+import { eq, and } from 'drizzle-orm';
+
+const userId = Astro.locals.userId;
+
+const schedule = await db.select({
+  schedule: cieSchedule,
+  subject: subjects,
+}).from(cieSchedule)
+  .innerJoin(subjects, eq(cieSchedule.subjectId, subjects.id))
+  .orderBy(cieSchedule.date);
+
+const userAssignments = await db.select({
+  assignment: assignments,
+  subject: subjects,
+}).from(assignments)
+  .innerJoin(subjects, eq(assignments.subjectId, subjects.id))
+  .where(eq(assignments.userId, userId))
+  .orderBy(assignments.dueDate);
+
+const now = new Date();
+
+const allEvents = [
+  ...schedule.map(({ schedule: s, subject }) => ({
+    date: s.date,
+    label: s.examNo === 'see' ? 'SEE' : `CIE ${s.examNo}`,
+    title: subject.title,
+    code: subject.code,
+    type: 'exam' as const,
+  })),
+  ...userAssignments
+    .filter(({ assignment }) => assignment.dueDate && !assignment.submitted)
+    .map(({ assignment, subject }) => ({
+      date: assignment.dueDate!,
+      label: `Assignment ${assignment.assignmentNo}`,
+      title: subject.title,
+      code: subject.code,
+      type: 'assignment' as const,
+    })),
+].sort((a, b) => a.date.getTime() - b.date.getTime());
+
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const today = new Date();
+const currentMonth = today.getMonth();
+const currentYear = today.getFullYear();
+
+function getMonthEvents(year: number, month: number) {
+  return allEvents.filter((e) => {
+    return e.date.getFullYear() === year && e.date.getMonth() === month;
+  });
+}
+
+function daysInMonth(year: number, month: number) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function firstDayOfMonth(year: number, month: number) {
+  return new Date(year, month, 1).getDay();
+}
+---
+
+<BaseLayout title="Schedule" user={Astro.locals.user}>
+  <div class="space-y-8">
+    <h1 class="text-2xl font-semibold tracking-tight">Schedule</h1>
+
+    <div class="rounded-xl border bg-white p-5">
+      <h2 class="mb-4 text-sm font-medium text-primary">{months[currentMonth]} {currentYear}</h2>
+
+      <div class="grid grid-cols-7 gap-px text-center text-xs">
+        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+          <div class="py-2 text-muted font-medium">{d}</div>
+        ))}
+
+        {Array.from({ length: firstDayOfMonth(currentYear, currentMonth) }).map(() => (
+          <div />
+        ))}
+
+        {Array.from({ length: daysInMonth(currentYear, currentMonth) }).map((_, i) => {
+          const day = i + 1;
+          const date = new Date(currentYear, currentMonth, day);
+          const isToday = date.toDateString() === today.toDateString();
+          const dayEvents = getMonthEvents(currentYear, currentMonth).filter(
+            (e) => e.date.getDate() === day
+          );
+
+          return (
+            <div class={`min-h-[60px] border-t p-1 ${isToday ? 'bg-accent-light' : ''}`}>
+              <span class={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs ${
+                isToday ? 'bg-accent text-white' : 'text-secondary'
+              }`}>
+                {day}
+              </span>
+              {dayEvents.map((e) => (
+                <div class={`mt-0.5 truncate rounded px-1 py-0.5 text-[10px] leading-tight ${
+                  e.type === 'exam'
+                    ? 'bg-red-50 text-red-700'
+                    : 'bg-amber-50 text-amber-700'
+                }`}>
+                  {e.label} · {e.code}
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="rounded-xl border bg-white p-5">
+      <h2 class="mb-3 text-sm font-medium text-primary">Upcoming Events</h2>
+      {allEvents.filter((e) => e.date >= now).length > 0 ? (
+        <div class="space-y-2">
+          {allEvents.filter((e) => e.date >= now).map((e) => {
+            const daysLeft = Math.ceil((e.date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+            return (
+              <div class="flex items-center justify-between rounded-lg border p-3">
+                <div class="flex items-center gap-2.5">
+                  <span class={`h-2 w-2 rounded-full ${daysLeft <= 3 ? 'bg-red-500' : daysLeft <= 14 ? 'bg-amber-500' : 'bg-green-500'}`} />
+                  <div>
+                    <span class="text-sm text-primary">{e.label}</span>
+                    <span class="ml-1.5 text-xs text-muted">{e.code} · {e.title}</span>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs font-medium text-primary">{e.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+                  <p class="text-[10px] text-muted">{daysLeft === 0 ? 'Today' : `${daysLeft} days left`}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <p class="text-xs text-muted">No upcoming events</p>
+      )}
+    </div>
+
+    <div class="rounded-xl border bg-white p-5">
+      <h2 class="mb-3 text-sm font-medium text-primary">Past Events</h2>
+      {allEvents.filter((e) => e.date < now).length > 0 ? (
+        <div class="space-y-2">
+          {allEvents.filter((e) => e.date < now).slice(-10).reverse().map((e) => (
+            <div class="flex items-center justify-between rounded-lg border p-3 opacity-60">
+              <div class="flex items-center gap-2.5">
+                <span class="h-2 w-2 rounded-full bg-gray-300" />
+                <div>
+                  <span class="text-sm text-primary">{e.label}</span>
+                  <span class="ml-1.5 text-xs text-muted">{e.code} · {e.title}</span>
+                </div>
+              </div>
+              <span class="text-xs text-muted">{e.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p class="text-xs text-muted">No past events</p>
+      )}
+    </div>
+  </div>
+</BaseLayout>

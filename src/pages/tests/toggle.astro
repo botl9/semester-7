@@ -1,0 +1,25 @@
+---
+import { db } from '../../lib/db';
+import { surpriseTests } from '../../../db/schema';
+import { eq, and } from 'drizzle-orm';
+
+export const prerender = false;
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const testId = formData.get('testId')?.toString();
+  const subjectId = formData.get('subjectId')?.toString();
+  const userId = Astro.locals.userId;
+
+  if (testId && subjectId) {
+    const [test] = await db.select().from(surpriseTests).where(
+      and(eq(surpriseTests.id, testId), eq(surpriseTests.userId, userId))
+    );
+    if (test) {
+      await db.update(surpriseTests).set({ attended: !test.attended }).where(eq(surpriseTests.id, testId));
+    }
+  }
+
+  return Astro.redirect(`/subjects/${subjectId}`);
+}
+---

@@ -1,0 +1,99 @@
+---
+import crypto from 'node:crypto';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { db } from '../../lib/db';
+import { subjects, cieMarks } from '../../../db/schema';
+import { eq, and } from 'drizzle-orm';
+
+const userId = Astro.locals.userId;
+const allSubjects = await db.select().from(subjects).orderBy(subjects.sortOrder);
+
+let error: string | null = null;
+let success = false;
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const subjectId = formData.get('subjectId')?.toString();
+  const examNo = parseInt(formData.get('examNo')?.toString() || '0');
+  const marksObtained = parseFloat(formData.get('marksObtained')?.toString() || '');
+  const maxMarks = parseFloat(formData.get('maxMarks')?.toString() || '40');
+  const dateStr = formData.get('date')?.toString();
+
+  if (subjectId && examNo && !isNaN(marksObtained) && dateStr) {
+    const [existing] = await db.select().from(cieMarks).where(
+      and(eq(cieMarks.userId, userId), eq(cieMarks.subjectId, subjectId), eq(cieMarks.examNo, examNo))
+    );
+
+    if (existing) {
+      await db.update(cieMarks).set({ marksObtained, maxMarks, date: new Date(dateStr) }).where(eq(cieMarks.id, existing.id));
+    } else {
+      await db.insert(cieMarks).values({
+        id: crypto.randomUUID(),
+        userId,
+        subjectId,
+        examNo,
+        marksObtained,
+        maxMarks,
+        date: new Date(dateStr),
+      });
+    }
+    success = true;
+  } else {
+    error = 'Please fill all required fields';
+  }
+}
+---
+
+<BaseLayout title="Add Marks" user={Astro.locals.user}>
+  <div class="mx-auto max-w-lg">
+    <a href="/dashboard" class="mb-6 inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-secondary">← Dashboard</a>
+    <h1 class="mb-1 text-xl font-semibold tracking-tight">Add CIE Marks</h1>
+    <p class="mb-8 text-sm text-secondary">Record your CIE 1 or CIE 2 marks</p>
+
+    <form method="POST" class="space-y-4">
+      {error && <p class="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
+      {success && <p class="rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-600">Marks saved!</p>}
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-primary">Subject</label>
+        <select name="subjectId" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent">
+          <option value="">Select subject</option>
+          {allSubjects.map((s) => (
+            <option value={s.id}>{s.code} — {s.title}</option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-primary">Exam</label>
+        <select name="examNo" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent">
+          <option value="1">CIE 1</option>
+          <option value="2">CIE 2</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-primary">Marks Obtained</label>
+        <input type="number" name="marksObtained" min="0" max="40" step="0.5" required
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          placeholder="e.g. 35" />
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-primary">Max Marks</label>
+        <input type="number" name="maxMarks" value="40" min="1" step="0.5"
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent" />
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-primary">Date</label>
+        <input type="date" name="date" required
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent" />
+      </div>
+
+      <button type="submit" class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90">
+        Save marks
+      </button>
+    </form>
+  </div>
+</BaseLayout>

@@ -1,0 +1,92 @@
+---
+import crypto from 'node:crypto';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { db } from '../../lib/db';
+import { subjects, resources } from '../../../db/schema';
+
+const userId = Astro.locals.userId;
+const allSubjects = await db.select().from(subjects).orderBy(subjects.sortOrder);
+
+let success = false;
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const subjectId = formData.get('subjectId')?.toString();
+  const title = formData.get('title')?.toString();
+  const type = formData.get('type')?.toString();
+  const url = formData.get('url')?.toString();
+  const description = formData.get('description')?.toString() || null;
+
+  if (subjectId && title && type && url) {
+    await db.insert(resources).values({
+      id: crypto.randomUUID(),
+      userId,
+      subjectId,
+      title,
+      type,
+      url,
+      description,
+      createdAt: new Date(),
+    });
+    success = true;
+  }
+}
+---
+
+<BaseLayout title="Add Resource" user={Astro.locals.user}>
+  <div class="mx-auto max-w-lg">
+    <a href="/dashboard" class="mb-6 inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-secondary">← Dashboard</a>
+    <h1 class="mb-1 text-xl font-semibold tracking-tight">Add Resource</h1>
+    <p class="mb-8 text-sm text-secondary">Save papers, links, docs, or other materials</p>
+
+    <form method="POST" class="space-y-4">
+      {success && <p class="rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-600">Resource added!</p>}
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-primary">Subject</label>
+        <select name="subjectId" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent">
+          <option value="">Select subject</option>
+          {allSubjects.map((s) => (
+            <option value={s.id}>{s.code} — {s.title}</option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-primary">Type</label>
+        <select name="type" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent">
+          <option value="paper">📄 Paper</option>
+          <option value="link">🔗 Link</option>
+          <option value="document">📎 Document</option>
+          <option value="other">📁 Other</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-primary">Title</label>
+        <input type="text" name="title" required
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          placeholder="e.g. Attention is All You Need" />
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-primary">URL</label>
+        <input type="url" name="url" required
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          placeholder="https://arxiv.org/..." />
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-primary">Description (optional)</label>
+        <textarea name="description" rows={2}
+          class="w-full resize-none rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          placeholder="Brief note about this resource"
+        ></textarea>
+      </div>
+
+      <button type="submit" class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90">
+        Add resource
+      </button>
+    </form>
+  </div>
+</BaseLayout>

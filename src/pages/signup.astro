@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { createUser, createSession } from '../lib/auth';
+import { db } from '../lib/db';
+import { users } from '../../db/schema';
+import { eq, sql } from 'drizzle-orm';
+
+let error: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const username = formData.get('username')?.toString().trim() || '';
+  const pin = formData.get('pin')?.toString() || '';
+  const confirmPin = formData.get('confirmPin')?.toString() || '';
+
+  if (!username || username.length < 2) {
+    error = 'Username must be at least 2 characters';
+  } else if (pin.length < 4 || !/^\d+$/.test(pin)) {
+    error = 'PIN must be 4 or more digits';
+  } else if (pin !== confirmPin) {
+    error = 'PINs do not match';
+  } else {
+    const [existing] = await db.select().from(users).where(eq(users.username, username)).limit(1);
+    if (existing) {
+      error = 'Username already taken';
+    } else {
+      const userId = await createUser(username, pin);
+      const session = await createSession(userId);
+      Astro.cookies.set('session', session.id, {
+        path: '/',
+        httpOnly: true,
+        secure: import.meta.env.PROD,
+        sameSite: 'lax',
+        expires: session.expiresAt,
+      });
+      return Astro.redirect('/dashboard');
+    }
+  }
+}
+---
+
+<BaseLayout showNav={false} title="Sign up">
+  <div class="flex min-h-[80vh] items-center justify-center">
+    <div class="w-full max-w-sm">
+      <h1 class="mb-1 text-2xl font-semibold tracking-tight">semester 7</h1>
+      <p class="mb-8 text-sm text-secondary">Create your account</p>
+
+      <form method="POST" class="space-y-4">
+        {error && <p class="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
+
+        <div>
+          <label for="username" class="mb-1.5 block text-sm font-medium text-primary">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            required
+            autocomplete="username"
+            class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+            placeholder="Choose a username"
+          />
+        </div>
+
+        <div>
+          <label for="pin" class="mb-1.5 block text-sm font-medium text-primary">PIN</label>
+          <input
+            type="password"
+            id="pin"
+            name="pin"
+            required
+            inputmode="numeric"
+            minlength={4}
+            class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+            placeholder="4 or more digits"
+          />
+        </div>
+
+        <div>
+          <label for="confirmPin" class="mb-1.5 block text-sm font-medium text-primary">Confirm PIN</label>
+          <input
+            type="password"
+            id="confirmPin"
+            name="confirmPin"
+            required
+            inputmode="numeric"
+            minlength={4}
+            class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+            placeholder="Repeat your PIN"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90"
+        >
+          Create account
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-xs text-muted">
+        Already have an account? <a href="/signin" class="text-accent transition-colors hover:text-accent-hover">Sign in</a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>
