@@ -7,7 +7,11 @@
     "build": "astro build",
     "preview": "astro preview",
     "db:push": "drizzle-kit push",
-    "db:seed": "tsx db/seed.ts"
+    "db:seed": "tsx db/seed.ts",
+    "test:e2e": "bash tests/run-e2e.sh",
+    "test:e2e:ui": "bash tests/run-e2e.sh --ui",
+    "test:e2e:debug": "bash tests/run-e2e.sh --debug",
+    "prepare": "husky"
   },
   "dependencies": {
     "@astrojs/svelte": "^7.0.0",
@@ -26,8 +30,11 @@
     "tailwindcss": "^3.4.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "@types/bcryptjs": "^2.4.6",
     "drizzle-kit": "^0.30.0",
+    "husky": "^9.1.7",
+    "playwright": "^1.61.1",
     "tsx": "^4.19.0"
   }
 }

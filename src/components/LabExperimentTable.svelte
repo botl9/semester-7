@@ -88,7 +88,7 @@
       <tr style="background:#000080;color:#ffffff;text-align:center;">
         <th style="padding:5px 6px;font-weight:bold;width:36px;">#</th>
         <th style="padding:5px 6px;font-weight:bold;text-align:left;">Experiment</th>
-        <th style="padding:5px 6px;font-weight:bold;width:76px;">Learned</th>
+        <th style="padding:5px 6px;font-weight:bold;width:76px;">Understood</th>
         <th style="padding:5px 6px;font-weight:bold;width:80px;">Record</th>
         <th style="padding:5px 6px;font-weight:bold;width:96px;">Observation</th>
         <th style="padding:5px 6px;font-weight:bold;width:80px;">Record PDF</th>
