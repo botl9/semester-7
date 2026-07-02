@@ -196,6 +196,54 @@ async function seed() {
   }]);
   console.log('Seeded lab experiments');
 
+  const twoMonthsAgo = new Date(now);
+  twoMonthsAgo.setMonth(now.getMonth() - 2);
+  const oneMonthAgo = new Date(now);
+  oneMonthAgo.setMonth(now.getMonth() - 1);
+
+  await db.insert(schema.pomodoroSessions).values([{
+    id: crypto.randomUUID(),
+    userId: 'admin-1',
+    topic: 'Studying Distributed Systems',
+    durationMinutes: 25,
+    actualSeconds: 1500,
+    source: 'focus',
+    completedAt: now,
+  }, {
+    id: crypto.randomUUID(),
+    userId: 'admin-1',
+    topic: 'Break',
+    durationMinutes: 5,
+    actualSeconds: 300,
+    source: 'break',
+    completedAt: new Date(now.getTime() + 60000),
+  }, {
+    id: crypto.randomUUID(),
+    userId: 'admin-1',
+    topic: 'Deep Learning revision',
+    durationMinutes: 25,
+    actualSeconds: 1440,
+    source: 'focus',
+    completedAt: oneMonthAgo,
+  }, {
+    id: crypto.randomUUID(),
+    userId: 'admin-1',
+    topic: 'DBMS prep',
+    durationMinutes: 25,
+    actualSeconds: 1380,
+    source: 'focus',
+    completedAt: twoMonthsAgo,
+  }, {
+    id: crypto.randomUUID(),
+    userId: 'user-1',
+    topic: 'Full Stack project',
+    durationMinutes: 25,
+    actualSeconds: 1500,
+    source: 'focus',
+    completedAt: now,
+  }]);
+  console.log('Seeded pomodoro sessions');
+
   client.close();
   console.log('Seed complete');
 }

@@ -32,18 +32,45 @@ function timeStr(ts: Date): string {
   const d = new Date(ts);
   return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
 }
+
+interface MonthGroup {
+  key: string;
+  label: string;
+  sessions: typeof sessions;
+  totalSeconds: number;
+  focusSeconds: number;
+  breakSeconds: number;
+}
+
+const monthMap = new Map<string, MonthGroup>();
+for (const s of sessions) {
+  const d = new Date(s.completedAt);
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const label = d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  let group = monthMap.get(key);
+  if (!group) {
+    group = { key, label, sessions: [], totalSeconds: 0, focusSeconds: 0, breakSeconds: 0 };
+    monthMap.set(key, group);
+  }
+  group.sessions.push(s);
+  group.totalSeconds += s.actualSeconds;
+  if (s.source === 'focus') group.focusSeconds += s.actualSeconds;
+  if (s.source === 'break') group.breakSeconds += s.actualSeconds;
+}
+const groups = [...monthMap.values()].sort((a, b) => b.key.localeCompare(a.key));
 ---
 
 <BaseLayout title="Pomodoro History">
-  <div style="max-width:780px;margin:20px auto;">
+  <div style="max-width:820px;margin:20px auto;">
     <div class="win-box" style="padding:0;">
       <div style="background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:4px 8px;font-size:12px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;">
         <span>Pomodoro History</span>
         <a href="/dashboard" style="color:#fff;text-decoration:none;font-size:11px;font-weight:normal;">&times;</a>
       </div>
 
-      <div style="background:#d4d0c8;padding:8px 12px;border-bottom:1px solid #808080;display:flex;gap:16px;font-size:12px;flex-wrap:wrap;">
-        <div><span style="color:#808080;">Total time:</span> <strong>{fmt(totalSeconds)}</strong></div>
+      <!-- Overall totals -->
+      <div style="background:#d4d0c8;padding:8px 12px;border-bottom:2px solid #808080;display:flex;gap:16px;font-size:12px;flex-wrap:wrap;">
+        <div><span style="color:#808080;">Grand total:</span> <strong>{fmt(totalSeconds)}</strong></div>
         <div><span style="color:#808080;">Focus:</span> <strong style="color:#000080;">{fmt(focusSeconds)}</strong></div>
         <div><span style="color:#808080;">Break:</span> <strong style="color:#808000;">{fmt(breakSeconds)}</strong></div>
         <div><span style="color:#808080;">Sessions:</span> <strong>{sessions.length}</strong></div>
@@ -55,31 +82,45 @@ function timeStr(ts: Date): string {
             No sessions yet. Start a Pomodoro timer from the dashboard.
           </div>
         ) : (
-          <div style="overflow-x:auto;">
-            <table style="width:100%;border-collapse:collapse;font-size:11px;">
-              <thead>
-                <tr>
-                  <th style="background:#000080;color:#fff;padding:4px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Date</th>
-                  <th style="background:#000080;color:#fff;padding:4px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Time</th>
-                  <th style="background:#000080;color:#fff;padding:4px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Topic</th>
-                  <th style="background:#000080;color:#fff;padding:4px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Duration</th>
-                  <th style="background:#000080;color:#fff;padding:4px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Actual</th>
-                  <th style="background:#000080;color:#fff;padding:4px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Type</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sessions.map((s, i) => (
-                  <tr>
-                    <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{dateStr(s.completedAt)}</td>
-                    <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{timeStr(s.completedAt)}</td>
-                    <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{s.topic || '—'}</td>
-                    <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{s.durationMinutes}m</td>
-                    <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{fmt(s.actualSeconds)}</td>
-                    <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''};color:{s.source === 'focus' ? '#000080' : '#808000'};font-weight:bold;">{s.source === 'focus' ? 'Focus' : 'Break'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div>
+            {groups.map((group) => (
+              <div style="margin-bottom:20px;">
+                <!-- Month heading -->
+                <div style="background:#000080;color:#fff;padding:4px 10px;font-size:12px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;">
+                  <span>{group.label}</span>
+                  <span style="font-size:10px;font-weight:normal;">
+                    {fmt(group.focusSeconds)} focus &middot; {fmt(group.breakSeconds)} break &middot; {group.sessions.length} session{group.sessions.length !== 1 ? 's' : ''}
+                  </span>
+                </div>
+
+                <div style="overflow-x:auto;">
+                  <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                    <thead>
+                      <tr>
+                        <th style="background:#d4d0c8;color:#000;padding:3px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Date</th>
+                        <th style="background:#d4d0c8;color:#000;padding:3px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Time</th>
+                        <th style="background:#d4d0c8;color:#000;padding:3px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Topic</th>
+                        <th style="background:#d4d0c8;color:#000;padding:3px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Planned</th>
+                        <th style="background:#d4d0c8;color:#000;padding:3px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Actual</th>
+                        <th style="background:#d4d0c8;color:#000;padding:3px 8px;text-align:left;font-weight:bold;border:1px solid #808080;">Type</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {group.sessions.map((s, i) => (
+                        <tr>
+                          <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{dateStr(s.completedAt)}</td>
+                          <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{timeStr(s.completedAt)}</td>
+                          <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{s.topic || '—'}</td>
+                          <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{s.durationMinutes}m</td>
+                          <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''}">{fmt(s.actualSeconds)}</td>
+                          <td style="padding:3px 8px;border:1px solid #d4d0c8;{i % 2 === 1 ? 'background:#f9f9f9;' : ''};color:{s.source === 'focus' ? '#000080' : '#808000'};font-weight:bold;">{s.source === 'focus' ? 'Focus' : 'Break'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
