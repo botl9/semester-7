@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Semester 7</title>
+    <link>https://sem7.ufraan.dev/</link>
+    <description>Semester 7 academic dashboard — track assignments, CIE marks, surprise tests and resources.</description>
+    <language>en</language>
+    <atom:link href="https://sem7.ufraan.dev/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Semester 7 Dashboard</title>
+      <link>https://sem7.ufraan.dev/</link>
+      <description>Track your subjects, assignments, CIE marks, surprise tests, lab experiments, and resources all in one place.</description>
+    </item>
+  </channel>
+</rss>
