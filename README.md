@@ -52,6 +52,7 @@ windows 2000 looked nice and i miss it. everything runs on
 | hosting | [vercel](https://vercel.com) serverless |
 | auth | bcryptjs (pin hashing) |
 | e2e tests | [playwright](https://playwright.dev) (41 tests, 8 spec files) |
+| architecture | [`architecture.md`](architecture.md) |
 
 ---
 
