@@ -3,6 +3,7 @@ import svelte from '@astrojs/svelte';
 import tailwind from '@astrojs/tailwind';
 import vercel from '@astrojs/vercel';
 import AstroPWA from '@vite-pwa/astro';
+import sentry from '@sentry/astro';
 
 export default defineConfig({
   security: {
@@ -28,6 +29,11 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
       },
+    }),
+    sentry({
+      project: 'semester-7',
+      org: 'ufraaan',
+      authToken: process.env.SENTRY_AUTH_TOKEN,
     }),
   ],
   output: 'server',
