@@ -3,8 +3,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { db } from '../lib/db';
 import { cieSchedule, subjects, assignments } from '../../db/schema';
 import { eq, and } from 'drizzle-orm';
+import {
+  format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, startOfWeek, endOfWeek,
+  addMonths, subMonths, isSameMonth, isToday, isPast, isFuture, differenceInDays,
+  parse, isSameDay,
+} from 'date-fns';
 
 const userId = Astro.locals.userId;
+
+const monthParam = Astro.url.searchParams.get('month');
+const cursor = monthParam ? parse(monthParam, 'yyyy-MM', new Date()) : new Date();
+const monthStart = startOfMonth(cursor);
+const monthEnd = endOfMonth(cursor);
+const calStart = startOfWeek(monthStart, { weekStartsOn: 1 });
+const calEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
+const days = eachDayOfInterval({ start: calStart, end: calEnd });
+
+const prevMonth = format(subMonths(cursor, 1), 'yyyy-MM');
+const nextMonth = format(addMonths(cursor, 1), 'yyyy-MM');
 
 const schedule = await db.select({
   schedule: cieSchedule,
@@ -42,120 +58,132 @@ const allEvents = [
     })),
 ].sort((a, b) => a.date.getTime() - b.date.getTime());
 
-const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const today = new Date();
-const currentMonth = today.getMonth();
-const currentYear = today.getFullYear();
-
-function getMonthEvents(year: number, month: number) {
-  return allEvents.filter((e) => {
-    return e.date.getFullYear() === year && e.date.getMonth() === month;
-  });
+function eventsForDay(day: Date) {
+  return allEvents.filter((e) => isSameDay(e.date, day));
 }
 
-function daysInMonth(year: number, month: number) {
-  return new Date(year, month + 1, 0).getDate();
-}
-
-function firstDayOfMonth(year: number, month: number) {
-  return new Date(year, month, 1).getDay();
-}
+const upcoming = allEvents.filter((e) => isFuture(e.date) || isSameDay(e.date, now));
+const past = allEvents.filter((e) => isPast(e.date) && !isSameDay(e.date, now)).slice(-20);
 ---
 
 <BaseLayout title="Schedule" user={Astro.locals.user}>
   <div class="space-y-8">
-    <h1 class="text-2xl font-semibold tracking-tight">Schedule</h1>
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-semibold tracking-tight">Schedule</h1>
+    </div>
 
-    <div class="rounded-xl border bg-white p-5">
-      <h2 class="mb-4 text-sm font-medium text-primary">{months[currentMonth]} {currentYear}</h2>
+    <div class="rounded-xl border bg-white">
+      <div class="flex items-center justify-between border-b px-6 py-4">
+        <a
+          href={`/schedule?month=${prevMonth}`}
+          class="rounded-lg p-2 text-secondary transition-colors hover:bg-gray-100 hover:text-primary"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <h2 class="text-sm font-semibold text-primary">{format(cursor, 'MMMM yyyy')}</h2>
+        <a
+          href={`/schedule?month=${nextMonth}`}
+          class="rounded-lg p-2 text-secondary transition-colors hover:bg-gray-100 hover:text-primary"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
 
-      <div class="grid grid-cols-7 gap-px text-center text-xs">
-        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-          <div class="py-2 text-muted font-medium">{d}</div>
-        ))}
+      <div class="p-4">
+        <div class="grid grid-cols-7 text-center text-xs font-medium text-secondary mb-2">
+          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
+            <div class="py-2">{d}</div>
+          ))}
+        </div>
 
-        {Array.from({ length: firstDayOfMonth(currentYear, currentMonth) }).map(() => (
-          <div />
-        ))}
+        <div class="grid grid-cols-7 text-center text-sm">
+          {days.map((day) => {
+            const inMonth = isSameMonth(day, cursor);
+            const today = isToday(day);
+            const dayEvents = eventsForDay(day);
 
-        {Array.from({ length: daysInMonth(currentYear, currentMonth) }).map((_, i) => {
-          const day = i + 1;
-          const date = new Date(currentYear, currentMonth, day);
-          const isToday = date.toDateString() === today.toDateString();
-          const dayEvents = getMonthEvents(currentYear, currentMonth).filter(
-            (e) => e.date.getDate() === day
-          );
-
-          return (
-            <div class={`min-h-[60px] border-t p-1 ${isToday ? 'bg-accent-light' : ''}`}>
-              <span class={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs ${
-                isToday ? 'bg-accent text-white' : 'text-secondary'
-              }`}>
-                {day}
-              </span>
-              {dayEvents.map((e) => (
-                <div class={`mt-0.5 truncate rounded px-1 py-0.5 text-[10px] leading-tight ${
-                  e.type === 'exam'
-                    ? 'bg-red-50 text-red-700'
-                    : 'bg-amber-50 text-amber-700'
+            return (
+              <div class={`min-h-[72px] border-t border-r px-1.5 py-1.5 ${!inMonth ? 'opacity-30' : ''} ${getDay(day) === 0 ? 'border-r-0' : ''}`}>
+                <span class={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs ${
+                  today ? 'bg-accent text-white font-semibold' : inMonth ? 'text-primary' : 'text-muted'
                 }`}>
-                  {e.label} · {e.code}
+                  {format(day, 'd')}
+                </span>
+                <div class="mt-1 space-y-0.5">
+                  {dayEvents.slice(0, 2).map((e) => (
+                    <div class={`truncate rounded px-1 py-0.5 text-[10px] leading-tight font-medium ${
+                      e.type === 'exam'
+                        ? 'bg-red-50 text-red-600'
+                        : 'bg-amber-50 text-amber-600'
+                    }`}>
+                      {e.label}
+                    </div>
+                  ))}
+                  {dayEvents.length > 2 && (
+                    <div class="text-[10px] text-muted">+{dayEvents.length - 2} more</div>
+                  )}
                 </div>
-              ))}
-            </div>
-          );
-        })}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
 
-    <div class="rounded-xl border bg-white p-5">
-      <h2 class="mb-3 text-sm font-medium text-primary">Upcoming Events</h2>
-      {allEvents.filter((e) => e.date >= now).length > 0 ? (
+    <div class="rounded-xl border bg-white p-6">
+      <h2 class="mb-4 text-sm font-semibold text-primary">Upcoming</h2>
+      {upcoming.length > 0 ? (
         <div class="space-y-2">
-          {allEvents.filter((e) => e.date >= now).map((e) => {
-            const daysLeft = Math.ceil((e.date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+          {upcoming.map((e) => {
+            const days = differenceInDays(e.date, now);
             return (
-              <div class="flex items-center justify-between rounded-lg border p-3">
-                <div class="flex items-center gap-2.5">
-                  <span class={`h-2 w-2 rounded-full ${daysLeft <= 3 ? 'bg-red-500' : daysLeft <= 14 ? 'bg-amber-500' : 'bg-green-500'}`} />
+              <div class="flex items-center justify-between rounded-lg border p-3.5 transition-colors hover:bg-gray-50">
+                <div class="flex items-center gap-3">
+                  <div class={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
+                    e.type === 'exam' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'
+                  }`}>
+                    {e.type === 'exam' ? 'E' : 'A'}
+                  </div>
                   <div>
-                    <span class="text-sm text-primary">{e.label}</span>
-                    <span class="ml-1.5 text-xs text-muted">{e.code} · {e.title}</span>
+                    <p class="text-sm font-medium text-primary">{e.label} — {e.title}</p>
+                    <p class="text-xs text-secondary">{e.code}</p>
                   </div>
                 </div>
                 <div class="text-right">
-                  <span class="text-xs font-medium text-primary">{e.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
-                  <p class="text-[10px] text-muted">{daysLeft === 0 ? 'Today' : `${daysLeft} days left`}</p>
+                  <p class="text-sm font-medium text-primary">{format(e.date, 'd MMM')}</p>
+                  <p class="text-xs text-muted">
+                    {days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `${days} days`}
+                  </p>
                 </div>
               </div>
             );
           })}
         </div>
       ) : (
-        <p class="text-xs text-muted">No upcoming events</p>
+        <p class="text-sm text-secondary">No upcoming events</p>
       )}
     </div>
 
-    <div class="rounded-xl border bg-white p-5">
-      <h2 class="mb-3 text-sm font-medium text-primary">Past Events</h2>
-      {allEvents.filter((e) => e.date < now).length > 0 ? (
-        <div class="space-y-2">
-          {allEvents.filter((e) => e.date < now).slice(-10).reverse().map((e) => (
-            <div class="flex items-center justify-between rounded-lg border p-3 opacity-60">
-              <div class="flex items-center gap-2.5">
-                <span class="h-2 w-2 rounded-full bg-gray-300" />
+    {past.length > 0 && (
+      <div class="rounded-xl border bg-white p-6">
+        <h2 class="mb-4 text-sm font-semibold text-primary">Past</h2>
+        <div class="space-y-1.5">
+          {past.reverse().map((e) => (
+            <div class="flex items-center justify-between rounded-lg px-3.5 py-2.5 opacity-50 transition-colors hover:opacity-70">
+              <div class="flex items-center gap-3">
+                <div class="flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-xs text-secondary">
+                  {e.type === 'exam' ? 'E' : 'A'}
+                </div>
                 <div>
-                  <span class="text-sm text-primary">{e.label}</span>
-                  <span class="ml-1.5 text-xs text-muted">{e.code} · {e.title}</span>
+                  <p class="text-sm text-primary">{e.label} — {e.title}</p>
+                  <p class="text-xs text-secondary">{e.code}</p>
                 </div>
               </div>
-              <span class="text-xs text-muted">{e.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+              <p class="text-xs text-muted">{format(e.date, 'd MMM')}</p>
             </div>
           ))}
         </div>
-      ) : (
-        <p class="text-xs text-muted">No past events</p>
-      )}
-    </div>
+      </div>
+    )}
   </div>
 </BaseLayout>

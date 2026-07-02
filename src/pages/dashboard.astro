@@ -116,12 +116,12 @@ const upcomingDeadlines = subjectProgress
             <div>
               <div class="mb-1 flex items-center justify-between text-xs">
                 <span class="text-secondary">CIE</span>
-                <span class="text-muted">{cieTotal}/{cieMax}</span>
+                <span class="text-muted">{cieTotal}/80</span>
               </div>
               <div class="h-1.5 rounded-full bg-gray-100">
                 <div
                   class="h-1.5 rounded-full bg-accent transition-all"
-                  style={`width: ${(cieTotal / cieMax) * 100}%`}
+                  style={`width: ${(cieTotal / 80) * 100}%`}
                 />
               </div>
             </div>
