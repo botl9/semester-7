@@ -1,47 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SubjectFilter from '../components/SubjectFilter.svelte';
+import SubjectProgressCards from '../components/SubjectProgressCards.svelte';
 import SubjectCharts from '../components/SubjectCharts.svelte';
 import { db } from '../lib/db';
-import { subjects, cieMarks, assignments, surpriseTests, cieSchedule } from '../../db/schema';
+import { subjects, assignments, cieSchedule } from '../../db/schema';
 import { eq, and, sql } from 'drizzle-orm';
 
 const userId = Astro.locals.userId;
 
-const allSubjects = await db.select().from(subjects).orderBy(subjects.sortOrder);
-
-const subjectProgress = await Promise.all(
-  allSubjects.map(async (subject) => {
-    const cie = await db.select().from(cieMarks).where(
-      and(eq(cieMarks.userId, userId), eq(cieMarks.subjectId, subject.id))
-    );
-
-    const cie1 = cie.find((c) => c.examNo === 1);
-    const cie2 = cie.find((c) => c.examNo === 2);
-    const cieTotal = (cie1?.marksObtained || 0) + (cie2?.marksObtained || 0);
-
-    const assignList = await db.select().from(assignments).where(
-      and(eq(assignments.userId, userId), eq(assignments.subjectId, subject.id))
-    );
-    const submittedCount = assignList.filter((a) => a.submitted).length;
-    const totalAssignments = 3;
-
-    const tests = await db.select().from(surpriseTests).where(
-      and(eq(surpriseTests.userId, userId), eq(surpriseTests.subjectId, subject.id))
-    );
-    const testsAttended = tests.filter((t) => t.attended).length;
-
-    const schedule = await db.select().from(cieSchedule).where(
-      eq(cieSchedule.subjectId, subject.id)
-    );
-
-    const nextEvent = schedule
-      .filter((s) => new Date(s.date) > new Date())
-      .sort((a, b) => a.date.getTime() - b.date.getTime())[0];
-
-    return { subject, cie1, cie2, cieTotal, submittedCount, totalAssignments, testsAttended, nextEvent };
-  })
-);
+const subjectCount = (await db.select({ count: sql<number>`count(*)` }).from(subjects))[0]?.count ?? 0;
 
 const now = new Date();
 const sevenDays = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
@@ -99,7 +66,7 @@ const upcomingItems = [
         <h1 class="text-lg font-bold" style="color:var(--win-title)">Dashboard</h1>
         <p style="font-size:11px;color:#808080;margin-top:2px;">
           Track assignments, CIE marks, surprise tests, and resources across
-          <strong style="color:#000000;"> {subjectProgress.length} subjects</strong>
+          <strong style="color:#000000;"> {subjectCount} subjects</strong>
         </p>
       </div>
       <a href="/marks/add" class="win-button text-xs">+ Add Marks</a>
@@ -136,8 +103,8 @@ const upcomingItems = [
       </div>
     )}
 
-    <SubjectFilter subjects={subjectProgress} client:load />
+    <SubjectProgressCards client:load />
 
-    <SubjectCharts subjects={subjectProgress} client:load />
+    <SubjectCharts client:load />
   </div>
 </BaseLayout>
