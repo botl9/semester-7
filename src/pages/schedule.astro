@@ -72,9 +72,9 @@ const past = allEvents.filter((e) => isPast(e.date) && !isSameDay(e.date, now)).
 
     <div class="win-box">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <a href={`/schedule?month=${prevMonth}`} class="win-button" style="padding:2px 8px;font-size:12px;">◀</a>
+        <a href={`/schedule?month=${prevMonth}`} class="win-button" style="padding:2px 8px;font-size:12px;">Prev</a>
         <h2 style="font-size:13px;font-weight:bold;">{format(cursor, 'MMMM yyyy')}</h2>
-        <a href={`/schedule?month=${nextMonth}`} class="win-button" style="padding:2px 8px;font-size:12px;">▶</a>
+        <a href={`/schedule?month=${nextMonth}`} class="win-button" style="padding:2px 8px;font-size:12px;">Next</a>
       </div>
 
         <div style="overflow-x:auto;">

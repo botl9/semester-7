@@ -13,7 +13,7 @@
   onclick={handleClick}
 >
   {#if loading}
-    <span style="margin-right:4px;">⏳</span>
+    <span style="margin-right:4px;">...</span>
   {/if}
   {@render children?.()}
 </button>

@@ -84,10 +84,10 @@ if (Astro.request.method === 'POST') {
       <div class="mb-3">
         <label class="mb-1 text-xs font-medium">Type</label>
         <select name="type" required class="win-select w-full">
-          <option value="paper" {editRecord?.type === 'paper' ? 'selected' : ''}>📄 Paper</option>
-          <option value="link" {editRecord?.type === 'link' ? 'selected' : ''}>🔗 Link</option>
-          <option value="document" {editRecord?.type === 'document' ? 'selected' : ''}>📎 Document</option>
-          <option value="other" {editRecord?.type === 'other' ? 'selected' : ''}>📁 Other</option>
+          <option value="paper" {editRecord?.type === 'paper' ? 'selected' : ''}>Paper</option>
+          <option value="link" {editRecord?.type === 'link' ? 'selected' : ''}>Link</option>
+          <option value="document" {editRecord?.type === 'document' ? 'selected' : ''}>Document</option>
+          <option value="other" {editRecord?.type === 'other' ? 'selected' : ''}>Other</option>
         </select>
       </div>
 

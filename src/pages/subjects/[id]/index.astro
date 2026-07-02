@@ -96,7 +96,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
             <span class="text-sm font-bold">Experiments</span>
           </div>
           <p style="font-size:11px;color:#808080;margin-bottom:6px;">
-            Click ✓ to mark each experiment as Learned / Record Written / Observation Written
+            Click to mark each experiment as Learned / Record Written / Observation Written
           </p>
           <LabExperimentTable experiments={experiments} subjectId={id} client:load />
         </>
@@ -242,7 +242,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
                               style="font-size:11px;color:#ff0000;cursor:pointer;background:none;border:none;padding:0;"
                               onclick="if(confirm('Delete this test entry?')){fetch('/tests/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.deleteTest})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}"
                             >
-                              ✕
+                              X
                             </button>
                           )}
                         </div>
@@ -283,7 +283,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
             return (
               <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border:1px solid #d4d0c8;">
                 <a href={link.url} target="_blank" rel="noopener noreferrer" style="font-size:12px;flex:1;">
-                  <span>{isSelf ? '🎙' : '🎬'}</span>
+                  {isSelf ? <span style="font-weight:bold;color:#000080;">[Self]</span> : <span style="font-weight:bold;color:#808000;">[YT]</span>}
                   <strong>{link.title}</strong>
                   {link.topic && <span style="color:#808080;"> · {link.topic}</span>}
                   {tags.map((tag) => (
@@ -291,13 +291,13 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
                   ))}
                 </a>
                 <div style="display:flex;gap:4px;">
-                  <a href={`/yt-links/add?subjectId=${id}&edit=${link.id}`} style="font-size:12px;color:#000080;">✏️</a>
+                  <a href={`/yt-links/add?subjectId=${id}&edit=${link.id}`} style="font-size:12px;color:#000080;">[Edit]</a>
                   <button
                     data-delete-yt={link.id}
                     style="font-size:12px;color:#ff0000;cursor:pointer;background:none;border:none;"
                     onclick="if(confirm('Delete this video?')){fetch('/yt-links/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.deleteYt})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}"
                   >
-                    🗑
+                    [Delete]
                   </button>
                 </div>
               </div>
@@ -319,18 +319,20 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
           {res.map((r) => (
             <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border:1px solid #d4d0c8;">
               <a href={r.url} target="_blank" rel="noopener noreferrer" style="font-size:12px;flex:1;">
-                <span>{r.type === 'paper' ? '📄' : r.type === 'link' ? '🔗' : r.type === 'document' ? '📎' : '📁'}</span>
+                <span style={`font-size:10px;font-weight:bold;padding:1px 4px;background:#d4d0c8;margin-right:4px;${
+                  r.type === 'paper' ? 'color:#000080;' : r.type === 'link' ? 'color:#008000;' : r.type === 'document' ? 'color:#808000;' : 'color:#808080;'
+                }`}>{r.type === 'paper' ? 'PDF' : r.type === 'link' ? 'LINK' : r.type === 'document' ? 'DOC' : 'FILE'}</span>
                 <strong>{r.title}</strong>
                 {r.description && <span style="color:#808080;"> · {r.description}</span>}
               </a>
               <div style="display:flex;gap:4px;">
-                <a href={`/resources/add?subjectId=${id}&edit=${r.id}`} style="font-size:12px;color:#000080;">✏️</a>
+                  <a href={`/resources/add?subjectId=${id}&edit=${r.id}`} style="font-size:12px;color:#000080;">[Edit]</a>
                 <button
                   data-delete-res={r.id}
                   style="font-size:12px;color:#ff0000;cursor:pointer;background:none;border:none;"
                   onclick="if(confirm('Delete this resource?')){fetch('/resources/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.deleteRes})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}"
                 >
-                  🗑
+                  [Delete]
                 </button>
               </div>
             </div>

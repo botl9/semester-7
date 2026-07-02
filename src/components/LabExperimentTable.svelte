@@ -61,14 +61,9 @@
     return progress[experimentNo]?.[field] ?? false;
   }
 
-  function statusIcon(experimentNo, field) {
-    if (saving[`${experimentNo}-${field}`]) return '\u23F3';
-    return isChecked(experimentNo, field) ? '\u2713' : '\u2014';
-  }
-
-  function statusColor(experimentNo, field) {
-    if (saving[`${experimentNo}-${field}`]) return '#808080';
-    return isChecked(experimentNo, field) ? '#008000' : '#808080';
+  function statusLabel(experimentNo, field) {
+    if (saving[`${experimentNo}-${field}`]) return '...';
+    return isChecked(experimentNo, field) ? '\u2713' : '';
   }
 
   function resLink(experimentNo, type) {
@@ -110,46 +105,46 @@
           <td style="padding:5px 6px;text-align:center;">
             <button
               onclick={() => toggle(num, 'learned')}
-              style="cursor:pointer;background:none;border:1px solid #808080;border-radius:2px;padding:2px 8px;font-size:12px;color:{statusColor(num, 'learned')};"
+              style="cursor:pointer;width:15px;height:15px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;background:#ffffff;border:2px inset #d4d0c8;font-size:11px;font-weight:bold;color:{isChecked(num, 'learned') ? '#000000' : '#ffffff'};line-height:1;"
             >
-              {statusIcon(num, 'learned')}
+              {statusLabel(num, 'learned')}
             </button>
           </td>
           <td style="padding:5px 6px;text-align:center;">
             <button
               onclick={() => toggle(num, 'recordWritten')}
-              style="cursor:pointer;background:none;border:1px solid #808080;border-radius:2px;padding:2px 8px;font-size:12px;color:{statusColor(num, 'recordWritten')};"
+              style="cursor:pointer;width:15px;height:15px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;background:#ffffff;border:2px inset #d4d0c8;font-size:11px;font-weight:bold;color:{isChecked(num, 'recordWritten') ? '#000000' : '#ffffff'};line-height:1;"
             >
-              {statusIcon(num, 'recordWritten')}
+              {statusLabel(num, 'recordWritten')}
             </button>
           </td>
           <td style="padding:5px 6px;text-align:center;">
             <button
               onclick={() => toggle(num, 'observationWritten')}
-              style="cursor:pointer;background:none;border:1px solid #808080;border-radius:2px;padding:2px 8px;font-size:12px;color:{statusColor(num, 'observationWritten')};"
+              style="cursor:pointer;width:15px;height:15px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;background:#ffffff;border:2px inset #d4d0c8;font-size:11px;font-weight:bold;color:{isChecked(num, 'observationWritten') ? '#000000' : '#ffffff'};line-height:1;"
             >
-              {statusIcon(num, 'observationWritten')}
+              {statusLabel(num, 'observationWritten')}
             </button>
           </td>
           <td style="padding:5px 6px;text-align:center;">
             {#if hasResource(num, 'record')}
-              <a href={resLink(num, 'record')} target="_blank" rel="noopener" style="text-decoration:none;font-size:14px;" title="Record PDF">📄</a>
+              <a href={resLink(num, 'record')} target="_blank" rel="noopener" style="font-size:10px;background:#d4d0c8;padding:1px 5px;border:1px outset #ffffff;text-decoration:none;color:#000080;font-weight:bold;">PDF</a>
             {:else}
-              <span style="color:#d4d0c8;font-size:14px;" title="Not available">📄</span>
+              <span style="font-size:10px;background:#d4d0c8;padding:1px 5px;border:1px inset #ffffff;color:#808080;">PDF</span>
             {/if}
           </td>
           <td style="padding:5px 6px;text-align:center;">
             {#if hasResource(num, 'observation')}
-              <a href={resLink(num, 'observation')} target="_blank" rel="noopener" style="text-decoration:none;font-size:14px;" title="Observation PDF">📄</a>
+              <a href={resLink(num, 'observation')} target="_blank" rel="noopener" style="font-size:10px;background:#d4d0c8;padding:1px 5px;border:1px outset #ffffff;text-decoration:none;color:#000080;font-weight:bold;">PDF</a>
             {:else}
-              <span style="color:#d4d0c8;font-size:14px;" title="Not available">📄</span>
+              <span style="font-size:10px;background:#d4d0c8;padding:1px 5px;border:1px inset #ffffff;color:#808080;">PDF</span>
             {/if}
           </td>
           <td style="padding:5px 6px;text-align:center;">
             {#if sourceCodeUrl(num)}
-              <a href={sourceCodeUrl(num)} target="_blank" rel="noopener" style="text-decoration:none;font-size:14px;" title="Source Code">🔗</a>
+              <a href={sourceCodeUrl(num)} target="_blank" rel="noopener" style="font-size:10px;background:#d4d0c8;padding:1px 5px;border:1px outset #ffffff;text-decoration:none;color:#000080;font-weight:bold;">Code</a>
             {:else}
-              <span style="color:#d4d0c8;font-size:14px;" title="Not available">🔗</span>
+              <span style="font-size:10px;background:#d4d0c8;padding:1px 5px;border:1px inset #ffffff;color:#808080;">Code</span>
             {/if}
           </td>
         </tr>
