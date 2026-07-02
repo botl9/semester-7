@@ -34,6 +34,7 @@ No lint or typecheck scripts configured.
 - **`src/components/Calculator.svelte`** — Basic arithmetic calculator (keyboard + click, inside AppWindow)
 - **`src/components/Notepad.svelte`** — Textarea with localStorage auto-save (500ms debounce), menu bar, status bar
 - **`src/components/AboutSystem.svelte`** — Browser/platform/system info dialog
+- **`src/components/PomodoroTimer.svelte`** — Svelte 5 timer with inline-editable minutes, topic input, start/pause/reset, Web Audio beep, actual elapsed tracking, localStorage persistence, today's stats
 - **Path alias**: `@/*` → `src/*`
 - **License**: AGPL-3.0 (see LICENSE)
 
@@ -59,6 +60,22 @@ No lint or typecheck scripts configured.
 1. Drop PDFs into `public/subjects/U23CS7L1/exp-01/record.pdf` etc.
 2. Edit `public/subjects/U23CS7L1/resources.json` — set `"record": true` and/or paste GitHub URL
 3. Commit and push — users see the links automatically (no db:push needed)
+
+## Utility Scripts
+| Script | Purpose |
+|---|---|
+| `scripts/reset-db.sh` | Drop local DB, push schema, seed data (warns if remote) |
+| `scripts/doctor.sh` | Check Node, bun, env vars, port 4321, DB, subject count |
+| `scripts/dev-safe.sh` | Doctor → reseed if empty → astro dev |
+| `scripts/seed-pomodoro-preview.ts` | Seed 200+ pomodoro sessions across 6 months for preview |
+| `scripts/preview-history.sh` | Generate A4 PDF + full-page screenshot of /pomodoro/history with sample data |
+
+## Pomodoro Timer
+- `pomodoro_sessions` table in `db/schema.ts` (id, userId, topic, durationMinutes, actualSeconds, source, completedAt)
+- API endpoints: `POST /api/pomodoro/save`, `GET /api/pomodoro/history`, `GET /api/pomodoro/stats`
+- Timer on dashboard auto-saves on completion; actual elapsed time excludes pauses
+- History page at `/pomodoro/history` groups sessions by month with per-month totals
+- `scripts/seed-pomodoro-preview.ts` + `scripts/preview-history.sh` generate preview PDF/screenshot
 
 ## Env Requirements
 - `TURSO_DATABASE_URL` (Turso DB URL or `file:./data.db` for local)
@@ -92,7 +109,7 @@ All UI uses Win2k classes from `global.css` and inline styles. **Never add moder
 3. No database changes needed — just commit the `.md` file
 
 ## E2E Testing
-- **Playwright** tests in `tests/e2e/` — 36 tests across 7 spec files (auth, dashboard, landing, subject, schedule, resources, experiment-guides)
+- **Playwright** tests in `tests/e2e/` — 41 tests across 8 spec files (auth, dashboard, landing, subject, schedule, resources, experiment-guides, pomodoro)
 - `tests/run-e2e.sh` orchestrates: create `test.db` → push schema → seed data → start dev server → run tests → cleanup
 - Pre-commit hook (`.husky/pre-commit`) shows 5-second countdown warning, then runs full suite; blocks commit on failure
 - CI (`.github/workflows/ci.yml`) runs tests on push/PR to main using local SQLite (no Turso secrets needed)
@@ -110,3 +127,7 @@ All UI uses Win2k classes from `global.css` and inline styles. **Never add moder
 | `GET /events/add` | Admin-only — add event form |
 | `POST /events/add` | Admin-only — create event |
 | `GET /events/delete` | Admin-only — delete event |
+| `POST /api/pomodoro/save` | JSON — saves a completed pomodoro session |
+| `GET /api/pomodoro/history` | JSON — latest 200 sessions for user |
+| `GET /api/pomodoro/stats` | JSON — aggregate totals for user |
+| `/pomodoro/history` | Month-grouped history page with totals |

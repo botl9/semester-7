@@ -13,3 +13,4 @@ test-results/
 install.sh
 .env.local
 .vite/
+scripts/history-preview.*
