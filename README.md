@@ -1,11 +1,8 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ufraaan/semester-7/main/public/college-building.png">
-  <img src="https://raw.githubusercontent.com/ufraaan/semester-7/main/public/college-building.png" alt="college building" width="100%">
-</picture>
+<img src="https://i.imgur.com/duZ6b1O.png" alt="college building" width="100%">
 
-> a windows 95 flavoured dashboard for your semester.
-> tracks assignments, cie marks, surprise tests, videos, and resources
-> across all your subjects. works on phone too. i think.
+a dashboard for your semester. tracks assignments, cie marks,
+surprise tests, videos, and resources across all your subjects.
+works on phone too. i think.
 
 ---
 
