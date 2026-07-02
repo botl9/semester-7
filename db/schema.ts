@@ -94,6 +94,16 @@ export const notes = sqliteTable('notes', {
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
 });
 
+export const labExperiments = sqliteTable('lab_experiments', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id),
+  subjectId: text('subject_id').notNull().references(() => subjects.id),
+  experimentNo: integer('experiment_no').notNull(),
+  learned: integer('learned', { mode: 'boolean' }).notNull().default(false),
+  recordWritten: integer('record_written', { mode: 'boolean' }).notNull().default(false),
+  observationWritten: integer('observation_written', { mode: 'boolean' }).notNull().default(false),
+});
+
 export const unitTopics = sqliteTable('unit_topics', {
   id: text('id').primaryKey(),
   subjectId: text('subject_id').notNull().references(() => subjects.id),

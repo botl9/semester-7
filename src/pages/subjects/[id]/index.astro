@@ -4,6 +4,7 @@ import TestToggle from '../../../components/TestToggle.svelte';
 import AssignmentTable from '../../../components/AssignmentTable.svelte';
 import CieEditor from '../../../components/CieEditor.svelte';
 import NotesEditor from '../../../components/NotesEditor.svelte';
+import LabExperimentTable from '../../../components/LabExperimentTable.svelte';
 import EmptyState from '../../../components/EmptyState.astro';
 import { getSyllabus } from '../../../data/syllabus';
 import { db } from '../../../lib/db';
@@ -16,39 +17,46 @@ const userId = Astro.locals.userId;
 const [subject] = await db.select().from(subjects).where(eq(subjects.id, id));
 if (!subject) return Astro.redirect('/dashboard');
 
-const cie = await db.select().from(cieMarks).where(
+const syllabusData = getSyllabus(id);
+const units = syllabusData?.units ?? [];
+const experiments = syllabusData?.experiments ?? [];
+const isLab = experiments.length > 0;
+
+const cie = isLab ? [] : await db.select().from(cieMarks).where(
   and(eq(cieMarks.userId, userId), eq(cieMarks.subjectId, id))
 );
-const cie1 = cie.find((c) => c.examNo === 1);
-const cie2 = cie.find((c) => c.examNo === 2);
+const cie1 = cie?.find((c) => c.examNo === 1);
+const cie2 = cie?.find((c) => c.examNo === 2);
 
 const cie1Marks = cie1?.marksObtained ?? null;
 const cie2Marks = cie2?.marksObtained ?? null;
-const cieComponent = cie1Marks != null && cie2Marks != null
-  ? (cie1Marks + cie2Marks) / 2
-  : cie1Marks ?? cie2Marks ?? 0;
+const cieComponent = isLab ? 0 : (
+  cie1Marks != null && cie2Marks != null
+    ? (cie1Marks + cie2Marks) / 2
+    : cie1Marks ?? cie2Marks ?? 0
+);
 
-const assignList = await db.select().from(assignments).where(
+const assignList = isLab ? [] : await db.select().from(assignments).where(
   and(eq(assignments.userId, userId), eq(assignments.subjectId, id))
 ).orderBy(assignments.assignmentNo);
 
-const assignMarks = assignList.filter((a) => a.marks != null).map((a) => a.marks as number);
+const assignMarks = isLab ? [] : assignList.filter((a) => a.marks != null).map((a) => a.marks as number);
 const bestAssignMarks = assignMarks.sort((a, b) => b - a).slice(0, 2);
 const bestAssignAvg = bestAssignMarks.length > 0
   ? bestAssignMarks.reduce((s, m) => s + m, 0) / bestAssignMarks.length
   : 0;
 
-const tests = await db.select().from(surpriseTests).where(
+const tests = isLab ? [] : await db.select().from(surpriseTests).where(
   and(eq(surpriseTests.userId, userId), eq(surpriseTests.subjectId, id))
 ).orderBy(surpriseTests.testNo);
 
-const testMarks = tests.filter((t) => t.marks != null).map((t) => t.marks as number);
+const testMarks = isLab ? [] : tests.filter((t) => t.marks != null).map((t) => t.marks as number);
 const bestTestMarks = testMarks.sort((a, b) => b - a).slice(0, 2);
 const bestTestAvg = bestTestMarks.length > 0
   ? bestTestMarks.reduce((s, m) => s + m, 0) / bestTestMarks.length
   : 0;
 
-const internalTotal = cieComponent + bestAssignAvg + bestTestAvg;
+const internalTotal = isLab ? 0 : cieComponent + bestAssignAvg + bestTestAvg;
 
 const yt = await db.select().from(ytLinks).where(
   and(eq(ytLinks.userId, userId), eq(ytLinks.subjectId, id))
@@ -66,9 +74,6 @@ const schedule = await db.select().from(cieSchedule).where(
   eq(cieSchedule.subjectId, id)
 ).orderBy(cieSchedule.examNo);
 
-const syllabusData = getSyllabus(id);
-const units = syllabusData?.units ?? [];
-
 const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 ---
 
@@ -85,38 +90,41 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
     </div>
 
     <div class="win-box">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <span class="text-sm font-bold">Units</span>
-      </div>
-      {units.length > 0 ? (
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          {units.sort((a, b) => a.unitNo - b.unitNo).map((u) => (
-            <div style="border:1px solid #d4d0c8;padding:5px 7px;font-size:11px;">
-              <span style="color:#000080;font-weight:bold;">Unit {u.unitNo}</span>
-              <span style="display:block;font-weight:bold;margin-top:1px;">{u.title}</span>
-              <div style="margin-top:3px;color:#808080;line-height:1.5;">
-                {u.topics.map((t, i) => <>{i > 0 && <br />}{t}</>)}
-              </div>
-            </div>
-          ))}
-        </div>
+      {isLab ? (
+        <>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span class="text-sm font-bold">Experiments</span>
+          </div>
+          <p style="font-size:11px;color:#808080;margin-bottom:6px;">
+            Click ✓ to mark each experiment as Learned / Record Written / Observation Written
+          </p>
+          <LabExperimentTable experiments={experiments} subjectId={id} client:load />
+        </>
       ) : (
-        <p style="font-size:11px;color:#808080;">Topic list coming soon</p>
+        <>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span class="text-sm font-bold">Units</span>
+          </div>
+          {units.length > 0 ? (
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              {units.sort((a, b) => a.unitNo - b.unitNo).map((u) => (
+                <div style="border:1px solid #d4d0c8;padding:5px 7px;font-size:11px;">
+                  <span style="color:#000080;font-weight:bold;">Unit {u.unitNo}</span>
+                  <span style="display:block;font-weight:bold;margin-top:1px;">{u.title}</span>
+                  <div style="margin-top:3px;color:#808080;line-height:1.5;">
+                    {u.topics.map((t, i) => <>{i > 0 && <br />}{t}</>)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p style="font-size:11px;color:#808080;">Topic list coming soon</p>
+          )}
+        </>
       )}
     </div>
 
-    <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <div class="win-box">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-          <span class="text-sm font-bold">CIE Progress</span>
-          <span style="font-size:12px;color:#808080;">{cieComponent.toFixed(1)} / 20</span>
-        </div>
-        <div style="height:12px;background:#d4d0c8;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;margin-bottom:6px;">
-          <div style={`height:100%;width:${(cieComponent / 20) * 100}%;background:#000080;`} />
-        </div>
-        <CieEditor subjectId={id} cie1={cie1 ? { marksObtained: cie1.marksObtained } : null} cie2={cie2 ? { marksObtained: cie2.marksObtained } : null} client:load />
-      </div>
-
+    {isLab ? (
       <div class="win-box">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
           <span class="text-sm font-bold">Schedule</span>
@@ -143,80 +151,124 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
           )}
         </div>
       </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <div class="win-box">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-          <span class="text-sm font-bold">Assignments</span>
-          <span style="font-size:12px;color:#808080;">Best 2 avg: {bestAssignAvg.toFixed(1)} / 10</span>
+    ) : (
+      <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="win-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span class="text-sm font-bold">CIE Progress</span>
+            <span style="font-size:12px;color:#808080;">{cieComponent.toFixed(1)} / 20</span>
+          </div>
+          <div style="height:12px;background:#d4d0c8;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;margin-bottom:6px;">
+            <div style={`height:100%;width:${(cieComponent / 20) * 100}%;background:#000080;`} />
+          </div>
+          <CieEditor subjectId={id} cie1={cie1 ? { marksObtained: cie1.marksObtained } : null} cie2={cie2 ? { marksObtained: cie2.marksObtained } : null} client:load />
         </div>
-        <a href={`/assignments/add?subjectId=${id}`} class="win-button text-xs" style="margin-bottom:6px;display:inline-block;">+ Add</a>
-        <p style="font-size:11px;color:#808080;margin-bottom:6px;">Toggle status · click values to edit</p>
-        <div style="overflow-x:auto;">
-          <AssignmentTable assignments={assignList.map(a => ({...a, dueDate: a.dueDate?.toISOString(), submittedDate: a.submittedDate?.toISOString()}))} subjectId={id} client:load />
+
+        <div class="win-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span class="text-sm font-bold">Schedule</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            {schedule.length > 0 ? schedule.map((s) => {
+              const days = daysUntil(s.date);
+              const label = s.examNo === 'see' ? 'SEE' : `CIE ${s.examNo}`;
+              return (
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                  <span style="color:#000000;">{label}</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style={`font-size:11px;${
+                      days <= 3 ? 'color:#ff0000;font-weight:bold;' : days <= 14 ? 'color:#808000;' : 'color:#808080;'
+                    }`}>
+                      {days === 0 ? 'Today!' : days < 0 ? `${Math.abs(days)}d ago` : `${days}d`}
+                    </span>
+                    <span style="font-size:11px;color:#808080;">{s.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+                  </div>
+                </div>
+              );
+            }) : (
+              <p style="font-size:11px;color:#808080;">No dates set yet</p>
+            )}
+          </div>
+        </div>
+      </div>
+    )}
+
+    {!isLab && (
+      <>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="win-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span class="text-sm font-bold">Assignments</span>
+            <span style="font-size:12px;color:#808080;">Best 2 avg: {bestAssignAvg.toFixed(1)} / 10</span>
+          </div>
+          <a href={`/assignments/add?subjectId=${id}`} class="win-button text-xs" style="margin-bottom:6px;display:inline-block;">+ Add</a>
+          <p style="font-size:11px;color:#808080;margin-bottom:6px;">Toggle status · click values to edit</p>
+          <div style="overflow-x:auto;">
+            <AssignmentTable assignments={assignList.map(a => ({...a, dueDate: a.dueDate?.toISOString(), submittedDate: a.submittedDate?.toISOString()}))} subjectId={id} client:load />
+          </div>
+        </div>
+
+        <div class="win-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span class="text-sm font-bold">Surprise Tests</span>
+            <span style="font-size:12px;color:#808080;">Best 2 avg: {bestTestAvg.toFixed(1)} / 10</span>
+          </div>
+          <a href={`/tests/add?subjectId=${id}`} class="win-button text-xs" style="margin-bottom:6px;display:inline-block;">+ Add</a>
+          <p style="font-size:11px;color:#808080;margin-bottom:6px;">Toggle status · click marks to edit</p>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;font-size:12px;border-collapse:collapse;">
+              <thead>
+                <tr style="background:#000080;color:#ffffff;text-align:center;">
+                  <th style="padding:4px 4px;font-weight:bold;">#</th>
+                  <th style="padding:4px 4px;font-weight:bold;">Status</th>
+                  <th style="padding:4px 4px;font-weight:bold;">Marks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {['1', '2', '3'].map((num) => {
+                  const t = tests.find((x) => x.testNo === num);
+                  return (
+                    <tr style="border-bottom:1px solid #d4d0c8;">
+                      <td style="padding:4px 4px;font-size:12px;color:#808080;text-align:center;">{num}</td>
+                      <td style="padding:4px 4px;text-align:center;">
+                        <div style="display:flex;align-items:center;justify-content:center;gap:4px;">
+                          <span style={`font-size:11px;font-weight:bold;${t?.attended ? 'color:#008000;' : 'color:#808080;'}`}>
+                            {t?.attended ? 'Done' : '-'}
+                          </span>
+                          <TestToggle test={t ? { id: t.id, attended: t.attended, testNo: t.testNo } : null} subjectId={id} client:load />
+                          {t && (
+                            <button
+                              data-delete-test={t.id}
+                              style="font-size:11px;color:#ff0000;cursor:pointer;background:none;border:none;padding:0;"
+                              onclick="if(confirm('Delete this test entry?')){fetch('/tests/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.deleteTest})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}"
+                            >
+                              ✕
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                      <td style="padding:4px 4px;text-align:center;font-size:12px;">
+                        {t?.marks != null ? `${t.marks}/${t.maxMarks}` : <span style="color:#808080;font-style:italic;">-</span>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <div class="win-box">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-          <span class="text-sm font-bold">Surprise Tests</span>
-          <span style="font-size:12px;color:#808080;">Best 2 avg: {bestTestAvg.toFixed(1)} / 10</span>
-        </div>
-        <a href={`/tests/add?subjectId=${id}`} class="win-button text-xs" style="margin-bottom:6px;display:inline-block;">+ Add</a>
-        <p style="font-size:11px;color:#808080;margin-bottom:6px;">Toggle status · click marks to edit</p>
-        <div style="overflow-x:auto;">
-          <table style="width:100%;font-size:12px;border-collapse:collapse;">
-            <thead>
-              <tr style="background:#000080;color:#ffffff;text-align:center;">
-                <th style="padding:4px 4px;font-weight:bold;">#</th>
-                <th style="padding:4px 4px;font-weight:bold;">Status</th>
-                <th style="padding:4px 4px;font-weight:bold;">Marks</th>
-              </tr>
-            </thead>
-            <tbody>
-              {['1', '2', '3'].map((num) => {
-                const t = tests.find((x) => x.testNo === num);
-                return (
-                  <tr style="border-bottom:1px solid #d4d0c8;">
-                    <td style="padding:4px 4px;font-size:12px;color:#808080;text-align:center;">{num}</td>
-                    <td style="padding:4px 4px;text-align:center;">
-                      <div style="display:flex;align-items:center;justify-content:center;gap:4px;">
-                        <span style={`font-size:11px;font-weight:bold;${t?.attended ? 'color:#008000;' : 'color:#808080;'}`}>
-                          {t?.attended ? 'Done' : '-'}
-                        </span>
-                        <TestToggle test={t ? { id: t.id, attended: t.attended, testNo: t.testNo } : null} subjectId={id} client:load />
-                        {t && (
-                          <button
-                            data-delete-test={t.id}
-                            style="font-size:11px;color:#ff0000;cursor:pointer;background:none;border:none;padding:0;"
-                            onclick="if(confirm('Delete this test entry?')){fetch('/tests/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.deleteTest})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}"
-                          >
-                            ✕
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                    <td style="padding:4px 4px;text-align:center;font-size:12px;">
-                      {t?.marks != null ? `${t.marks}/${t.maxMarks}` : <span style="color:#808080;font-style:italic;">-</span>}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+      <div class="win-box" style="text-align:center;background:#000080;color:#ffffff;padding:8px;">
+        <span style="font-size:14px;font-weight:bold;">
+          Internal Total: {internalTotal.toFixed(1)} / 40
+        </span>
+        <span style="font-size:11px;margin-left:12px;opacity:0.8;">
+          (CIE {cieComponent.toFixed(1)} + AT {bestAssignAvg.toFixed(1)} + ST {bestTestAvg.toFixed(1)})
+        </span>
       </div>
-    </div>
-
-    <div class="win-box" style="text-align:center;background:#000080;color:#ffffff;padding:8px;">
-      <span style="font-size:14px;font-weight:bold;">
-        Internal Total: {internalTotal.toFixed(1)} / 40
-      </span>
-      <span style="font-size:11px;margin-left:12px;opacity:0.8;">
-        (CIE {cieComponent.toFixed(1)} + AT {bestAssignAvg.toFixed(1)} + ST {bestTestAvg.toFixed(1)})
-      </span>
-    </div>
+      </>
+    )}
 
     <div class="win-box">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
