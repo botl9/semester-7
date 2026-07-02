@@ -23,7 +23,7 @@ export function generateSessionToken(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export async function createUser(username: string, pin: string) {
+export async function createUser(username: string, pin: string, isAdmin = false) {
   const pinHash = await hashPin(pin);
   const id = generateId();
 
@@ -31,6 +31,7 @@ export async function createUser(username: string, pin: string) {
     id,
     username,
     pinHash,
+    isAdmin,
     createdAt: new Date(),
   });
 
