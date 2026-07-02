@@ -1,5 +1,8 @@
 ---
 import '../styles/global.css';
+import Calculator from '../components/Calculator.svelte';
+import Notepad from '../components/Notepad.svelte';
+import AboutSystem from '../components/AboutSystem.svelte';
 ---
 
 <!DOCTYPE html>
@@ -71,6 +74,7 @@ import '../styles/global.css';
       }
       @media (max-width: 480px) {
         .desktop-sidebar { display: none !important; }
+        .desktop-apps { display: none !important; }
         .taskbar { display: none !important; }
         .landing-layout { flex-direction: column !important; align-items: center !important; }
         .landing-image { width: 100% !important; max-width: 280px !important; margin-bottom: 8px; }
@@ -92,6 +96,21 @@ import '../styles/global.css';
         <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#000080;margin:0 auto 2px;">P</div>
         <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">Preferences</span>
       </a>
+    </div>
+
+    <div class="desktop-apps" style="position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:10;">
+      <div class="desktop-icon" role="button" tabindex="0" onclick="window.dispatchEvent(new CustomEvent('launch-app',{detail:'calculator'}));document.activeElement?.blur();">
+        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#000080;margin:0 auto 2px;">C</div>
+        <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">Calculator</span>
+      </div>
+      <div class="desktop-icon" role="button" tabindex="0" onclick="window.dispatchEvent(new CustomEvent('launch-app',{detail:'notepad'}));document.activeElement?.blur();">
+        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#000080;margin:0 auto 2px;">N</div>
+        <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">Notepad</span>
+      </div>
+      <div class="desktop-icon" role="button" tabindex="0" onclick="window.dispatchEvent(new CustomEvent('launch-app',{detail:'aboutsystem'}));document.activeElement?.blur();">
+        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#000080;margin:0 auto 2px;">i</div>
+        <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">About System</span>
+      </div>
     </div>
 
     <div id="main-window" style="position:fixed;max-width:560px;width:calc(100vw - 40px);box-shadow:4px 4px 15px rgba(0,0,0,0.4);z-index:10;">
@@ -183,6 +202,10 @@ import '../styles/global.css';
           <div class="start-menu-item" onclick="window.location.href='/settings'" style="padding:4px 12px;font-size:11px;cursor:pointer;">Settings</div>
           <div class="start-menu-item" onclick="window.open('https://github.com/ufraaan/semester-7','_blank')" style="padding:4px 12px;font-size:11px;cursor:pointer;">Help</div>
           <div style="border-top:1px solid #808080;border-bottom:1px solid #ffffff;margin:3px 6px;"></div>
+          <div class="start-menu-item" onclick="document.getElementById('start-menu').style.display='none';window.dispatchEvent(new CustomEvent('launch-app',{detail:'calculator'}));" style="padding:4px 12px;font-size:11px;cursor:pointer;"><span style="color:#000080;font-weight:bold;">></span> Calculator</div>
+          <div class="start-menu-item" onclick="document.getElementById('start-menu').style.display='none';window.dispatchEvent(new CustomEvent('launch-app',{detail:'notepad'}));" style="padding:4px 12px;font-size:11px;cursor:pointer;"><span style="color:#000080;font-weight:bold;">></span> Notepad</div>
+          <div class="start-menu-item" onclick="document.getElementById('start-menu').style.display='none';window.dispatchEvent(new CustomEvent('launch-app',{detail:'aboutsystem'}));" style="padding:4px 12px;font-size:11px;cursor:pointer;"><span style="color:#000080;font-weight:bold;">></span> About System</div>
+          <div style="border-top:1px solid #808080;border-bottom:1px solid #ffffff;margin:3px 6px;"></div>
           <div class="start-menu-item" onclick="window.location.href='/signout'" style="padding:4px 12px;font-size:11px;cursor:pointer;">Log Off</div>
           <div class="start-menu-item" id="shut-down-trigger" style="padding:4px 12px;font-size:11px;cursor:pointer;">Shut Down...</div>
         </div>
@@ -199,6 +222,10 @@ import '../styles/global.css';
       <span style="font-size:16px;font-weight:bold;margin-bottom:4px;">Windows is shutting down</span>
       <span style="font-size:11px;color:#808080;">Please wait...</span>
     </div>
+
+    <Calculator client:load />
+    <Notepad client:load />
+    <AboutSystem client:load />
 
     <script>
       (function() {
