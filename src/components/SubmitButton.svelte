@@ -10,11 +10,10 @@
 <button
   type="submit"
   class={className}
-  disabled={loading}
   onclick={handleClick}
 >
   {#if loading}
-    <span class="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+    <span style="margin-right:4px;">⏳</span>
   {/if}
   {@render children?.()}
 </button>
