@@ -1,3 +1,65 @@
 ---
-return Astro.redirect('/dashboard');
+import '../styles/global.css';
 ---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Semester 7</title>
+  </head>
+  <body style="background:#ece9d8;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Tahoma','MS Sans Serif','Segoe UI',sans-serif;">
+    <div style="width:560px;">
+      <div style="background:linear-gradient(90deg,#000080,#1084d0);color:#ffffff;padding:4px 6px;font-size:12px;font-weight:bold;display:flex;align-items:center;gap:6px;">
+        <span style="font-size:14px;">📁</span>
+        <span style="flex:1;">semester 7</span>
+        <span style="display:flex;gap:2px;">
+          <span style="display:inline-block;width:16px;height:14px;background:#c0c0c0;border:1px outset #ffffff;font-size:10px;line-height:14px;text-align:center;color:#000000;cursor:default;">_</span>
+          <span style="display:inline-block;width:16px;height:14px;background:#c0c0c0;border:1px outset #ffffff;font-size:10px;line-height:14px;text-align:center;color:#000000;cursor:default;">□</span>
+          <span style="display:inline-block;width:16px;height:14px;background:#c0c0c0;border:1px outset #ffffff;font-size:10px;line-height:14px;text-align:center;color:#000000;cursor:default;">✕</span>
+        </span>
+      </div>
+      <div style="background:#ffffff;border:2px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:0;">
+        <div style="border-bottom:1px solid #d4d0c8;background:#ece9d8;padding:4px 8px;display:flex;gap:12px;font-size:11px;">
+          <span style="color:#808080;">File</span>
+          <span style="color:#808080;">Edit</span>
+          <span style="color:#808080;">View</span>
+          <span style="color:#808080;">Help</span>
+        </div>
+
+        <div style="padding:14px 16px 12px;">
+          <div style="display:flex;gap:14px;align-items:stretch;">
+            <div style="flex-shrink:0;width:240px;">
+              <div style="border:2px inset;border-color:#808080 #ffffff #ffffff #808080;overflow:hidden;">
+                <img src="/college-building.png" alt="College" style="width:100%;height:auto;display:block;" />
+              </div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+              <h1 style="font-size:20px;color:#000080;margin:0 0 2px;">Welcome</h1>
+              <p style="font-size:12px;color:#808080;margin:0 0 8px;">
+                Track your semester - assignments, CIE, tests,<br />videos &amp; resources in one place.
+              </p>
+              <div style="font-size:11px;color:#000000;margin-bottom:10px;">
+                <div style="display:flex;align-items:center;gap:6px;padding:2px 0;"><span style="color:#008000;font-weight:bold;">✓</span> Assignment tracker</div>
+                <div style="display:flex;align-items:center;gap:6px;padding:2px 0;"><span style="color:#008000;font-weight:bold;">✓</span> CIE marks overview</div>
+                <div style="display:flex;align-items:center;gap:6px;padding:2px 0;"><span style="color:#008000;font-weight:bold;">✓</span> Surprise test log</div>
+                <div style="display:flex;align-items:center;gap:6px;padding:2px 0;"><span style="color:#008000;font-weight:bold;">✓</span> Topic videos &amp; resources</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid #d4d0c8;padding-top:10px;margin-top:10px;display:flex;gap:8px;justify-content:center;">
+            <a href="/signin" class="win-button" style="padding:5px 28px;font-size:12px;text-decoration:none;font-weight:bold;">Sign in</a>
+            <a href="/signup" class="win-button" style="padding:5px 28px;font-size:12px;text-decoration:none;font-weight:bold;">Sign up</a>
+          </div>
+        </div>
+
+        <div style="background:#ece9d8;border-top:1px solid #d4d0c8;padding:3px 8px;display:flex;justify-content:space-between;font-size:10px;color:#808080;">
+          <span>Ready</span>
+          <span>&copy; {new Date().getFullYear()}</span>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
