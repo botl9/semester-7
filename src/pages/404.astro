@@ -1,0 +1,126 @@
+---
+const path = Astro.url.pathname;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 - Page Not Found</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html, body {
+        height: 100%;
+      }
+
+      body {
+        background: #000080;
+        color: #ffffff;
+        font-family: 'Courier New', 'Courier', monospace;
+        font-size: clamp(12px, 2.5vw, 16px);
+        line-height: 1.6;
+        padding: clamp(20px, 5vw, 40px);
+        display: flex;
+        flex-direction: column;
+        cursor: default;
+        user-select: none;
+      }
+
+      .content {
+        max-width: 720px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .cursor {
+        display: inline-block;
+        width: 0.6em;
+        height: 1.1em;
+        background: #ffffff;
+        vertical-align: text-bottom;
+        margin-left: 4px;
+        animation: blink 1s step-end infinite;
+      }
+
+      @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+      }
+
+      .prompt {
+        color: #c0c0c0;
+        margin-top: auto;
+        padding-top: 2em;
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding: 16px;
+        }
+        .cursor {
+          height: 0.9em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="content">
+      <p>
+        A fatal exception 0x404 has occurred at 0028:C0001E6F in<br />
+        VXD VMM(01) + 000016DE. The current page will be terminated.
+      </p>
+
+      <p style="margin-top: 1.2em;">
+        &nbsp;&nbsp;* Press any key to return to the dashboard<br />
+        &nbsp;&nbsp;* Press CTRL+ALT+DEL to restart your browser<br />
+        &nbsp;&nbsp;* Contact your system administrator if the problem persists
+      </p>
+
+      <p style="margin-top: 1.2em; color: #c0c0c0;">
+        If this is the first time you've seen this error, just head<br />
+        back to the dashboard. The thing you're looking for probably<br />
+        doesn't exist.
+      </p>
+
+      <p style="margin-top: 1.2em; font-weight: bold;">
+        Technical information:
+      </p>
+
+      <p style="margin-top: 0.4em;">
+        &nbsp;&nbsp;*** STOP: 0x00000194 (0x00000000, 0x00000000, 0x00000000,<br />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0x00000000)
+      </p>
+
+      <p style="margin-top: 0.4em;">
+        &nbsp;&nbsp;*** semester-7.sys - Address C0001E6F base at C0001000,<br />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date 7/2/2026
+      </p>
+
+      <p style="margin-top: 1.2em;">
+        Beginning dump of physical memory<br />
+        Physical memory dump complete.
+      </p>
+
+      <p style="margin-top: 0.4em; color: #c0c0c0;">
+        Contact your system administrator or technical support group.
+      </p>
+
+      <p class="prompt">
+        [Press any key or click to continue...]<span class="cursor"></span>
+      </p>
+    </div>
+
+    <script>
+      const goHome = () => { window.location.href = '/dashboard'; };
+      document.addEventListener('keydown', goHome);
+      document.addEventListener('click', goHome);
+    </script>
+  </body>
+</html>
