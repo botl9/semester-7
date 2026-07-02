@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install
+
+      - name: Push schema to test DB
+        run: TURSO_DATABASE_URL="file:./test.db" bun run db:push
+
+      - name: Seed test data
+        run: bun tsx tests/e2e/seed.ts
+
+      - name: Install Playwright browsers
+        run: npx playwright install chromium
+
+      - name: Start dev server
+        run: TURSO_DATABASE_URL="file:./test.db" bun run dev &
+        id: dev
+
+      - name: Wait for dev server
+        run: |
+          for i in $(seq 1 30); do
+            if curl -s http://localhost:4321 > /dev/null 2>&1; then
+              echo "Dev server ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Dev server failed to start"
+          exit 1
+
+      - name: Run E2E tests
+        run: bun playwright test
+
+      - name: Upload test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
