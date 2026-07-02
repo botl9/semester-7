@@ -1,6 +1,7 @@
 ---
 import crypto from 'node:crypto';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { setToastCookie } from '../../lib/toast';
 import SubmitButton from '../../components/SubmitButton.svelte';
 import { db } from '../../lib/db';
 import { subjects, surpriseTests } from '../../../db/schema';
@@ -31,9 +32,11 @@ if (Astro.request.method === 'POST') {
     } else {
       await db.insert(surpriseTests).values({ id: crypto.randomUUID(), userId, subjectId, testNo, ...vals });
     }
-    return Astro.redirect(`/subjects/${subjectId}?toast=Test+saved&type=success`);
+    setToastCookie(Astro.cookies, 'Test saved');
+    return Astro.redirect(`/subjects/${subjectId}`);
   }
-  return Astro.redirect(`/tests/add?subjectId=${preselectedSubjectId || ''}&toast=Please+fill+required+fields&type=error`);
+  setToastCookie(Astro.cookies, 'Please fill required fields', 'error');
+  return Astro.redirect(`/tests/add?subjectId=${preselectedSubjectId || ''}`);
 }
 ---
 

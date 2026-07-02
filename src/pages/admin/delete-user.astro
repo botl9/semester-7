@@ -1,4 +1,5 @@
 ---
+import { setToastCookie } from '../../lib/toast';
 import { db } from '../../lib/db';
 import { users, sessions, cieMarks, assignments, surpriseTests, ytLinks, resources, notes } from '../../../db/schema';
 import { eq } from 'drizzle-orm';
@@ -23,6 +24,7 @@ if (Astro.request.method === 'POST') {
   await db.delete(notes).where(eq(notes.userId, targetId));
   await db.delete(users).where(eq(users.id, targetId));
 
-  return Astro.redirect('/admin?toast=User+deleted&type=success');
+  setToastCookie(Astro.cookies, 'User deleted');
+  return Astro.redirect('/admin');
 }
 ---

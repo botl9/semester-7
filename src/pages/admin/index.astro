@@ -66,10 +66,13 @@ import { sql } from 'drizzle-orm';
           <td class="p-1.5 text-xs">{d.user.createdAt.toLocaleDateString()}</td>
           <td class="p-1.5">
             {d.user.id !== user.id && (
-              <form method="POST" action="/admin/delete-user" onsubmit="return confirm('Delete all data for {d.user.username}?');" class="inline">
-                <input type="hidden" name="userId" value={d.user.id} />
-                <button type="submit" class="text-xs" style="color:#ff0000;text-decoration:underline;cursor:pointer;">Delete</button>
-              </form>
+              <div style="display:flex;gap:4px;">
+                <a href={`/admin/reset-pin?userId=${d.user.id}`} class="text-xs" style="color:#000080;text-decoration:underline;cursor:pointer;">Reset PIN</a>
+                <form method="POST" action="/admin/delete-user" onsubmit="return confirm('Delete all data for {d.user.username}?');" class="inline">
+                  <input type="hidden" name="userId" value={d.user.id} />
+                  <button type="submit" class="text-xs" style="color:#ff0000;text-decoration:underline;cursor:pointer;">Delete</button>
+                </form>
+              </div>
             )}
           </td>
         </tr>

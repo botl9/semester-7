@@ -1,4 +1,6 @@
 <script>
+  import { toast } from 'svelte-sonner';
+
   let { assignments: initialAssignments, subjectId } = $props();
   let assignList = $state(initialAssignments.map(a => ({...a})));
 
@@ -28,7 +30,8 @@
         body: JSON.stringify({ subjectId, assignmentNo: no, field, value }),
       });
       if (!(await res.json()).ok) throw new Error('Failed');
-    } catch { alert('Failed to save'); }
+      toast.success(`Assignment ${no} updated`);
+    } catch { toast.error('Failed to save'); }
     saving = false;
   }
 

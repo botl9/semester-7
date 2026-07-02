@@ -2,19 +2,24 @@
   import { onMount } from 'svelte';
   import { Toaster, toast } from 'svelte-sonner';
 
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+    return match ? decodeURIComponent(match[2]) : null;
+  }
+
+  function clearCookie(name) {
+    document.cookie = name + '=; path=/; max-age=0';
+  }
+
   onMount(() => {
-    const params = new URLSearchParams(window.location.search);
-    const msg = params.get('toast');
-    const type = params.get('type') || 'success';
+    const msg = getCookie('_toast');
+    const type = getCookie('_toast_type') || 'success';
     if (msg) {
       if (type === 'error') toast.error(msg);
       else if (type === 'warning') toast.warning(msg);
       else toast.success(msg);
-      params.delete('toast');
-      params.delete('type');
-      const qs = params.toString();
-      const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-      window.history.replaceState({}, '', url);
+      clearCookie('_toast');
+      clearCookie('_toast_type');
     }
   });
 </script>

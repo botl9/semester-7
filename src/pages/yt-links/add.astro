@@ -1,6 +1,7 @@
 ---
 import crypto from 'node:crypto';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { setToastCookie } from '../../lib/toast';
 import SubmitButton from '../../components/SubmitButton.svelte';
 import { db } from '../../lib/db';
 import { subjects, ytLinks } from '../../../db/schema';
@@ -45,9 +46,11 @@ if (Astro.request.method === 'POST') {
         createdAt: new Date(),
       });
     }
-    return Astro.redirect(`/subjects/${subjectId}?toast=Video+saved&type=success`);
+    setToastCookie(Astro.cookies, 'Video saved');
+    return Astro.redirect(`/subjects/${subjectId}`);
   }
-  return Astro.redirect(`/yt-links/add?subjectId=${preselectedSubjectId || ''}&toast=Please+fill+required+fields&type=error`);
+  setToastCookie(Astro.cookies, 'Please fill required fields', 'error');
+  return Astro.redirect(`/yt-links/add?subjectId=${preselectedSubjectId || ''}`);
 }
 ---
 
