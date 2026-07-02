@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import TestToggle from '../../../components/TestToggle.svelte';
-import AssignmentRow from '../../../components/AssignmentRow.svelte';
+import AssignmentTable from '../../../components/AssignmentTable.svelte';
+import CieEditor from '../../../components/CieEditor.svelte';
 import EmptyState from '../../../components/EmptyState.astro';
 import { db } from '../../../lib/db';
-import { subjects, cieMarks, assignments, surpriseTests, ytLinks, resources, notes, cieSchedule } from '../../../../db/schema';
-import { eq, and, desc, sql } from 'drizzle-orm';
+import { subjects, cieMarks, assignments, surpriseTests, ytLinks, resources, notes, cieSchedule, unitTopics } from '../../../../db/schema';
+import { eq, and, desc } from 'drizzle-orm';
 
 const { id } = Astro.params;
 const userId = Astro.locals.userId;
@@ -44,137 +45,192 @@ const schedule = await db.select().from(cieSchedule).where(
   eq(cieSchedule.subjectId, id)
 ).orderBy(cieSchedule.examNo);
 
+const units = await db.select().from(unitTopics).where(
+  eq(unitTopics.subjectId, id)
+).orderBy(unitTopics.unitNo);
+
 const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 ---
 
 <BaseLayout title={subject.title} user={Astro.locals.user}>
-  <div class="space-y-8">
+  <div style="display:flex;flex-direction:column;gap:12px;">
     <div>
-      <a href="/dashboard" class="mb-4 inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-secondary">
-        ← Dashboard
-      </a>
-      <div class="mt-2 flex items-start justify-between">
+      <a href="/dashboard" style="font-size:12px;color:#0000cc;">← Dashboard</a>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-top:4px;">
         <div>
-          <h1 class="text-2xl font-semibold tracking-tight">{subject.title}</h1>
-          <p class="mt-0.5 text-sm text-secondary">{subject.code} · {subject.credits} credits · {subject.category}</p>
+          <h1 class="text-lg font-bold" style="color:var(--win-title)">{subject.title}</h1>
+          <p style="font-size:12px;color:#000000;">{subject.code} · {subject.credits} credits · {subject.category}</p>
         </div>
       </div>
     </div>
 
-    <div class="grid gap-6 md:grid-cols-2">
-      <div class="rounded-xl border bg-white p-5">
-        <div class="mb-3 flex items-center justify-between">
-          <span class="text-sm font-medium text-primary">CIE Progress</span>
-          <span class="text-xs text-muted">{cieTotal} / 80</span>
-        </div>
-        <div class="mb-4 h-2 rounded-full bg-gray-100">
-          <div class="h-2 rounded-full bg-accent transition-all" style={`width: ${(cieTotal / 80) * 100}%`} />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="rounded-lg border p-3">
-            <span class="text-xs text-muted">CIE 1</span>
-            <p class="mt-0.5 text-lg font-semibold">{cie1?.marksObtained ?? '—'}<span class="text-xs font-normal text-muted">/40</span></p>
+    <div class="win-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span class="text-sm font-bold">Units</span>
+      </div>
+      {subject.code === 'U23CS701' ? (
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="border:1px solid #d4d0c8;padding:5px 7px;font-size:11px;">
+            <span style="color:#000080;font-weight:bold;">Unit I</span>
+            <span style="display:block;font-weight:bold;margin-top:1px;">Introduction &amp; Architectures</span>
+            <div style="margin-top:3px;color:#808080;line-height:1.5;">
+              Characteristics &amp; Properties of Distributed Systems - Taxonomy - Types - Design goals - Transparency Issues.<br />
+              Architectural Styles, System Architectures, Architectures vs Middleware, Self-Management.<br />
+              Processes: Threads, Virtualization, Software Agents, Clients, Servers, Code Migration.<br />
+              Communication: IPC, RPC, RMI, Message-Oriented, Stream-Oriented, Multicast.
+            </div>
           </div>
-          <div class="rounded-lg border p-3">
-            <span class="text-xs text-muted">CIE 2</span>
-            <p class="mt-0.5 text-lg font-semibold">{cie2?.marksObtained ?? '—'}<span class="text-xs font-normal text-muted">/40</span></p>
+          <div style="border:1px solid #d4d0c8;padding:5px 7px;font-size:11px;">
+            <span style="color:#000080;font-weight:bold;">Unit II</span>
+            <span style="display:block;font-weight:bold;margin-top:1px;">Naming, Synchronization, Consistency &amp; Replication</span>
+            <div style="margin-top:3px;color:#808080;line-height:1.5;">
+              Naming: Names, Identifiers, Addresses, Flat Naming, Structured Naming, Attribute-Based Naming.<br />
+              Synchronization: Clock Sync, Logical Clocks, Mutual Exclusion, Global Positioning, Election Algorithms.<br />
+              Consistency &amp; Replication: Data-Centric Models, Client-Centric Models, Replica Management, Protocols.
+            </div>
+          </div>
+          <div style="border:1px solid #d4d0c8;padding:5px 7px;font-size:11px;">
+            <span style="color:#000080;font-weight:bold;">Unit III</span>
+            <span style="display:block;font-weight:bold;margin-top:1px;">Fault Tolerance &amp; Distributed Object-Based Systems</span>
+            <div style="margin-top:3px;color:#808080;line-height:1.5;">
+              Fault Tolerance: Process Resilience, Reliable Client-Server &amp; Group Communication, Distributed Commit, Recovery.<br />
+              Distributed Object-Based Systems: CORBA, DCOM, GLOBE - Architecture, Processes, Communication, Naming, Synchronization, Consistency &amp; Replication, Fault Tolerance, Security.
+            </div>
+          </div>
+          <div style="border:1px solid #d4d0c8;padding:5px 7px;font-size:11px;">
+            <span style="color:#000080;font-weight:bold;">Unit IV</span>
+            <span style="display:block;font-weight:bold;margin-top:1px;">Distributed File Systems &amp; Web-Based Systems</span>
+            <div style="margin-top:3px;color:#808080;line-height:1.5;">
+              DFS: Definition, Goals, SUN NFS - Architecture, Implementation, Protocols. CODA File System. Google File System - Architecture.<br />
+              Distributed Web-Based Systems: Web Services, Apache Web Server, Web Server Clusters, HTTP, SOAP, Web Proxy Caching, CDNs, Service-Oriented Architectures, REST.
+            </div>
+          </div>
+          <div style="border:1px solid #d4d0c8;padding:5px 7px;font-size:11px;">
+            <span style="color:#000080;font-weight:bold;">Unit V</span>
+            <span style="display:block;font-weight:bold;margin-top:1px;">Coordination-Based Systems, Emerging Trends &amp; Map-Reduce</span>
+            <div style="margin-top:3px;color:#808080;line-height:1.5;">
+              Distributed Coordination-Based Systems: Architecture, Naming, Security.<br />
+              Emerging Trends: Grid Computing, Cloud Computing, Virtualization, SOA.<br />
+              Map-Reduce: Example, Scaling, Programming Model, Apache Hadoop, Amazon EMR, MapReduce.net, Pig, Hive.
+            </div>
           </div>
         </div>
-        <a href={`/marks/add?subjectId=${id}`} class="mt-3 inline-flex text-xs text-accent transition-colors hover:text-accent-hover">+ Add marks</a>
+      ) : units.length > 0 ? (
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px;">
+          {units.sort((a, b) => a.unitNo - b.unitNo).map((u) => (
+            <div style="border:1px solid #d4d0c8;padding:4px 6px;font-size:11px;">
+              <span style="color:#808080;">Unit {u.unitNo}</span>
+              <span style="display:block;font-weight:bold;">{u.title}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p style="font-size:11px;color:#808080;">Topic list coming soon</p>
+      )}
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="win-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <span class="text-sm font-bold">CIE Progress</span>
+          <span style="font-size:12px;color:#808080;">{cieTotal} / 80</span>
+        </div>
+        <div style="height:12px;background:#d4d0c8;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;margin-bottom:6px;">
+          <div style={`height:100%;width:${(cieTotal / 80) * 100}%;background:#000080;`} />
+        </div>
+        <CieEditor subjectId={id} cie1={cie1 ? { marksObtained: cie1.marksObtained } : null} cie2={cie2 ? { marksObtained: cie2.marksObtained } : null} client:load />
       </div>
 
-      <div class="rounded-xl border bg-white p-5">
-        <div class="mb-3 flex items-center justify-between">
-          <span class="text-sm font-medium text-primary">Schedule</span>
+      <div class="win-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <span class="text-sm font-bold">Schedule</span>
         </div>
-        <div class="space-y-2.5">
+        <div style="display:flex;flex-direction:column;gap:4px;">
           {schedule.length > 0 ? schedule.map((s) => {
             const days = daysUntil(s.date);
             const label = s.examNo === 'see' ? 'SEE' : `CIE ${s.examNo}`;
             return (
-              <div class="flex items-center justify-between text-sm">
-                <span class="text-secondary">{label}</span>
-                <div class="flex items-center gap-2">
-                  <span class={`text-xs ${days <= 3 ? 'text-red-500 font-medium' : days <= 14 ? 'text-amber-500' : 'text-muted'}`}>
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                <span style="color:#000000;">{label}</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style={`font-size:11px;${
+                    days <= 3 ? 'color:#ff0000;font-weight:bold;' : days <= 14 ? 'color:#808000;' : 'color:#808080;'
+                  }`}>
                     {days === 0 ? 'Today!' : days < 0 ? `${Math.abs(days)}d ago` : `${days}d`}
                   </span>
-                  <span class="text-xs text-muted">{s.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+                  <span style="font-size:11px;color:#808080;">{s.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
                 </div>
               </div>
             );
           }) : (
-            <p class="text-xs text-muted">No dates set yet</p>
+            <p style="font-size:11px;color:#808080;">No dates set yet</p>
           )}
         </div>
       </div>
     </div>
 
-    <div class="rounded-xl border bg-white p-5">
-      <div class="mb-3 flex items-center justify-between">
-        <span class="text-sm font-medium text-primary">Assignments</span>
-        <a href={`/assignments/add?subjectId=${id}`} class="text-xs text-accent transition-colors hover:text-accent-hover">+ Add</a>
+    <div class="win-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span class="text-sm font-bold">Assignments</span>
+        <a href={`/assignments/add?subjectId=${id}`} class="win-button text-xs">+ Add</a>
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b text-left text-xs text-muted">
-              <th class="pb-2 font-medium">#</th>
-              <th class="pb-2 font-medium">Status</th>
-              <th class="pb-2 font-medium">Due</th>
-              <th class="pb-2 font-medium">Marks</th>
-              <th class="pb-2 font-medium">Submitted</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[1, 2, 3].map((num) => {
-              const a = assignList.find((x) => x.assignmentNo === num);
-              return (
-                <AssignmentRow
-                  assignmentNo={num}
-                  assignment={a ? { id: a.id, marks: a.marks, dueDate: a.dueDate?.toISOString(), submittedDate: a.submittedDate?.toISOString(), submitted: a.submitted } : null}
-                  subjectId={id}
-                  client:load
-                />
-              );
-            })}
-          </tbody>
-        </table>
+      <p style="font-size:11px;color:#808080;margin-bottom:6px;">Toggle status · click values to edit</p>
+      <div style="overflow-x:auto;">
+        <AssignmentTable assignments={assignList.map(a => ({...a, dueDate: a.dueDate?.toISOString(), submittedDate: a.submittedDate?.toISOString()}))} subjectId={id} client:load />
       </div>
     </div>
 
-    <div class="rounded-xl border bg-white p-5">
-      <div class="mb-3 flex items-center justify-between">
-        <span class="text-sm font-medium text-primary">Surprise Tests</span>
-        <a href={`/tests/add?subjectId=${id}`} class="text-xs text-accent transition-colors hover:text-accent-hover">+ Add</a>
+    <div class="win-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span class="text-sm font-bold">Surprise Tests</span>
+        <a href={`/tests/add?subjectId=${id}`} class="win-button text-xs">+ Add</a>
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
+      <p style="font-size:11px;color:#808080;margin-bottom:6px;">Toggle status · click marks to edit</p>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;font-size:12px;border-collapse:collapse;">
           <thead>
-            <tr class="border-b text-left text-xs text-muted">
-              <th class="pb-2 font-medium">Test</th>
-              <th class="pb-2 font-medium">Attended</th>
-              <th class="pb-2 font-medium">Marks</th>
-              <th class="pb-2 font-medium"></th>
+            <tr style="background:#000080;color:#ffffff;text-align:center;">
+              <th style="padding:4px 4px;font-weight:bold;">#</th>
+              <th style="padding:4px 4px;font-weight:bold;" title="Toggle to mark as attended/absent">Status</th>
+              <th style="padding:4px 4px;font-weight:bold;" title="Marks out of 10">Marks</th>
+              <th style="padding:4px 4px;font-weight:bold;color:#808080;" title="Not applicable for surprise tests">Due</th>
+              <th style="padding:4px 4px;font-weight:bold;color:#808080;" title="Not applicable for surprise tests">Submitted On</th>
+              <th style="padding:4px 4px;font-weight:bold;color:#808080;" title="Not applicable for surprise tests">To</th>
+              <th style="padding:4px 4px;font-weight:bold;color:#808080;" title="Not applicable for surprise tests">Q PDF</th>
+              <th style="padding:4px 4px;font-weight:bold;color:#808080;" title="Not applicable for surprise tests">A PDF</th>
             </tr>
           </thead>
           <tbody>
-            {['1', '2', '3', 'optional_1', 'optional_2', 'optional_3'].map((num) => {
+            {['1', '2', '3'].map((num) => {
               const t = tests.find((x) => x.testNo === num);
-              const label = num.startsWith('optional') ? `Opt ${num.split('_')[1]}` : num;
               return (
-                <tr class="border-b last:border-0">
-                  <td class="py-2.5 text-secondary">{label}</td>
-                  <td class="py-2.5">
-                    <span class={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${
-                      t?.attended ? 'bg-green-50 text-green-700' : 'bg-gray-50 text-gray-400'
-                    }`}>
-                      {t?.attended ? 'Yes' : 'No'}
-                    </span>
+                <tr style="border-bottom:1px solid #d4d0c8;">
+                  <td style="padding:4px 4px;font-size:12px;color:#808080;text-align:center;">{num}</td>
+                  <td style="padding:4px 4px;text-align:center;">
+                    <div style="display:flex;align-items:center;justify-content:center;gap:4px;">
+                      <span style={`font-size:11px;font-weight:bold;${t?.attended ? 'color:#008000;' : 'color:#808080;'}`}>
+                        {t?.attended ? 'Done' : '-'}
+                      </span>
+                      <TestToggle test={t ? { id: t.id, attended: t.attended, testNo: t.testNo } : null} subjectId={id} client:load />
+                      {t && (
+                        <button
+                          data-delete-test={t.id}
+                          style="font-size:11px;color:#ff0000;cursor:pointer;background:none;border:none;padding:0;"
+                          onclick="if(confirm('Delete this test entry?')){fetch('/tests/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.deleteTest})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
                   </td>
-                  <td class="py-2.5 text-secondary">{t?.marks != null ? `${t.marks}/${t.maxMarks}` : '—'}</td>
-                  <td class="py-2.5">
-                    <TestToggle test={t ? { id: t.id, attended: t.attended, testNo: t.testNo } : null} subjectId={id} client:load />
+                  <td style="padding:4px 4px;text-align:center;font-size:12px;">
+                    {t?.marks != null ? `${t.marks}/${t.maxMarks}` : <span style="color:#808080;font-style:italic;">-</span>}
                   </td>
+                  <td style="padding:4px 4px;text-align:center;font-size:11px;color:#d4d0c8;" title="Not applicable for surprise tests">-</td>
+                  <td style="padding:4px 4px;text-align:center;font-size:11px;color:#d4d0c8;" title="Not applicable for surprise tests">-</td>
+                  <td style="padding:4px 4px;text-align:center;font-size:11px;color:#d4d0c8;" title="Not applicable for surprise tests">-</td>
+                  <td style="padding:4px 4px;text-align:center;font-size:11px;color:#d4d0c8;" title="Not applicable for surprise tests">-</td>
+                  <td style="padding:4px 4px;text-align:center;font-size:11px;color:#d4d0c8;" title="Not applicable for surprise tests">-</td>
                 </tr>
               );
             })}
@@ -183,95 +239,91 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
       </div>
     </div>
 
-    <div class="rounded-xl border bg-white p-5">
-      <div class="mb-3 flex items-center justify-between">
-        <span class="text-sm font-medium text-primary">Topic Videos</span>
-        <a href={`/yt-links/add?subjectId=${id}`} class="text-xs text-accent transition-colors hover:text-accent-hover">+ Add</a>
+    <div class="win-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span class="text-sm font-bold">Topic Videos</span>
+        <a href={`/yt-links/add?subjectId=${id}`} class="win-button text-xs">+ Add</a>
       </div>
       {yt.length > 0 ? (
-        <div class="space-y-2">
+        <div style="display:flex;flex-direction:column;gap:4px;">
           {yt.map((link) => {
             const tags = (link.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
             const isSelf = tags.includes('self');
             return (
-              <a
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-gray-50"
-              >
-                <div class="flex items-center gap-2.5">
-                  <span class="text-sm">{isSelf ? '🎙' : '🎬'}</span>
-                  <div>
-                    <span class="text-sm text-primary">{link.title}</span>
-                    {link.topic && <span class="ml-2 text-xs text-muted">· {link.topic}</span>}
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border:1px solid #d4d0c8;">
+                <a href={link.url} target="_blank" rel="noopener noreferrer" style="font-size:12px;flex:1;">
+                  <span>{isSelf ? '🎙' : '🎬'}</span>
+                  <strong>{link.title}</strong>
+                  {link.topic && <span style="color:#808080;"> · {link.topic}</span>}
                   {tags.map((tag) => (
-                    <span class="rounded-md bg-gray-100 px-1.5 py-0.5 text-xs text-muted">{tag}</span>
+                    <span style="display:inline-block;padding:0 4px;margin-left:4px;font-size:10px;background:#d4d0c8;">{tag}</span>
                   ))}
-                  <span class="text-xs text-muted">↗</span>
+                </a>
+                <div style="display:flex;gap:4px;">
+                  <a href={`/yt-links/add?subjectId=${id}&edit=${link.id}`} style="font-size:12px;color:#000080;">✏️</a>
+                  <button
+                    data-delete-yt={link.id}
+                    style="font-size:12px;color:#ff0000;cursor:pointer;background:none;border:none;"
+                    onclick="if(confirm('Delete this video?')){fetch('/yt-links/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.deleteYt})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}"
+                  >
+                    🗑
+                  </button>
                 </div>
-              </a>
+              </div>
             );
           })}
         </div>
       ) : (
-        <EmptyState message="No videos added yet" action="+ Add video" actionHref={`/yt-links/add?subjectId=${id}`} />
+        <EmptyState message="No videos added yet" />
       )}
     </div>
 
-    <div class="rounded-xl border bg-white p-5">
-      <div class="mb-3 flex items-center justify-between">
-        <span class="text-sm font-medium text-primary">Resources</span>
-        <a href={`/resources/add?subjectId=${id}`} class="text-xs text-accent transition-colors hover:text-accent-hover">+ Add</a>
+    <div class="win-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span class="text-sm font-bold">Resources</span>
+        <a href={`/resources/add?subjectId=${id}`} class="win-button text-xs">+ Add</a>
       </div>
       {res.length > 0 ? (
-        <div class="space-y-2">
+        <div style="display:flex;flex-direction:column;gap:4px;">
           {res.map((r) => (
-            <a
-              href={r.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-gray-50"
-            >
-              <div class="flex items-center gap-2.5">
-                <span class="text-sm">
-                  {r.type === 'paper' ? '📄' : r.type === 'link' ? '🔗' : r.type === 'document' ? '📎' : '📁'}
-                </span>
-                <div>
-                  <span class="text-sm text-primary">{r.title}</span>
-                  {r.description && <span class="ml-2 text-xs text-muted">· {r.description}</span>}
-                </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border:1px solid #d4d0c8;">
+              <a href={r.url} target="_blank" rel="noopener noreferrer" style="font-size:12px;flex:1;">
+                <span>{r.type === 'paper' ? '📄' : r.type === 'link' ? '🔗' : r.type === 'document' ? '📎' : '📁'}</span>
+                <strong>{r.title}</strong>
+                {r.description && <span style="color:#808080;"> · {r.description}</span>}
+              </a>
+              <div style="display:flex;gap:4px;">
+                <a href={`/resources/add?subjectId=${id}&edit=${r.id}`} style="font-size:12px;color:#000080;">✏️</a>
+                <button
+                  data-delete-res={r.id}
+                  style="font-size:12px;color:#ff0000;cursor:pointer;background:none;border:none;"
+                  onclick="if(confirm('Delete this resource?')){fetch('/resources/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.deleteRes})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}"
+                >
+                  🗑
+                </button>
               </div>
-              <span class="text-xs text-muted">↗</span>
-            </a>
+            </div>
           ))}
         </div>
       ) : (
-        <EmptyState message="No resources added yet" action="+ Add resource" actionHref={`/resources/add?subjectId=${id}`} />
+        <EmptyState message="No resources added yet" />
       )}
     </div>
 
-    <div class="rounded-xl border bg-white p-5">
-      <div class="mb-3 flex items-center justify-between">
-        <span class="text-sm font-medium text-primary">Notes</span>
+    <div class="win-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span class="text-sm font-bold">Notes</span>
       </div>
       <form method="POST" action={`/subjects/${id}/notes`}>
         <textarea
           name="content"
           rows={4}
-          class="w-full resize-none rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          class="win-input"
+          style="width:100%;resize:none;"
           placeholder="Write your notes here..."
         >{note?.content || ''}</textarea>
-        <div class="mt-2 flex justify-end">
-          <button
-            type="submit"
-            class="rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white transition-colors hover:opacity-90"
-          >
-            Save notes
-          </button>
+        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+          <button type="submit" class="win-button text-xs">Save notes</button>
         </div>
       </form>
     </div>
