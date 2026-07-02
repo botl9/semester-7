@@ -4,11 +4,17 @@ import tailwind from '@astrojs/tailwind';
 import vercel from '@astrojs/vercel';
 import AstroPWA from '@vite-pwa/astro';
 import sentry from '@sentry/astro';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
   site: 'https://sem7.ufraan.dev',
   security: {
     checkOrigin: false,
+  },
+  markdown: {
+    remarkPlugins: [remarkMath],
+    rehypePlugins: [rehypeKatex],
   },
   integrations: [
     svelte(),
