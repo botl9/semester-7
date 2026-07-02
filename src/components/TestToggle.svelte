@@ -55,7 +55,7 @@
 <button
   onclick={toggle}
   disabled={toggling}
-  class="text-xs transition-colors {toggling ? 'text-muted' : attended ? 'text-accent hover:text-accent-hover' : 'text-muted hover:text-secondary'}"
+  style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;{toggling ? 'color:#808080;' : attended ? 'color:#ff0000;' : 'color:#000080;'}"
 >
   {toggling ? 'Saving...' : hasData && attended ? 'Mark absent' : hasData && !attended ? 'Mark attended' : '+ Log'}
 </button>
