@@ -55,6 +55,7 @@ export const surpriseTests = sqliteTable('surprise_tests', {
   attended: integer('attended', { mode: 'boolean' }).notNull().default(false),
   marks: real('marks'),
   maxMarks: real('max_marks').default(10),
+  date: integer('date', { mode: 'timestamp' }),
 });
 
 export const ytLinks = sqliteTable('yt_links', {
@@ -79,11 +80,13 @@ export const resources = sqliteTable('resources', {
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 });
 
-export const cieSchedule = sqliteTable('cie_schedule', {
+export const events = sqliteTable('events', {
   id: text('id').primaryKey(),
-  subjectId: text('subject_id').notNull().references(() => subjects.id),
-  examNo: text('exam_no').notNull(),
+  subjectId: text('subject_id').references(() => subjects.id),
+  title: text('title').notNull(),
   date: integer('date', { mode: 'timestamp' }).notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+  createdBy: text('created_by').notNull().references(() => users.id),
 });
 
 export const notes = sqliteTable('notes', {

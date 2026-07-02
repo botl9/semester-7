@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { db } from '../lib/db';
-import { cieSchedule, subjects, assignments } from '../../db/schema';
+import { subjects, events, assignments, surpriseTests } from '../../db/schema';
 import { eq, and } from 'drizzle-orm';
 import {
   format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, startOfWeek, endOfWeek,
@@ -10,6 +10,7 @@ import {
 } from 'date-fns';
 
 const userId = Astro.locals.userId;
+const isAdmin = Astro.locals.isAdmin;
 
 const monthParam = Astro.url.searchParams.get('month');
 const cursor = monthParam ? parse(monthParam, 'yyyy-MM', new Date()) : new Date();
@@ -22,12 +23,12 @@ const days = eachDayOfInterval({ start: calStart, end: calEnd });
 const prevMonth = format(subMonths(cursor, 1), 'yyyy-MM');
 const nextMonth = format(addMonths(cursor, 1), 'yyyy-MM');
 
-const schedule = await db.select({
-  schedule: cieSchedule,
+const allEvents = await db.select({
+  event: events,
   subject: subjects,
-}).from(cieSchedule)
-  .innerJoin(subjects, eq(cieSchedule.subjectId, subjects.id))
-  .orderBy(cieSchedule.date);
+}).from(events)
+  .innerJoin(subjects, eq(events.subjectId, subjects.id))
+  .orderBy(events.date);
 
 const userAssignments = await db.select({
   assignment: assignments,
@@ -37,18 +38,25 @@ const userAssignments = await db.select({
   .where(eq(assignments.userId, userId))
   .orderBy(assignments.dueDate);
 
+const userSts = await db.select({
+  st: surpriseTests,
+  subject: subjects,
+}).from(surpriseTests)
+  .innerJoin(subjects, eq(surpriseTests.subjectId, subjects.id))
+  .where(eq(surpriseTests.userId, userId));
+
 const now = new Date();
 
-const allEvents = [
-  ...schedule.map(({ schedule: s, subject }) => ({
-    date: s.date,
-    label: s.examNo === 'see' ? 'SEE' : `CIE ${s.examNo}`,
+const calendarItems = [
+  ...allEvents.map(({ event: e, subject }) => ({
+    date: e.date,
+    label: e.title,
     title: subject.title,
     code: subject.code,
     type: 'exam' as const,
   })),
   ...userAssignments
-    .filter(({ assignment }) => assignment.dueDate && !assignment.submitted)
+    .filter(({ assignment }) => assignment.dueDate)
     .map(({ assignment, subject }) => ({
       date: assignment.dueDate!,
       label: `Assignment ${assignment.assignmentNo}`,
@@ -56,19 +64,31 @@ const allEvents = [
       code: subject.code,
       type: 'assignment' as const,
     })),
+  ...userSts
+    .filter(({ st }) => st.date)
+    .map(({ st, subject }) => ({
+      date: st.date!,
+      label: `ST ${st.testNo}`,
+      title: subject.title,
+      code: subject.code,
+      type: 'exam' as const,
+    })),
 ].sort((a, b) => a.date.getTime() - b.date.getTime());
 
-function eventsForDay(day: Date) {
-  return allEvents.filter((e) => isSameDay(e.date, day));
+function itemsForDay(day: Date) {
+  return calendarItems.filter((e) => isSameDay(e.date, day));
 }
 
-const upcoming = allEvents.filter((e) => isFuture(e.date) || isSameDay(e.date, now));
-const past = allEvents.filter((e) => isPast(e.date) && !isSameDay(e.date, now)).slice(-20);
+const upcoming = calendarItems.filter((e) => isFuture(e.date) || isSameDay(e.date, now));
+const past = calendarItems.filter((e) => isPast(e.date) && !isSameDay(e.date, now)).slice(-20);
 ---
 
 <BaseLayout title="Schedule" user={Astro.locals.user}>
   <div style="display:flex;flex-direction:column;gap:12px;">
-    <h1 class="text-lg font-bold" style="color:var(--win-title)">Schedule</h1>
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <h1 style="font-size:14px;font-weight:bold;color:var(--win-title);">Schedule</h1>
+      {isAdmin && <a href="/events/add" class="win-button text-xs">+ Add Event</a>}
+    </div>
 
     <div class="win-box">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
@@ -77,18 +97,18 @@ const past = allEvents.filter((e) => isPast(e.date) && !isSameDay(e.date, now)).
         <a href={`/schedule?month=${nextMonth}`} class="win-button" style="padding:2px 8px;font-size:12px;">Next</a>
       </div>
 
-        <div style="overflow-x:auto;">
-          <div class="cal-header" style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;font-weight:bold;color:#000000;margin-bottom:4px;min-width:420px;">
+      <div style="overflow-x:auto;">
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;font-weight:bold;color:#000000;margin-bottom:4px;min-width:420px;">
           {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
             <div style="padding:4px 0;">{d}</div>
           ))}
         </div>
 
-        <div class="schedule-grid" style="display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;min-width:420px;">
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;min-width:420px;">
           {days.map((day) => {
             const inMonth = isSameMonth(day, cursor);
             const today = isToday(day);
-            const dayEvents = eventsForDay(day);
+            const dayItems = itemsForDay(day);
 
             return (
               <div style={`min-height:64px;border:1px solid #d4d0c8;padding:2px 4px;${!inMonth ? 'opacity:0.4;' : ''}${getDay(day) === 0 ? 'border-right:none;' : ''}`}>
@@ -98,17 +118,15 @@ const past = allEvents.filter((e) => isPast(e.date) && !isSameDay(e.date, now)).
                   {format(day, 'd')}
                 </span>
                 <div style="margin-top:2px;display:flex;flex-direction:column;gap:1px;">
-                  {dayEvents.slice(0, 2).map((e) => (
+                  {dayItems.slice(0, 2).map((e) => (
                     <div style={`font-size:9px;padding:0 2px;font-weight:bold;${
-                      e.type === 'exam'
-                        ? 'background:#ff0000;color:#ffffff;'
-                        : 'background:#808000;color:#ffffff;'
+                      e.type === 'assignment' ? 'background:#808000;color:#ffffff;' : 'background:#ff0000;color:#ffffff;'
                     }`}>
-                      {e.label}
+                      {e.label}{e.code ? ` · ${e.code}` : ''}
                     </div>
                   ))}
-                  {dayEvents.length > 2 && (
-                    <div style="font-size:9px;color:#808080;">+{dayEvents.length - 2} more</div>
+                  {dayItems.length > 2 && (
+                    <div style="font-size:9px;color:#808080;">+{dayItems.length - 2} more</div>
                   )}
                 </div>
               </div>
@@ -128,9 +146,9 @@ const past = allEvents.filter((e) => isPast(e.date) && !isSameDay(e.date, now)).
               <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:2px outset;border-color:#ffffff #808080 #808080 #ffffff;font-size:12px;">
                 <div style="display:flex;align-items:center;gap:8px;">
                   <span style={`display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;font-size:11px;font-weight:bold;${
-                    e.type === 'exam' ? 'background:#ff0000;color:#ffffff;' : 'background:#808000;color:#ffffff;'
+                    e.type === 'assignment' ? 'background:#808000;color:#ffffff;' : 'background:#ff0000;color:#ffffff;'
                   }`}>
-                    {e.type === 'exam' ? 'E' : 'A'}
+                    {e.type === 'assignment' ? 'A' : 'E'}
                   </span>
                   <div>
                     <span style="font-weight:bold;">{e.label}</span> - {e.title}
@@ -160,7 +178,7 @@ const past = allEvents.filter((e) => isPast(e.date) && !isSameDay(e.date, now)).
             <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px;font-size:12px;opacity:0.6;">
               <div style="display:flex;align-items:center;gap:8px;">
                 <span style="display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;font-size:10px;background:#d4d0c8;">
-                  {e.type === 'exam' ? 'E' : 'A'}
+                  {e.type === 'assignment' ? 'A' : 'E'}
                 </span>
                 <div>
                   <span>{e.label}</span> - {e.title}

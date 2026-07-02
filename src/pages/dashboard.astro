@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SubjectProgressCards from '../components/SubjectProgressCards.svelte';
 import SubjectCharts from '../components/SubjectCharts.svelte';
 import { db } from '../lib/db';
-import { subjects, assignments, cieSchedule } from '../../db/schema';
+import { subjects, assignments, events, surpriseTests } from '../../db/schema';
 import { eq, and, sql } from 'drizzle-orm';
 
 const userId = Astro.locals.userId;
@@ -28,23 +28,44 @@ const dueAssignments = await db.select({
   )
   .orderBy(assignments.dueDate);
 
-const dueExams = await db.select({
-  schedule: cieSchedule,
+const dueEvents = await db.select({
+  event: events,
   subject: subjects,
-}).from(cieSchedule)
-  .innerJoin(subjects, eq(cieSchedule.subjectId, subjects.id))
+}).from(events)
+  .innerJoin(subjects, eq(events.subjectId, subjects.id))
   .where(
     and(
-      sql`${cieSchedule.date} <= ${sevenDays}`,
-      sql`${cieSchedule.date} >= ${now}`
+      sql`${events.date} <= ${sevenDays}`,
+      sql`${events.date} >= ${now}`
     )
   )
-  .orderBy(cieSchedule.date);
+  .orderBy(events.date);
+
+const dueSts = await db.select({
+  st: surpriseTests,
+  subject: subjects,
+}).from(surpriseTests)
+  .innerJoin(subjects, eq(surpriseTests.subjectId, subjects.id))
+  .where(
+    and(
+      eq(surpriseTests.userId, userId),
+      sql`${surpriseTests.date} <= ${sevenDays}`,
+      sql`${surpriseTests.date} >= ${now}`
+    )
+  )
+  .orderBy(surpriseTests.date);
 
 const upcomingItems = [
-  ...dueExams.map(({ schedule: s, subject }) => ({
-    date: s.date,
-    label: s.examNo === 'see' ? 'SEE' : `CIE ${s.examNo}`,
+  ...dueEvents.map(({ event: e, subject }) => ({
+    date: e.date,
+    label: e.title,
+    title: subject.title,
+    code: subject.code,
+    type: 'exam' as const,
+  })),
+  ...dueSts.map(({ st, subject }) => ({
+    date: st.date!,
+    label: `ST ${st.testNo}`,
     title: subject.title,
     code: subject.code,
     type: 'exam' as const,

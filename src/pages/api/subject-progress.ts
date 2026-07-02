@@ -1,5 +1,5 @@
 import { db } from '../../lib/db';
-import { subjects, cieMarks, assignments, surpriseTests, cieSchedule } from '../../../db/schema';
+import { subjects, cieMarks, assignments, surpriseTests, events } from '../../../db/schema';
 import { eq, and } from 'drizzle-orm';
 
 export const prerender = false;
@@ -48,12 +48,12 @@ export async function GET({ locals }: { locals: App.Locals }) {
 
       const internalTotal = cieComponent + bestAssignAvg + bestTestAvg;
 
-      const schedule = await db.select().from(cieSchedule).where(
-        eq(cieSchedule.subjectId, subject.id)
+      const subjectEvents = await db.select().from(events).where(
+        eq(events.subjectId, subject.id)
       );
 
-      const nextEvent = schedule
-        .filter((s) => new Date(s.date) > new Date())
+      const nextEvent = subjectEvents
+        .filter((e) => new Date(e.date) > new Date())
         .sort((a, b) => a.date.getTime() - b.date.getTime())[0];
 
       return {
@@ -64,7 +64,7 @@ export async function GET({ locals }: { locals: App.Locals }) {
         bestAssignAvg: Math.round(bestAssignAvg * 10) / 10,
         bestTestAvg: Math.round(bestTestAvg * 10) / 10,
         internalTotal: Math.round(internalTotal * 10) / 10,
-        nextEvent: nextEvent ? { examNo: nextEvent.examNo, date: nextEvent.date.toISOString() } : null,
+        nextEvent: nextEvent ? { title: nextEvent.title, date: nextEvent.date.toISOString() } : null,
       };
     })
   );

@@ -19,13 +19,14 @@ if (Astro.request.method === 'POST') {
   const attended = formData.get('attended') === 'on';
   const marks = formData.get('marks')?.toString() ? parseFloat(formData.get('marks')!.toString()) : null;
   const maxMarks = parseFloat(formData.get('maxMarks')?.toString() || '10');
+  const dateStr = formData.get('date')?.toString();
 
   if (subjectId && testNo) {
     const [existing] = await db.select().from(surpriseTests).where(
       and(eq(surpriseTests.userId, userId), eq(surpriseTests.subjectId, subjectId), eq(surpriseTests.testNo, testNo))
     );
 
-    const vals = { attended, marks, maxMarks };
+    const vals = { attended, marks, maxMarks, date: dateStr ? new Date(dateStr) : null };
 
     if (existing) {
       await db.update(surpriseTests).set(vals).where(eq(surpriseTests.id, existing.id));
@@ -89,6 +90,11 @@ if (Astro.request.method === 'POST') {
         <label class="mb-1 text-xs font-medium">Max Marks</label>
         <input type="number" name="maxMarks" value="10" min="1" step="0.5"
           class="win-input w-full" />
+      </div>
+
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Date (optional)</label>
+        <input type="date" name="date" class="win-input w-full" />
       </div>
 
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">

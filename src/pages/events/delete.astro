@@ -1,0 +1,23 @@
+---
+import { db } from '../../lib/db';
+import { events } from '../../../db/schema';
+import { eq } from 'drizzle-orm';
+
+export const prerender = false;
+
+if (!Astro.locals.isAdmin) {
+  return new Response(JSON.stringify({ ok: false }), { status: 403 });
+}
+
+if (Astro.request.method === 'POST') {
+  const body = await Astro.request.json();
+  const { id } = body;
+
+  if (!id) {
+    return new Response(JSON.stringify({ ok: false }), { status: 400 });
+  }
+
+  await db.delete(events).where(eq(events.id, id));
+  return new Response(JSON.stringify({ ok: true }));
+}
+---

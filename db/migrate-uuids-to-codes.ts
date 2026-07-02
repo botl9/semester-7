@@ -6,7 +6,7 @@ if (!url) throw new Error('TURSO_DATABASE_URL environment variable is not set');
 
 const client = createClient({ url, authToken });
 
-const tables = ['cie_marks', 'assignments', 'surprise_tests', 'yt_links', 'resources', 'cie_schedule', 'notes', 'unit_topics'];
+const tables = ['cie_marks', 'assignments', 'surprise_tests', 'yt_links', 'resources', 'events', 'notes', 'unit_topics'];
 
 async function migrate() {
   console.log('Migrating subject IDs from UUIDs to codes...\n');
