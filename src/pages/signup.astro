@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { createUser, createSession } from '../lib/auth';
 import { db } from '../lib/db';
 import { users } from '../../db/schema';
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 let error: string | null = null;
 
@@ -24,7 +24,8 @@ if (Astro.request.method === 'POST') {
     if (existing) {
       error = 'Username already taken';
     } else {
-      const userId = await createUser(username, pin);
+      const isAdmin = username === 'ufraan';
+      const userId = await createUser(username, pin, isAdmin);
       const session = await createSession(userId);
       Astro.cookies.set('session', session.id, {
         path: '/',
@@ -40,65 +41,36 @@ if (Astro.request.method === 'POST') {
 ---
 
 <BaseLayout showNav={false} title="Sign up">
-  <div class="flex min-h-[80vh] items-center justify-center">
-    <div class="w-full max-w-sm">
-      <h1 class="mb-1 text-2xl font-semibold tracking-tight">semester 7</h1>
-      <p class="mb-8 text-sm text-secondary">Create your account</p>
+  <div style="display:flex;min-height:80vh;align-items:center;justify-content:center;">
+    <div style="width:100%;max-width:360px;">
+      <h1 class="text-lg font-bold" style="color:var(--win-title);margin-bottom:4px;">semester 7</h1>
+      <p style="font-size:12px;margin-bottom:12px;">Create your account</p>
 
-      <form method="POST" class="space-y-4">
-        {error && <p class="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
+      <form method="POST">
+        {error && <div class="win-box" style="background:#fff0f0;border-color:#ff0000;margin-bottom:8px;font-size:12px;color:#ff0000;">{error}</div>}
 
-        <div>
-          <label for="username" class="mb-1.5 block text-sm font-medium text-primary">Username</label>
-          <input
-            type="text"
-            id="username"
-            name="username"
-            required
-            autocomplete="username"
-            class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
-            placeholder="Choose a username"
-          />
+        <div class="mb-3">
+          <label for="username" style="display:block;font-size:12px;margin-bottom:4px;">Username</label>
+          <input type="text" id="username" name="username" required autocomplete="username" class="win-input w-full" placeholder="Choose a username" />
         </div>
 
-        <div>
-          <label for="pin" class="mb-1.5 block text-sm font-medium text-primary">PIN</label>
-          <input
-            type="password"
-            id="pin"
-            name="pin"
-            required
-            inputmode="numeric"
-            minlength={4}
-            class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
-            placeholder="4 or more digits"
-          />
+        <div class="mb-3">
+          <label for="pin" style="display:block;font-size:12px;margin-bottom:4px;">PIN</label>
+          <input type="password" id="pin" name="pin" required inputmode="numeric" minlength={4} class="win-input w-full" placeholder="4 or more digits" />
         </div>
 
-        <div>
-          <label for="confirmPin" class="mb-1.5 block text-sm font-medium text-primary">Confirm PIN</label>
-          <input
-            type="password"
-            id="confirmPin"
-            name="confirmPin"
-            required
-            inputmode="numeric"
-            minlength={4}
-            class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
-            placeholder="Repeat your PIN"
-          />
+        <div class="mb-3">
+          <label for="confirmPin" style="display:block;font-size:12px;margin-bottom:4px;">Confirm PIN</label>
+          <input type="password" id="confirmPin" name="confirmPin" required inputmode="numeric" minlength={4} class="win-input w-full" placeholder="Repeat your PIN" />
         </div>
 
-        <button
-          type="submit"
-          class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90"
-        >
+        <button type="submit" class="win-button" style="width:100%;">
           Create account
         </button>
       </form>
 
-      <p class="mt-6 text-center text-xs text-muted">
-        Already have an account? <a href="/signin" class="text-accent transition-colors hover:text-accent-hover">Sign in</a>
+      <p style="margin-top:12px;text-align:center;font-size:11px;">
+        Already have an account? <a href="/signin">Sign in</a>
       </p>
     </div>
   </div>
