@@ -4,6 +4,7 @@ export const users = sqliteTable('users', {
   id: text('id').primaryKey(),
   username: text('username').unique().notNull(),
   pinHash: text('pin_hash').notNull(),
+  isAdmin: integer('is_admin', { mode: 'boolean' }).notNull().default(false),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 });
 
@@ -41,6 +42,9 @@ export const assignments = sqliteTable('assignments', {
   marks: real('marks'),
   dueDate: integer('due_date', { mode: 'timestamp' }),
   submittedDate: integer('submitted_date', { mode: 'timestamp' }),
+  submittedTo: text('submitted_to'),
+  questionPdfUrl: text('question_pdf_url'),
+  answerPdfUrl: text('answer_pdf_url'),
 });
 
 export const surpriseTests = sqliteTable('surprise_tests', {
@@ -88,4 +92,11 @@ export const notes = sqliteTable('notes', {
   subjectId: text('subject_id').notNull().references(() => subjects.id),
   content: text('content').notNull().default(''),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+});
+
+export const unitTopics = sqliteTable('unit_topics', {
+  id: text('id').primaryKey(),
+  subjectId: text('subject_id').notNull().references(() => subjects.id),
+  unitNo: integer('unit_no').notNull(),
+  title: text('title').notNull(),
 });
