@@ -1,146 +1,163 @@
-<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/college-building.png">
+  <img src="/college-building.png" alt="college building" width="100%">
+</picture>
 
-<table>
-  <tr><td colspan="2" style="background:#000080;color:#fff;padding:4px 12px;font-family:Tahoma,sans-serif;font-size:18px;font-weight:bold;white-space:nowrap;text-align:center;">📁  semester 7</td></tr>
-  <tr>
-    <td colspan="2" style="background:#ece9d8;border:2px solid #808080;padding:12px 16px;font-family:Tahoma,sans-serif;font-size:13px;text-align:center;">
-      A Win95-styled personal dashboard to track assignments, CIE marks,<br>
-      surprise tests, videos, and resources across your semester subjects.
-    </td>
-  </tr>
-</table>
+> a windows 95 flavoured dashboard for your semester.
+> tracks assignments, cie marks, surprise tests, videos, and resources
+> across all your subjects. works on phone too. i think.
 
-<br>
+---
 
-</div>
+**the vibe**
 
-<pre style="background:#ffffff;border:2px inset #808080;padding:8px;font-family:'Courier New',monospace;font-size:11px;line-height:1.6;">
-TABLE OF CONTENTS
-─────────────────
-  <a href="#about">1.  About</a>
-  <a href="#features">2.  Features</a>
-  <a href="#tech-stack">3.  Tech Stack</a>
-  <a href="#getting-started">4.  Getting Started</a>
-  <a href="#configuration">5.  Configuration</a>
-  <a href="#project-structure">6.  Project Structure</a>
-  <a href="#deployment">7.  Deployment</a>
-</pre>
+this is a personal project built with [astro](https://astro.build) 5 and
+[svelte](https://svelte.dev) 5. it looks like windows 95 because
+windows 95 looked nice and i miss it. everything runs on
+[turso](https://turso.tech) (edge sqlite) through
+[drizzle](https://orm.drizzle.team), deployed on [vercel](https://vercel.com).
 
-## <a name="about"></a>1. About
+the college building photo up there was edited via gemini to match
+the beige/grey/navy palette. yes i asked an llm to edit a photo.
 
-Semester 7 is a personal academic progress tracker built with
-Astro + Svelte 5. Its UI is a deliberate homage to Windows 95's
-design language — beige desktops, navy title bars, chiseled 3D
-borders, and system fonts.
+---
 
-All data is stored in [Turso](https://turso.tech) (edge-hosted SQLite)
-and accessed via Drizzle ORM. The app is fully server-rendered with
-View Transitions for smooth navigation.
+**stuff it does**
 
-## <a name="features"></a>2. Features
+- [x] assignment tracker — click to toggle status, click marks/dates to edit inline
+- [x] cie marks — enter cie1/cie2, it shows a progress bar
+- [x] surprise tests — one tap to mark attended, click marks to edit
+- [x] topic videos — save youtube links with tags per subject
+- [x] resources — store links/files per subject
+- [x] unit-wise topics — hardcoded for distributed systems (for now)
+- [x] dashboard — bar chart, upcoming deadlines, filterable subject cards
+- [x] schedule — cie/see dates in a timeline
+- [x] pin-based auth — no email/password nonsense
+- [x] retro ui everywhere — inset borders, navy headers, beige backgrounds
 
-- **Assignment tracker** — inline status/marks/date editing
-- **CIE marks** — overview with progress bars
-- **Surprise test log** — one-click attendance toggle
-- **Topic videos & resources** — per subject
-- **Unit-wise topic lists** — for each subject
-- **Dashboard** — bar charts and upcoming deadlines
-- **Schedule view** — CIE/SEE exam dates
-- **PIN-based auth** — with session management
-- **Retro Windows 95 UI** — throughout
+> [!NOTE]
+> some features started as experiments. the chart.js bar chart took
+> longer to debug than the entire auth system. life is like that.
 
-## <a name="tech-stack"></a>3. Tech Stack
+---
 
-| What | How |
+**tech stuff**
+
+| what | how |
 |------|-----|
-| Runtime | Node.js 22+ |
-| Framework | [Astro 5](https://astro.build) (server-rendered + View Transitions) |
-| Components | [Svelte 5](https://svelte.dev) (with runes) |
-| Charts | [Chart.js](https://www.chartjs.org) 4 |
-| Database | [Turso](https://turso.tech) (edge SQLite) |
-| ORM | [Drizzle ORM](https://orm.drizzle.team) |
-| Hosting | [Vercel](https://vercel.com) (Serverless Functions) |
-| Analytics | @vercel/analytics |
-| Auth | bcryptjs (PIN hashing + sessions) |
+| runtime | node 22+ |
+| framework | [astro 5](https://astro.build) + view transitions |
+| components | [svelte 5](https://svelte.dev) (runes era) |
+| charts | [chart.js](https://www.chartjs.org) 4 |
+| database | [turso](https://turso.tech) (edge sqlite) |
+| orm | [drizzle](https://orm.drizzle.team) |
+| hosting | [vercel](https://vercel.com) serverless |
+| analytics | `@vercel/analytics` |
+| auth | bcryptjs (pin hashing) |
 
-## <a name="getting-started"></a>4. Getting Started
+---
 
-**Prerequisites:** Node.js 22+, [bun](https://bun.sh), a [Turso](https://turso.tech) database.
+**running it yourself**
+
+<details>
+<summary>click if you want to set it up locally</summary>
+
+you'll need `node 22+`, `bun`, and a [turso](https://turso.tech) database.
 
 ```bash
 git clone https://github.com/ufraaan/semester-7.git
 cd semester-7
 bun install
-cp .env.example .env           # add TURSO_DATABASE_URL + TURSO_AUTH_TOKEN
-bun run db:seed                # populate subjects
-bun run dev                    # http://localhost:4321
+cp .env.example .env
 ```
 
-Open your browser to `http://localhost:4321` and create an account via `/signup`.
+then edit `.env` and put in:
 
-## <a name="configuration"></a>5. Configuration
+| variable | what it is |
+|----------|-----------|
+| `TURSO_DATABASE_URL` | your turso db url |
+| `TURSO_AUTH_TOKEN` | your turso auth token |
 
-All configuration is done via environment variables in `.env`:
+then:
 
-| Variable | Description |
-|----------|-------------|
-| `TURSO_DATABASE_URL` | Your Turso database connection URL |
-| `TURSO_AUTH_TOKEN` | Your Turso auth token (if required) |
+```bash
+bun run db:seed      # fills in the 9 subjects
+bun run dev          # starts at http://localhost:4321
+```
 
-## <a name="project-structure"></a>6. Project Structure
+open the browser, hit `/signup`, make an account. done.
+
+> [!TIP]
+> use `bun run db:migrate` if you're upgrading from an older version
+> that used uuid subject ids. it converts everything to subject codes
+> so urls look like `/subjects/U23CS701` instead of random uuid soup.
+>
+> also clear your browser cache after migration or the old css will haunt you.
+
+</details>
+
+---
+
+**project layout (the important bits)**
 
 ```
 src/
-├── components/           Svelte 5 + Astro components
-│   ├── AssignmentTable   Inline assignment editing
-│   ├── CieEditor         CIE marks editor
-│   ├── SubjectCharts     Chart.js bar chart
-│   ├── SubjectFilter     Filterable subject grid
-│   ├── TestToggle        One-click attendance toggle
-│   └── SubmitButton      Form submit with loading state
+├── components/
+│   ├── AssignmentTable.svelte   inline editing for 3 assignments
+│   ├── CieEditor.svelte         edit cie1/cie2 marks
+│   ├── SubjectCharts.svelte     chart.js bar chart by subject
+│   ├── SubjectFilter.svelte     search/filter subjects
+│   ├── TestToggle.svelte        mark test attended with one click
+│   └── SubmitButton.svelte      button that doesnt break form submit
+├── pages/
+│   ├── index.astro              landing page with the building pic
+│   ├── dashboard.astro          main page with charts + cards
+│   └── subjects/[id]/
+│       └── index.astro          assignments + tests + cie + units
 ├── layouts/
-│   └── BaseLayout        Win95 nav bar + toast + analytics
+│   └── BaseLayout.astro         navy title bar + toast + analytics
 ├── lib/
-│   ├── auth.ts           PIN auth, sessions
-│   └── db.ts             Turso client
-├── pages/                Astro routes
-│   ├── index.astro       Landing page
-│   ├── dashboard.astro   Main dashboard
-│   ├── subjects/[id]/    Subject detail pages
-│   ├── assignments/      Assignment CRUD
-│   ├── tests/            Surprise test CRUD
-│   ├── marks/            CIE marks CRUD
-│   ├── yt-links/         Topic videos CRUD
-│   ├── resources/        Resources CRUD
-│   └── ...               Auth, settings, admin, schedule
-├── middleware.ts         Session auth middleware
+│   ├── auth.ts                  pin auth with bcrypt sessions
+│   └── db.ts                    turso drizzle client
+├── middleware.ts                 checks session cookie on every request
 └── styles/
-    └── global.css        Win95 design tokens + classes
+    └── global.css               win95 design tokens, scrollbars, etc.
 
 db/
-├── schema.ts             Drizzle table definitions
-├── seed.ts               Subject seed data
-└── migrate-uuids-to-codes.ts   UUID-to-code migration
+├── schema.ts                    9 tables (subjects, assignments, cie_marks, ...)
+├── seed.ts                      inserts 9 subjects with code-as-id
+└── migrate-uuids-to-codes.ts    one-time migration for old databases
 
-public/
-└── subjects/{code}/assignments/{n}/   Assignment PDFs
-```
-
-## <a name="deployment"></a>7. Deployment
-
-Push to `main` branch. Vercel auto-deploys via Git integration.
-
-Set the following environment variables in the Vercel project:
-- `TURSO_DATABASE_URL`
-- `TURSO_AUTH_TOKEN`
-
-**Migrating from UUID to code-based subject IDs (if upgrading):**
-```bash
-bun run db:migrate
+public/subjects/{code}/assignments/{n}/   drop assignment pdfs here
 ```
 
 ---
 
-<div align="center" style="color:#808080;font-size:11px;font-family:Tahoma,sans-serif;">
-  (c) 2025 &middot; Built with Astro, Svelte 5, and a deep love for Win95.
+**deploy**
+
+push to `main`, vercel picks it up. set these in vercel's env var panel:
+
+```
+TURSO_DATABASE_URL
+TURSO_AUTH_TOKEN
+```
+
+---
+
+**why is the readme like this**
+
+because most readmes are written in the same corporate tone and
+it makes my eyes glaze over. this project is a silly little thing
+that looks like an old operating system. the readme should match.
+
+also because `<picture>` + `<details>` + `<kbd>` + alerts +
+task lists + tables in one file is more fun than a wall of text.
+
+---
+
+<div align="center">
+
+<sub>built with astro, svelte 5, and a concerning amount of nostalgia.</sub><br>
+<sub>(c) 2025 · [github](https://github.com/ufraaan/semester-7)</sub>
+
 </div>
