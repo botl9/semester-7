@@ -5,6 +5,9 @@ import vercel from '@astrojs/vercel';
 import AstroPWA from '@vite-pwa/astro';
 
 export default defineConfig({
+  security: {
+    checkOrigin: false,
+  },
   integrations: [
     svelte(),
     tailwind(),
