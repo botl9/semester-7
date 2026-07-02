@@ -1,0 +1,25 @@
+---
+import { db } from '../../lib/db';
+import { resources } from '../../../db/schema';
+import { eq, and } from 'drizzle-orm';
+
+export const prerender = false;
+
+if (Astro.request.method === 'POST') {
+  const userId = Astro.locals.userId;
+  if (!userId) return new Response(JSON.stringify({ ok: false }), { status: 401 });
+
+  const body = await Astro.request.json();
+  const { id } = body;
+
+  if (!id) return new Response(JSON.stringify({ ok: false }), { status: 400 });
+
+  const [existing] = await db.select().from(resources).where(
+    and(eq(resources.id, id), eq(resources.userId, userId))
+  );
+  if (!existing) return new Response(JSON.stringify({ ok: false }), { status: 404 });
+
+  await db.delete(resources).where(eq(resources.id, id));
+  return new Response(JSON.stringify({ ok: true }));
+}
+---

@@ -4,11 +4,20 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SubmitButton from '../../components/SubmitButton.svelte';
 import { db } from '../../lib/db';
 import { subjects, resources } from '../../../db/schema';
+import { eq, and } from 'drizzle-orm';
 
 const userId = Astro.locals.userId;
 const allSubjects = await db.select().from(subjects).orderBy(subjects.sortOrder);
 const preselectedSubjectId = Astro.url.searchParams.get('subjectId');
 const preselectedSubject = preselectedSubjectId ? allSubjects.find(s => s.id === preselectedSubjectId) : null;
+const editId = Astro.url.searchParams.get('edit');
+
+let editRecord = null;
+if (editId) {
+  [editRecord] = await db.select().from(resources).where(
+    and(eq(resources.id, editId), eq(resources.userId, userId))
+  );
+}
 
 if (Astro.request.method === 'POST') {
   const formData = await Astro.request.formData();
@@ -17,83 +26,103 @@ if (Astro.request.method === 'POST') {
   const type = formData.get('type')?.toString();
   const url = formData.get('url')?.toString();
   const description = formData.get('description')?.toString() || null;
+  const editIdPost = formData.get('editId')?.toString();
 
   if (subjectId && title && type && url) {
-    await db.insert(resources).values({
-      id: crypto.randomUUID(),
-      userId,
-      subjectId,
-      title,
-      type,
-      url,
-      description,
-      createdAt: new Date(),
-    });
-    return Astro.redirect(`/subjects/${subjectId}?toast=Resource+added&type=success`);
+    if (editIdPost) {
+      await db.update(resources).set({ subjectId, title, type, url, description }).where(
+        and(eq(resources.id, editIdPost), eq(resources.userId, userId))
+      );
+    } else {
+      await db.insert(resources).values({
+        id: crypto.randomUUID(),
+        userId,
+        subjectId,
+        title,
+        type,
+        url,
+        description,
+        createdAt: new Date(),
+      });
+    }
+    return Astro.redirect(`/subjects/${subjectId}?toast=Resource+saved&type=success`);
   }
   return Astro.redirect(`/resources/add?subjectId=${preselectedSubjectId || ''}&toast=Please+fill+required+fields&type=error`);
 }
 ---
 
-<BaseLayout title="Add Resource" user={Astro.locals.user}>
-  <div class="mx-auto max-w-lg">
-    <a href="/dashboard" class="mb-6 inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-secondary">← Dashboard</a>
-    <h1 class="mb-1 text-xl font-semibold tracking-tight">Add Resource</h1>
-    <p class="mb-8 text-sm text-secondary">Save papers, links, docs, or other materials</p>
+<BaseLayout title={editRecord ? "Edit Resource" : "Add Resource"} user={Astro.locals.user}>
+  <div class="mx-auto" style="max-width:480px;">
+    <a href={`/subjects/${preselectedSubjectId || editRecord?.subjectId || ''}`} class="text-xs" style="color:#0000cc;">← Back</a>
+    <h1 class="mt-2 mb-3 text-base font-bold" style="color:var(--win-title);">
+      {editRecord ? 'Edit Resource' : 'Add Resource'}
+    </h1>
 
-    <form method="POST" class="space-y-4">
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Subject</label>
-        {preselectedSubject ? (
+    <form method="POST">
+      {editRecord && <input type="hidden" name="editId" value={editRecord.id} />}
+
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Subject</label>
+        {preselectedSubject || editRecord ? (
           <>
-            <input type="hidden" name="subjectId" value={preselectedSubject.id} />
-            <p class="rounded-lg border bg-gray-50 px-3.5 py-2.5 text-sm text-secondary">{preselectedSubject.code} — {preselectedSubject.title}</p>
+            <input type="hidden" name="subjectId" value={preselectedSubject?.id || editRecord?.subjectId} />
+            <p class="win-input-readonly">{preselectedSubject?.code || editRecord?.subjectId} - {preselectedSubject?.title || ''}</p>
           </>
         ) : (
-          <select name="subjectId" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400">
+          <select name="subjectId" required class="win-select w-full">
             <option value="">Select subject</option>
             {allSubjects.map((s) => (
-              <option value={s.id}>{s.code} — {s.title}</option>
+              <option value={s.id}>{s.code} - {s.title}</option>
             ))}
           </select>
         )}
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Type</label>
-        <select name="type" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400">
-          <option value="paper">📄 Paper</option>
-          <option value="link">🔗 Link</option>
-          <option value="document">📎 Document</option>
-          <option value="other">📁 Other</option>
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Type</label>
+        <select name="type" required class="win-select w-full">
+          <option value="paper" {editRecord?.type === 'paper' ? 'selected' : ''}>📄 Paper</option>
+          <option value="link" {editRecord?.type === 'link' ? 'selected' : ''}>🔗 Link</option>
+          <option value="document" {editRecord?.type === 'document' ? 'selected' : ''}>📎 Document</option>
+          <option value="other" {editRecord?.type === 'other' ? 'selected' : ''}>📁 Other</option>
         </select>
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Title</label>
-        <input type="text" name="title" required
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
-          placeholder="e.g. Attention is All You Need" />
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Title</label>
+        <input type="text" name="title" required value={editRecord?.title || ''}
+          class="win-input w-full" placeholder="e.g. Attention is All You Need" />
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">URL</label>
-        <input type="url" name="url" required
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
-          placeholder="https://arxiv.org/..." />
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">URL</label>
+        <input type="url" name="url" required value={editRecord?.url || ''}
+          class="win-input w-full" placeholder="https://arxiv.org/..." />
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Description (optional)</label>
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Description (optional)</label>
         <textarea name="description" rows={2}
-          class="w-full resize-none rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
-          placeholder="Brief note about this resource"
-        ></textarea>
+          class="win-input w-full" style="resize:none;" placeholder="Brief note about this resource"
+        >{editRecord?.description || ''}</textarea>
       </div>
 
-      <SubmitButton client:load class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50">
-        Add resource
-      </SubmitButton>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        {preselectedSubjectId || editRecord?.subjectId ? <a href={`/subjects/${preselectedSubjectId || editRecord?.subjectId}`} class="win-button text-xs">Cancel</a> : null}
+        <SubmitButton client:load class="win-button text-xs">
+          {editRecord ? 'Save changes' : 'Add resource'}
+        </SubmitButton>
+      </div>
     </form>
   </div>
 </BaseLayout>
+<style>
+  .win-input-readonly {
+    padding: 4px 6px;
+    font-size: 12px;
+    background: #d4d0c8;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    color: #000000;
+  }
+</style>
