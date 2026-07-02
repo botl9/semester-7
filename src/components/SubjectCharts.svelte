@@ -4,23 +4,34 @@
 
   Chart.register(BarController, LinearScale, CategoryScale, BarElement, Title, Tooltip);
 
-  let { subjects } = $props();
   let canvas;
   let chart;
+  let subjects = $state([]);
+  let loading = $state(true);
 
-  onMount(() => {
+  onMount(async () => {
+    try {
+      const res = await fetch('/api/subject-progress');
+      subjects = await res.json();
+    } catch {
+      // Keep empty
+    }
+    loading = false;
+
+    if (subjects.length === 0) return;
+
     const labels = subjects.map(s => s.subject.code);
     const fullNames = subjects.map(s => s.subject.title);
-    const data = subjects.map(s => s.cieTotal);
+    const data = subjects.map(s => s.cieComponent);
 
     chart = new Chart(canvas, {
       type: 'bar',
       data: {
         labels,
         datasets: [{
-          label: 'CIE Total / 80',
+          label: 'CIE Component / 20',
           data,
-          backgroundColor: data.map(v => v >= 60 ? '#008000' : v >= 40 ? '#808000' : '#ff0000'),
+          backgroundColor: data.map(v => v >= 15 ? '#008000' : v >= 10 ? '#808000' : '#ff0000'),
           borderColor: '#000000',
           borderWidth: 1,
         }],
@@ -31,7 +42,7 @@
         plugins: {
           title: {
             display: true,
-            text: 'CIE Progress by Subject',
+            text: 'CIE Component by Subject',
             font: { size: 13 },
           },
           legend: {
@@ -43,7 +54,7 @@
                 const i = items[0].dataIndex;
                 return fullNames[i] + ' (' + labels[i] + ')';
               },
-              label: (item) => 'CIE Total: ' + item.raw + ' / 80',
+              label: (item) => 'CIE Component: ' + item.raw + ' / 20',
             },
           },
         },
@@ -53,7 +64,7 @@
           },
           y: {
             beginAtZero: true,
-            max: 80,
+            max: 20,
             ticks: { font: { size: 10 } },
           },
         },
@@ -65,5 +76,9 @@
 </script>
 
 <div class="win-box" style="padding:8px;">
-  <canvas bind:this={canvas} style="height:200px;" />
+  {#if loading}
+    <div style="height:200px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#808080;">Loading chart...</div>
+  {:else}
+    <canvas bind:this={canvas} style="height:200px;" />
+  {/if}
 </div>

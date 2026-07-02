@@ -7,7 +7,17 @@ const userId = Astro.locals.userId;
 
 const allSubjects = await db.select().from(subjects).orderBy(subjects.sortOrder);
 
-let csv = 'Subject Code,Subject Title,Credits,Category,CIE1 Marks,CIE1 Max,CIE2 Marks,CIE2 Max,CIE Total,Assignments Submitted,Assignment Marks,Tests Attended\n';
+function bestTwoAvg(items: { marks: number | null }[]): number {
+  const valid = items
+    .map(a => a.marks)
+    .filter((m): m is number => m != null)
+    .sort((a, b) => b - a)
+    .slice(0, 2);
+  if (valid.length === 0) return 0;
+  return valid.reduce((s, m) => s + m, 0) / valid.length;
+}
+
+let csv = 'Subject Code,Subject Title,Credits,Category,CIE1/20,CIE2/20,CIE Component/20,AT Best2 Avg/10,ST Best2 Avg/10,Internal Total/40,Assignment Marks,Tests Attended\n';
 
 for (const subject of allSubjects) {
   const cie = await db.select().from(cieMarks).where(
@@ -16,26 +26,33 @@ for (const subject of allSubjects) {
   const cie1 = cie.find((c) => c.examNo === 1);
   const cie2 = cie.find((c) => c.examNo === 2);
 
+  const cie1Marks = cie1?.marksObtained ?? '';
+  const cie2Marks = cie2?.marksObtained ?? '';
+
+  const cie1Val = cie1?.marksObtained ?? null;
+  const cie2Val = cie2?.marksObtained ?? null;
+  const cieComponent = cie1Val != null && cie2Val != null
+    ? ((cie1Val + cie2Val) / 2).toFixed(1)
+    : (cie1Val ?? cie2Val ?? 0);
+
   const assignList = await db.select().from(assignments).where(
     and(eq(assignments.userId, userId), eq(assignments.subjectId, subject.id))
   );
-  const submittedCount = assignList.filter((a) => a.submitted).length;
   const assignMarks = assignList.filter((a) => a.marks != null).map((a) => a.marks).join('; ');
+  const bestAssignAvg = bestTwoAvg(assignList).toFixed(1);
 
   const tests = await db.select().from(surpriseTests).where(
     and(eq(surpriseTests.userId, userId), eq(surpriseTests.subjectId, subject.id))
   );
   const testsAttended = tests.filter((t) => t.attended).length;
+  const bestTestAvg = bestTwoAvg(tests).toFixed(1);
 
-  const cie1Marks = cie1?.marksObtained ?? '';
-  const cie1Max = cie1?.maxMarks ?? '';
-  const cie2Marks = cie2?.marksObtained ?? '';
-  const cie2Max = cie2?.maxMarks ?? '';
-  const cieTotal = (cie1?.marksObtained || 0) + (cie2?.marksObtained || 0);
+  const internalTotal = (parseFloat(cieComponent) + parseFloat(bestAssignAvg) + parseFloat(bestTestAvg)).toFixed(1);
 
   csv += subject.code + ',"' + subject.title + '",' + subject.credits + ',' + subject.category + ','
-    + cie1Marks + ',' + cie1Max + ',' + cie2Marks + ',' + cie2Max + ','
-    + cieTotal + ',' + submittedCount + ',"' + assignMarks + '",' + testsAttended + '\n';
+    + cie1Marks + ',' + cie2Marks + ','
+    + cieComponent + ',' + bestAssignAvg + ',' + bestTestAvg + ','
+    + internalTotal + ',"' + assignMarks + '",' + testsAttended + '\n';
 }
 
 csv += '\n\nSubject Code,Subject Title,YT Links,Resources\n';

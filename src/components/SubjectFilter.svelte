@@ -13,8 +13,8 @@
       : subjects
   );
 
-  function pct(cieTotal) {
-    return Math.min((cieTotal / 80) * 100, 100);
+  function pct(value, max) {
+    return Math.min((value / max) * 100, 100);
   }
 </script>
 
@@ -30,7 +30,7 @@
     <p style="padding:24px 0;text-align:center;font-size:12px;color:#808080;">No subjects match "{query}"</p>
   {:else}
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">
-      {#each filtered as { subject, cie1, cie2, cieTotal, submittedCount, totalAssignments, testsAttended } (subject.id)}
+      {#each filtered as { subject, cieComponent, bestAssignAvg, bestTestAvg, internalTotal } (subject.id)}
         <a
           href={`/subjects/${subject.id}`}
           class="win-box"
@@ -46,17 +46,21 @@
           <div>
             <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;margin-bottom:4px;">
               <span style="color:#000000;">CIE</span>
-              <span style="color:#808080;">{cieTotal}/80</span>
+              <span style="color:#808080;">{cieComponent}/20</span>
             </div>
             <div style="height:8px;background:#d4d0c8;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;">
               <div
-                style={`height:100%;width:${pct(cieTotal)}%;background:#000080;`}
+                style={`height:100%;width:${pct(cieComponent, 20)}%;background:#000080;`}
               />
             </div>
           </div>
           <div style="display:flex;gap:12px;font-size:11px;color:#000000;margin-top:6px;">
-            <span>AT: {submittedCount}/{totalAssignments}</span>
-            <span>ST: {testsAttended}/3</span>
+            <span>AT: {bestAssignAvg}/10</span>
+            <span>ST: {bestTestAvg}/10</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#000000;margin-top:4px;padding-top:4px;border-top:1px dotted #808080;">
+            <span style="font-weight:bold;">Internal Total</span>
+            <span style="font-weight:bold;">{internalTotal}/40</span>
           </div>
         </a>
       {/each}

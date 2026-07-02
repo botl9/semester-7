@@ -1,4 +1,6 @@
 <script>
+  import { toast } from 'svelte-sonner';
+
   let { subjectId, cie1, cie2 } = $props();
 
   let editing1 = $state(false);
@@ -17,13 +19,14 @@
           subjectId,
           examNo,
           marksObtained: parseFloat(value),
-          maxMarks: 40,
+          maxMarks: 20,
           date: new Date().toISOString().split('T')[0],
         }),
       });
       if (!res.ok) throw new Error('Failed to save');
+      toast.success(`CIE ${examNo} saved`);
     } catch {
-      alert('Failed to save');
+      toast.error('Failed to save marks');
     }
     saving = false;
   }
@@ -47,7 +50,7 @@
         type="number"
         bind:value={marks1}
         min="0"
-        max="40"
+        max="20"
         step="0.5"
         onblur={save1}
         onkeydown={(e) => e.key === 'Enter' && save1()}
@@ -58,7 +61,7 @@
     {:else}
       <p style="margin:2px 0 0 0;font-size:14px;font-weight:bold;">
         <button onclick={() => editing1 = true} style="cursor:pointer;background:none;border:none;padding:0;font:inherit;color:inherit;">
-          {marks1 !== '' ? marks1 : '\u2014'}<span style="font-size:11px;font-weight:normal;color:#808080;">/40</span>
+          {marks1 !== '' ? marks1 : '\u2014'}<span style="font-size:11px;font-weight:normal;color:#808080;">/20</span>
         </button>
       </p>
     {/if}
@@ -70,7 +73,7 @@
         type="number"
         bind:value={marks2}
         min="0"
-        max="40"
+        max="20"
         step="0.5"
         onblur={save2}
         onkeydown={(e) => e.key === 'Enter' && save2()}
@@ -81,7 +84,7 @@
     {:else}
       <p style="margin:2px 0 0 0;font-size:14px;font-weight:bold;">
         <button onclick={() => editing2 = true} style="cursor:pointer;background:none;border:none;padding:0;font:inherit;color:inherit;">
-          {marks2 !== '' ? marks2 : '\u2014'}<span style="font-size:11px;font-weight:normal;color:#808080;">/40</span>
+          {marks2 !== '' ? marks2 : '\u2014'}<span style="font-size:11px;font-weight:normal;color:#808080;">/20</span>
         </button>
       </p>
     {/if}
