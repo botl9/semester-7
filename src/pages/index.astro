@@ -210,16 +210,27 @@ import '../styles/global.css';
     <script>
       (function() {
         var splashOverlay = document.getElementById('splash-overlay');
-        if (splashOverlay) {
-          splashOverlay.addEventListener('click', function() {
-            ['startup-music', 'startup-login'].forEach(function(id) {
-              var el = document.getElementById(id);
-              if (el) el.play().catch(function(){});
-            });
-            splashOverlay.style.opacity = '0';
-            setTimeout(function() { splashOverlay.style.display = 'none'; }, 600);
-          });
+        if (!splashOverlay) return;
+
+        var perfEntries = performance.getEntriesByType('navigation');
+        var navType = perfEntries.length > 0 ? perfEntries[0].type : 'navigate';
+        var splashShown = sessionStorage.getItem('splashShown');
+
+        if (navType === 'navigate' && !splashShown) {
+          sessionStorage.setItem('splashShown', 'true');
+        } else if (navType !== 'reload') {
+          splashOverlay.style.display = 'none';
+          return;
         }
+
+        splashOverlay.addEventListener('click', function() {
+          ['startup-music', 'startup-login'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.play().catch(function(){});
+          });
+          splashOverlay.style.opacity = '0';
+          setTimeout(function() { splashOverlay.style.display = 'none'; }, 600);
+        });
 
         function updateClock() {
           var clock = document.getElementById('clock');
