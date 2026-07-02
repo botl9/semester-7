@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { db } from '../../lib/db';
+import { users, cieMarks, assignments, surpriseTests, ytLinks, resources, notes } from '../../../db/schema';
+import { eq } from 'drizzle-orm';
+
+const user = Astro.locals.user;
+if (!user.isAdmin) return Astro.redirect('/dashboard');
+
+const allUsers = await db.select().from(users).orderBy(users.username);
+
+interface UserData {
+  user: typeof users.$inferSelect;
+  cieCount: number;
+  assignCount: number;
+  testCount: number;
+  ytCount: number;
+  resCount: number;
+  noteCount: number;
+}
+
+const usersData: UserData[] = await Promise.all(
+  allUsers.map(async (u) => {
+    const [cieCount] = await db.select({ count: sql<number>`count(*)` }).from(cieMarks).where(eq(cieMarks.userId, u.id));
+    const [assignCount] = await db.select({ count: sql<number>`count(*)` }).from(assignments).where(eq(assignments.userId, u.id));
+    const [testCount] = await db.select({ count: sql<number>`count(*)` }).from(surpriseTests).where(eq(surpriseTests.userId, u.id));
+    const [ytCount] = await db.select({ count: sql<number>`count(*)` }).from(ytLinks).where(eq(ytLinks.userId, u.id));
+    const [resCount] = await db.select({ count: sql<number>`count(*)` }).from(resources).where(eq(resources.userId, u.id));
+    const [noteCount] = await db.select({ count: sql<number>`count(*)` }).from(notes).where(eq(notes.userId, u.id));
+    return { user: u, cieCount: cieCount.count, assignCount: assignCount.count, testCount: testCount.count, ytCount: ytCount.count, resCount: resCount.count, noteCount: noteCount.count };
+  })
+);
+
+import { sql } from 'drizzle-orm';
+---
+
+<BaseLayout title="Admin" user={Astro.locals.user}>
+  <h1 class="mb-4 text-lg font-bold" style="color:var(--win-title)">Admin Panel</h1>
+
+  <table class="w-full win-box" style="border-collapse:collapse;">
+    <thead>
+      <tr style="background:#000080;color:#ffffff;">
+        <th class="p-1.5 text-left text-xs font-medium">Username</th>
+        <th class="p-1.5 text-left text-xs font-medium">Admin</th>
+        <th class="p-1.5 text-left text-xs font-medium">CIE</th>
+        <th class="p-1.5 text-left text-xs font-medium">Assign</th>
+        <th class="p-1.5 text-left text-xs font-medium">Tests</th>
+        <th class="p-1.5 text-left text-xs font-medium">YT</th>
+        <th class="p-1.5 text-left text-xs font-medium">Res</th>
+        <th class="p-1.5 text-left text-xs font-medium">Notes</th>
+        <th class="p-1.5 text-left text-xs font-medium">Created</th>
+        <th class="p-1.5 text-left text-xs font-medium"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {usersData.map((d) => (
+        <tr style="border-bottom:1px solid #d4d0c8;">
+          <td class="p-1.5 text-xs">{d.user.username}</td>
+          <td class="p-1.5 text-xs">{d.user.isAdmin ? 'Yes' : ''}</td>
+          <td class="p-1.5 text-xs">{d.cieCount}</td>
+          <td class="p-1.5 text-xs">{d.assignCount}</td>
+          <td class="p-1.5 text-xs">{d.testCount}</td>
+          <td class="p-1.5 text-xs">{d.ytCount}</td>
+          <td class="p-1.5 text-xs">{d.resCount}</td>
+          <td class="p-1.5 text-xs">{d.noteCount}</td>
+          <td class="p-1.5 text-xs">{d.user.createdAt.toLocaleDateString()}</td>
+          <td class="p-1.5">
+            {d.user.id !== user.id && (
+              <form method="POST" action="/admin/delete-user" onsubmit="return confirm('Delete all data for {d.user.username}?');" class="inline">
+                <input type="hidden" name="userId" value={d.user.id} />
+                <button type="submit" class="text-xs" style="color:#ff0000;text-decoration:underline;cursor:pointer;">Delete</button>
+              </form>
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</BaseLayout>

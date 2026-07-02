@@ -1,0 +1,28 @@
+---
+import { db } from '../../lib/db';
+import { users, sessions, cieMarks, assignments, surpriseTests, ytLinks, resources, notes } from '../../../db/schema';
+import { eq } from 'drizzle-orm';
+
+export const prerender = false;
+
+if (Astro.request.method === 'POST') {
+  const admin = Astro.locals.user;
+  if (!admin?.isAdmin) return Astro.redirect('/dashboard');
+
+  const formData = await Astro.request.formData();
+  const targetId = formData.get('userId')?.toString();
+
+  if (!targetId || targetId === admin.id) return Astro.redirect('/admin');
+
+  await db.delete(sessions).where(eq(sessions.userId, targetId));
+  await db.delete(cieMarks).where(eq(cieMarks.userId, targetId));
+  await db.delete(assignments).where(eq(assignments.userId, targetId));
+  await db.delete(surpriseTests).where(eq(surpriseTests.userId, targetId));
+  await db.delete(ytLinks).where(eq(ytLinks.userId, targetId));
+  await db.delete(resources).where(eq(resources.userId, targetId));
+  await db.delete(notes).where(eq(notes.userId, targetId));
+  await db.delete(users).where(eq(users.id, targetId));
+
+  return Astro.redirect('/admin?toast=User+deleted&type=success');
+}
+---
