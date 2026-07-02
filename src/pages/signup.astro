@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { setToastCookie } from '../lib/toast';
 import { createUser, createSession } from '../lib/auth';
 import { db } from '../lib/db';
 import { users } from '../../db/schema';
@@ -24,8 +25,7 @@ if (Astro.request.method === 'POST') {
     if (existing) {
       error = 'Username already taken';
     } else {
-      const isAdmin = username === 'ufraan';
-      const userId = await createUser(username, pin, isAdmin);
+      const userId = await createUser(username, pin, false);
       const session = await createSession(userId);
       Astro.cookies.set('session', session.id, {
         path: '/',
