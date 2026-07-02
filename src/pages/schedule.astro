@@ -77,14 +77,14 @@ const past = allEvents.filter((e) => isPast(e.date) && !isSameDay(e.date, now)).
         <a href={`/schedule?month=${nextMonth}`} class="win-button" style="padding:2px 8px;font-size:12px;">▶</a>
       </div>
 
-      <div>
-        <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;font-weight:bold;color:#000000;margin-bottom:4px;">
+        <div style="overflow-x:auto;">
+          <div class="cal-header" style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;font-weight:bold;color:#000000;margin-bottom:4px;min-width:420px;">
           {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
             <div style="padding:4px 0;">{d}</div>
           ))}
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;">
+        <div class="schedule-grid" style="display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;min-width:420px;">
           {days.map((day) => {
             const inMonth = isSameMonth(day, cursor);
             const today = isToday(day);

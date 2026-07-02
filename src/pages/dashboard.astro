@@ -43,10 +43,53 @@ const subjectProgress = await Promise.all(
   })
 );
 
-const upcomingDeadlines = subjectProgress
-  .filter((s) => s.nextEvent)
-  .sort((a, b) => a.nextEvent!.date.getTime() - b.nextEvent!.date.getTime())
-  .slice(0, 5);
+const now = new Date();
+const sevenDays = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+const dueAssignments = await db.select({
+  assignment: assignments,
+  subject: subjects,
+}).from(assignments)
+  .innerJoin(subjects, eq(assignments.subjectId, subjects.id))
+  .where(
+    and(
+      eq(assignments.userId, userId),
+      eq(assignments.submitted, false),
+      sql`${assignments.dueDate} <= ${sevenDays}`,
+      sql`${assignments.dueDate} >= ${now}`
+    )
+  )
+  .orderBy(assignments.dueDate);
+
+const dueExams = await db.select({
+  schedule: cieSchedule,
+  subject: subjects,
+}).from(cieSchedule)
+  .innerJoin(subjects, eq(cieSchedule.subjectId, subjects.id))
+  .where(
+    and(
+      sql`${cieSchedule.date} <= ${sevenDays}`,
+      sql`${cieSchedule.date} >= ${now}`
+    )
+  )
+  .orderBy(cieSchedule.date);
+
+const upcomingItems = [
+  ...dueExams.map(({ schedule: s, subject }) => ({
+    date: s.date,
+    label: s.examNo === 'see' ? 'SEE' : `CIE ${s.examNo}`,
+    title: subject.title,
+    code: subject.code,
+    type: 'exam' as const,
+  })),
+  ...dueAssignments.map(({ assignment: a, subject }) => ({
+    date: a.dueDate!,
+    label: `Assignment ${a.assignmentNo}`,
+    title: subject.title,
+    code: subject.code,
+    type: 'assignment' as const,
+  })),
+].sort((a, b) => a.date.getTime() - b.date.getTime());
 ---
 
 <BaseLayout title="Dashboard" user={Astro.locals.user}>
@@ -62,25 +105,29 @@ const upcomingDeadlines = subjectProgress
       <a href="/marks/add" class="win-button text-xs">+ Add Marks</a>
     </div>
 
-    {upcomingDeadlines.length > 0 && (
-      <div class="win-box">
-        <h2 class="mb-2 text-sm font-bold">Upcoming</h2>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          {upcomingDeadlines.map((item) => {
+    {upcomingItems.length > 0 && (
+      <div style="border:2px solid #ff0000;background:#fff0f0;padding:8px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <span style="font-size:14px;">⏰</span>
+          <span style="font-weight:bold;font-size:13px;color:#cc0000;">Due in the next 7 days</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          {upcomingItems.map((item) => {
             const daysLeft = Math.ceil(
-              (item.nextEvent!.date.getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+              (item.date.getTime() - Date.now()) / (1000 * 60 * 60 * 24)
             );
-            const label = item.nextEvent!.examNo === 'see' ? 'SEE' : `CIE${item.nextEvent!.examNo}`;
             return (
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
-                <span>
-                  <span style={`display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;${
-                    daysLeft <= 3 ? 'background:#ff0000;' : daysLeft <= 14 ? 'background:#808000;' : 'background:#008000;'
-                  }`} />
-                  {label} <strong>{item.subject.title}</strong>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap;">
+                <span style={`display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;font-size:11px;font-weight:bold;${
+                  item.type === 'exam' ? 'background:#ff0000;color:#ffffff;' : 'background:#808000;color:#ffffff;'
+                }`}>
+                  {item.type === 'exam' ? 'E' : 'A'}
                 </span>
-                <span style="color:#808080;">
-                  {daysLeft === 0 ? 'Today' : `${daysLeft}d`} · {item.nextEvent!.date.toLocaleDateString('en-IN')}
+                <span><strong>{item.label}</strong> — {item.title} <span style="color:#808080;">· {item.code}</span></span>
+                <span style={`margin-left:auto;font-weight:bold;${
+                  daysLeft <= 1 ? 'color:#ff0000;' : 'color:#808000;'
+                }`}>
+                  {daysLeft === 0 ? 'Today!' : daysLeft === 1 ? 'Tomorrow' : `${daysLeft} days`}
                 </span>
               </div>
             );
