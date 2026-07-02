@@ -79,13 +79,6 @@ import '../styles/global.css';
   </head>
   <body style="margin:0;min-height:100vh;background:#008080 url('/wallpaper.jpg') center / cover no-repeat;font-family:'Tahoma','MS Sans Serif','Segoe UI',sans-serif;position:relative;">
 
-    <div id="splash-overlay" style="position:fixed;inset:0;background:#000000;z-index:99999;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity 0.5s ease;">
-      <img src="/splash.webp" alt="Click to enter" style="max-width:90vw;max-height:80vh;" />
-    </div>
-
-    <audio id="startup-music" src="/startup-music.mp3" preload="auto"></audio>
-    <audio id="startup-login" src="/startup-login.mp3" preload="auto"></audio>
-
     <div class="desktop-sidebar" style="position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:10;">
       <a href="/dashboard" class="desktop-icon">
         <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#000080;margin:0 auto 2px;">D</div>
@@ -209,29 +202,6 @@ import '../styles/global.css';
 
     <script>
       (function() {
-        var splashOverlay = document.getElementById('splash-overlay');
-        if (!splashOverlay) return;
-
-        var perfEntries = performance.getEntriesByType('navigation');
-        var navType = perfEntries.length > 0 ? perfEntries[0].type : 'navigate';
-        var splashShown = sessionStorage.getItem('splashShown');
-
-        if (navType === 'navigate' && !splashShown) {
-          sessionStorage.setItem('splashShown', 'true');
-        } else if (navType !== 'reload') {
-          splashOverlay.style.display = 'none';
-          return;
-        }
-
-        splashOverlay.addEventListener('click', function() {
-          ['startup-music', 'startup-login'].forEach(function(id) {
-            var el = document.getElementById(id);
-            if (el) el.play().catch(function(){});
-          });
-          splashOverlay.style.opacity = '0';
-          setTimeout(function() { splashOverlay.style.display = 'none'; }, 600);
-        });
-
         function updateClock() {
           var clock = document.getElementById('clock');
           if (clock) {
