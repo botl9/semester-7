@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { setToastCookie } from '../../lib/toast';
+import { eventSchema } from '../../lib/validations';
 import SubmitButton from '../../components/SubmitButton.svelte';
 import { db } from '../../lib/db';
 import { subjects, events } from '../../../db/schema';
@@ -18,24 +19,29 @@ const preselectedSubject = preselectedSubjectId ? allSubjects.find(s => s.id ===
 
 if (Astro.request.method === 'POST') {
   const formData = await Astro.request.formData();
-  const subjectId = formData.get('subjectId')?.toString();
-  const title = formData.get('title')?.toString();
-  const dateStr = formData.get('date')?.toString();
+  const input = {
+    subjectId: formData.get('subjectId')?.toString(),
+    title: formData.get('title')?.toString(),
+    date: formData.get('date')?.toString(),
+  };
 
-  if (subjectId && title && dateStr) {
-    await db.insert(events).values({
-      id: crypto.randomUUID(),
-      subjectId,
-      title,
-      date: new Date(dateStr),
-      createdAt: new Date(),
-      createdBy: Astro.locals.userId,
-    });
-    setToastCookie(Astro.cookies, 'Event added');
-    return Astro.redirect(`/schedule`);
+  const parsed = eventSchema.safeParse(input);
+  if (!parsed.success) {
+    setToastCookie(Astro.cookies, parsed.error.issues[0].message, 'error');
+    return Astro.redirect(`/events/add?subjectId=${preselectedSubjectId || ''}`);
   }
-  setToastCookie(Astro.cookies, 'Please fill all fields', 'error');
-  return Astro.redirect(`/events/add?subjectId=${preselectedSubjectId || ''}`);
+
+  const { subjectId, title, date } = parsed.data;
+  await db.insert(events).values({
+    id: crypto.randomUUID(),
+    subjectId,
+    title,
+    date: new Date(date),
+    createdAt: new Date(),
+    createdBy: Astro.locals.userId,
+  });
+  setToastCookie(Astro.cookies, 'Event added');
+  return Astro.redirect(`/schedule`);
 }
 ---
 

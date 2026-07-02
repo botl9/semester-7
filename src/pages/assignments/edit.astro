@@ -1,6 +1,7 @@
 ---
 import crypto from 'node:crypto';
 import { db } from '../../lib/db';
+import { assignmentEditSchema } from '../../lib/validations';
 import { assignments } from '../../../db/schema';
 import { eq, and } from 'drizzle-orm';
 
@@ -11,11 +12,12 @@ if (Astro.request.method === 'POST') {
   if (!userId) return new Response(JSON.stringify({ ok: false }), { status: 401 });
 
   const body = await Astro.request.json();
-  const { subjectId, assignmentNo, field, value } = body;
-
-  if (!subjectId || !assignmentNo || !field) {
-    return new Response(JSON.stringify({ ok: false }), { status: 400 });
+  const parsed = assignmentEditSchema.safeParse(body);
+  if (!parsed.success) {
+    return new Response(JSON.stringify({ ok: false, error: parsed.error.issues[0].message }), { status: 400 });
   }
+
+  const { subjectId, assignmentNo, field, value } = parsed.data;
 
   const [existing] = await db.select().from(assignments).where(
     and(eq(assignments.userId, userId), eq(assignments.subjectId, subjectId), eq(assignments.assignmentNo, assignmentNo))
@@ -45,8 +47,6 @@ if (Astro.request.method === 'POST') {
     case 'answerPdfUrl':
       updateVal.answerPdfUrl = value || null;
       break;
-    default:
-      return new Response(JSON.stringify({ ok: false }), { status: 400 });
   }
 
   if (existing) {

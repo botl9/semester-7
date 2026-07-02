@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { setToastCookie } from '../../lib/toast';
+import { cieMarksSchema } from '../../lib/validations';
 import SubmitButton from '../../components/SubmitButton.svelte';
 import { db } from '../../lib/db';
 import { subjects, cieMarks } from '../../../db/schema';
@@ -14,35 +15,40 @@ const preselectedSubject = preselectedSubjectId ? allSubjects.find(s => s.id ===
 
 if (Astro.request.method === 'POST') {
   const formData = await Astro.request.formData();
-  const subjectId = formData.get('subjectId')?.toString();
-  const examNo = parseInt(formData.get('examNo')?.toString() || '0');
-  const marksObtained = parseFloat(formData.get('marksObtained')?.toString() || '');
-  const maxMarks = parseFloat(formData.get('maxMarks')?.toString() || '20');
-  const dateStr = formData.get('date')?.toString();
+  const input = {
+    subjectId: formData.get('subjectId')?.toString(),
+    examNo: parseInt(formData.get('examNo')?.toString() || '0'),
+    marksObtained: parseFloat(formData.get('marksObtained')?.toString() || 'NaN'),
+    maxMarks: parseFloat(formData.get('maxMarks')?.toString() || '20'),
+    date: formData.get('date')?.toString(),
+  };
 
-  if (subjectId && examNo && !isNaN(marksObtained) && dateStr) {
-    const [existing] = await db.select().from(cieMarks).where(
-      and(eq(cieMarks.userId, userId), eq(cieMarks.subjectId, subjectId), eq(cieMarks.examNo, examNo))
-    );
-
-    if (existing) {
-      await db.update(cieMarks).set({ marksObtained, maxMarks, date: new Date(dateStr) }).where(eq(cieMarks.id, existing.id));
-    } else {
-      await db.insert(cieMarks).values({
-        id: crypto.randomUUID(),
-        userId,
-        subjectId,
-        examNo,
-        marksObtained,
-        maxMarks,
-        date: new Date(dateStr),
-      });
-    }
-    setToastCookie(Astro.cookies, 'Marks saved');
-    return Astro.redirect(`/subjects/${subjectId}`);
+  const parsed = cieMarksSchema.safeParse(input);
+  if (!parsed.success) {
+    setToastCookie(Astro.cookies, parsed.error.issues[0].message, 'error');
+    return Astro.redirect(`/marks/add?subjectId=${preselectedSubjectId || ''}`);
   }
-  setToastCookie(Astro.cookies, 'Please fill all fields', 'error');
-  return Astro.redirect(`/marks/add?subjectId=${preselectedSubjectId || ''}`);
+
+  const { subjectId, examNo, marksObtained, maxMarks, date } = parsed.data;
+  const [existing] = await db.select().from(cieMarks).where(
+    and(eq(cieMarks.userId, userId), eq(cieMarks.subjectId, subjectId), eq(cieMarks.examNo, examNo))
+  );
+
+  if (existing) {
+    await db.update(cieMarks).set({ marksObtained, maxMarks, date: new Date(date) }).where(eq(cieMarks.id, existing.id));
+  } else {
+    await db.insert(cieMarks).values({
+      id: crypto.randomUUID(),
+      userId,
+      subjectId,
+      examNo,
+      marksObtained,
+      maxMarks,
+      date: new Date(date),
+    });
+  }
+  setToastCookie(Astro.cookies, 'Marks saved');
+  return Astro.redirect(`/subjects/${subjectId}`);
 }
 ---
 

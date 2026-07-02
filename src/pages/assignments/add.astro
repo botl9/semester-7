@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { setToastCookie } from '../../lib/toast';
+import { assignmentSchema } from '../../lib/validations';
 import SubmitButton from '../../components/SubmitButton.svelte';
 import { db } from '../../lib/db';
 import { subjects, assignments } from '../../../db/schema';
@@ -14,41 +15,46 @@ const preselectedSubject = preselectedSubjectId ? allSubjects.find(s => s.id ===
 
 if (Astro.request.method === 'POST') {
   const formData = await Astro.request.formData();
-  const subjectId = formData.get('subjectId')?.toString();
-  const assignmentNo = parseInt(formData.get('assignmentNo')?.toString() || '0');
-  const submitted = formData.get('submitted') === 'on';
-  const marks = formData.get('marks')?.toString() ? parseFloat(formData.get('marks')!.toString()) : null;
-  const dueDateStr = formData.get('dueDate')?.toString();
-  const submittedDateStr = formData.get('submittedDate')?.toString();
-  const submittedTo = formData.get('submittedTo')?.toString() || null;
-  const questionPdfUrl = formData.get('questionPdfUrl')?.toString() || null;
-  const answerPdfUrl = formData.get('answerPdfUrl')?.toString() || null;
+  const input = {
+    subjectId: formData.get('subjectId')?.toString(),
+    assignmentNo: parseInt(formData.get('assignmentNo')?.toString() || '0'),
+    submitted: formData.get('submitted') === 'on',
+    marks: formData.get('marks')?.toString() ? parseFloat(formData.get('marks')!.toString()) : null,
+    dueDate: formData.get('dueDate')?.toString() || null,
+    submittedDate: formData.get('submittedDate')?.toString() || null,
+    submittedTo: formData.get('submittedTo')?.toString() || null,
+    questionPdfUrl: formData.get('questionPdfUrl')?.toString() || null,
+    answerPdfUrl: formData.get('answerPdfUrl')?.toString() || null,
+  };
 
-  if (subjectId && assignmentNo) {
-    const [existing] = await db.select().from(assignments).where(
-      and(eq(assignments.userId, userId), eq(assignments.subjectId, subjectId), eq(assignments.assignmentNo, assignmentNo))
-    );
-
-    const vals = {
-      submitted,
-      marks,
-      dueDate: dueDateStr ? new Date(dueDateStr) : null,
-      submittedDate: submittedDateStr ? new Date(submittedDateStr) : null,
-      submittedTo,
-      questionPdfUrl,
-      answerPdfUrl,
-    };
-
-    if (existing) {
-      await db.update(assignments).set(vals).where(eq(assignments.id, existing.id));
-    } else {
-      await db.insert(assignments).values({ id: crypto.randomUUID(), userId, subjectId, assignmentNo, ...vals });
-    }
-    setToastCookie(Astro.cookies, 'Assignment saved');
-    return Astro.redirect(`/subjects/${subjectId}`);
+  const parsed = assignmentSchema.safeParse(input);
+  if (!parsed.success) {
+    setToastCookie(Astro.cookies, parsed.error.issues[0].message, 'error');
+    return Astro.redirect(`/assignments/add?subjectId=${preselectedSubjectId || ''}`);
   }
-  setToastCookie(Astro.cookies, 'Please fill required fields', 'error');
-  return Astro.redirect(`/assignments/add?subjectId=${preselectedSubjectId || ''}`);
+
+  const { subjectId, assignmentNo, submitted, marks, dueDate, submittedDate, submittedTo, questionPdfUrl, answerPdfUrl } = parsed.data;
+  const [existing] = await db.select().from(assignments).where(
+    and(eq(assignments.userId, userId), eq(assignments.subjectId, subjectId), eq(assignments.assignmentNo, assignmentNo))
+  );
+
+  const vals = {
+    submitted,
+    marks,
+    dueDate: dueDate ? new Date(dueDate) : null,
+    submittedDate: submittedDate ? new Date(submittedDate) : null,
+    submittedTo,
+    questionPdfUrl,
+    answerPdfUrl,
+  };
+
+  if (existing) {
+    await db.update(assignments).set(vals).where(eq(assignments.id, existing.id));
+  } else {
+    await db.insert(assignments).values({ id: crypto.randomUUID(), userId, subjectId, assignmentNo, ...vals });
+  }
+  setToastCookie(Astro.cookies, 'Assignment saved');
+  return Astro.redirect(`/subjects/${subjectId}`);
 }
 ---
 

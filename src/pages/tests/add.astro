@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { setToastCookie } from '../../lib/toast';
+import { surpriseTestSchema } from '../../lib/validations';
 import SubmitButton from '../../components/SubmitButton.svelte';
 import { db } from '../../lib/db';
 import { subjects, surpriseTests } from '../../../db/schema';
@@ -14,30 +15,35 @@ const preselectedSubject = preselectedSubjectId ? allSubjects.find(s => s.id ===
 
 if (Astro.request.method === 'POST') {
   const formData = await Astro.request.formData();
-  const subjectId = formData.get('subjectId')?.toString();
-  const testNo = formData.get('testNo')?.toString();
-  const attended = formData.get('attended') === 'on';
-  const marks = formData.get('marks')?.toString() ? parseFloat(formData.get('marks')!.toString()) : null;
-  const maxMarks = parseFloat(formData.get('maxMarks')?.toString() || '10');
-  const dateStr = formData.get('date')?.toString();
+  const input = {
+    subjectId: formData.get('subjectId')?.toString(),
+    testNo: formData.get('testNo')?.toString(),
+    attended: formData.get('attended') === 'on',
+    marks: formData.get('marks')?.toString() ? parseFloat(formData.get('marks')!.toString()) : null,
+    maxMarks: parseFloat(formData.get('maxMarks')?.toString() || '10'),
+    date: formData.get('date')?.toString() || null,
+  };
 
-  if (subjectId && testNo) {
-    const [existing] = await db.select().from(surpriseTests).where(
-      and(eq(surpriseTests.userId, userId), eq(surpriseTests.subjectId, subjectId), eq(surpriseTests.testNo, testNo))
-    );
-
-    const vals = { attended, marks, maxMarks, date: dateStr ? new Date(dateStr) : null };
-
-    if (existing) {
-      await db.update(surpriseTests).set(vals).where(eq(surpriseTests.id, existing.id));
-    } else {
-      await db.insert(surpriseTests).values({ id: crypto.randomUUID(), userId, subjectId, testNo, ...vals });
-    }
-    setToastCookie(Astro.cookies, 'Test saved');
-    return Astro.redirect(`/subjects/${subjectId}`);
+  const parsed = surpriseTestSchema.safeParse(input);
+  if (!parsed.success) {
+    setToastCookie(Astro.cookies, parsed.error.issues[0].message, 'error');
+    return Astro.redirect(`/tests/add?subjectId=${preselectedSubjectId || ''}`);
   }
-  setToastCookie(Astro.cookies, 'Please fill required fields', 'error');
-  return Astro.redirect(`/tests/add?subjectId=${preselectedSubjectId || ''}`);
+
+  const { subjectId, testNo, attended, marks, maxMarks, date } = parsed.data;
+  const [existing] = await db.select().from(surpriseTests).where(
+    and(eq(surpriseTests.userId, userId), eq(surpriseTests.subjectId, subjectId), eq(surpriseTests.testNo, testNo))
+  );
+
+  const vals = { attended, marks, maxMarks, date: date ? new Date(date) : null };
+
+  if (existing) {
+    await db.update(surpriseTests).set(vals).where(eq(surpriseTests.id, existing.id));
+  } else {
+    await db.insert(surpriseTests).values({ id: crypto.randomUUID(), userId, subjectId, testNo, ...vals });
+  }
+  setToastCookie(Astro.cookies, 'Test saved');
+  return Astro.redirect(`/subjects/${subjectId}`);
 }
 ---
 
