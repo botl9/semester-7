@@ -8,8 +8,6 @@ import { eq, and } from 'drizzle-orm';
 const userId = Astro.locals.userId;
 const allSubjects = await db.select().from(subjects).orderBy(subjects.sortOrder);
 
-let success = false;
-
 if (Astro.request.method === 'POST') {
   const formData = await Astro.request.formData();
   const subjectId = formData.get('subjectId')?.toString();
@@ -30,7 +28,7 @@ if (Astro.request.method === 'POST') {
     } else {
       await db.insert(surpriseTests).values({ id: crypto.randomUUID(), userId, subjectId, testNo, ...vals });
     }
-    success = true;
+    return Astro.redirect(`/subjects/${subjectId}`);
   }
 }
 ---
@@ -42,7 +40,6 @@ if (Astro.request.method === 'POST') {
     <p class="mb-8 text-sm text-secondary">Log attendance and marks</p>
 
     <form method="POST" class="space-y-4">
-      {success && <p class="rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-600">Test saved!</p>}
 
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Subject</label>
