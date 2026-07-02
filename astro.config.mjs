@@ -6,6 +6,7 @@ import AstroPWA from '@vite-pwa/astro';
 import sentry from '@sentry/astro';
 
 export default defineConfig({
+  site: 'https://sem7.ufraan.dev',
   security: {
     checkOrigin: false,
   },
