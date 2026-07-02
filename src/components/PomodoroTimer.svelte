@@ -8,6 +8,7 @@
   let minutesInput = $state('25');
   let interval;
   let actualElapsed = $state(0);
+  let plannedDuration = $state(25 * 60);
   let todayStats = $state({ totalSeconds: 0, focusSeconds: 0, breakSeconds: 0, todaySeconds: 0, sessionCount: 0 });
 
   const FOCUS_TIME = 25;
@@ -30,7 +31,7 @@
   }
 
   function saveSession() {
-    const duration = mode === 'focus' ? FOCUS_TIME : BREAK_TIME;
+    const duration = Math.ceil(plannedDuration / 60);
     fetch('/api/pomodoro/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -58,9 +59,11 @@
             cycles += 1;
             mode = 'break';
             timeLeft = BREAK_TIME * 60;
+            plannedDuration = BREAK_TIME * 60;
           } else {
             mode = 'focus';
             timeLeft = FOCUS_TIME * 60;
+            plannedDuration = FOCUS_TIME * 60;
           }
           editingMinutes = false;
           actualElapsed = 0;
@@ -98,6 +101,7 @@
     running = false;
     clearInterval(interval);
     timeLeft = (mode === 'focus' ? FOCUS_TIME : BREAK_TIME) * 60;
+    plannedDuration = (mode === 'focus' ? FOCUS_TIME : BREAK_TIME) * 60;
     actualElapsed = 0;
     editingMinutes = false;
   }
@@ -107,6 +111,7 @@
     clearInterval(interval);
     mode = m;
     timeLeft = (m === 'focus' ? FOCUS_TIME : BREAK_TIME) * 60;
+    plannedDuration = (m === 'focus' ? FOCUS_TIME : BREAK_TIME) * 60;
     actualElapsed = 0;
     minutesInput = String(m === 'focus' ? FOCUS_TIME : BREAK_TIME);
     editingMinutes = false;
@@ -122,6 +127,7 @@
     const val = parseInt(minutesInput, 10);
     if (!isNaN(val) && val >= 1 && val <= 999) {
       timeLeft = val * 60;
+      plannedDuration = val * 60;
     }
     editingMinutes = false;
   }
@@ -137,7 +143,7 @@
 
   let minutes = $derived(Math.floor(timeLeft / 60));
   let seconds = $derived(timeLeft % 60);
-  let total = $derived((mode === 'focus' ? FOCUS_TIME : BREAK_TIME) * 60);
+  let total = $derived(plannedDuration);
   let progress = $derived(((total - timeLeft) / total) * 100);
 
   fetchStats();
