@@ -128,9 +128,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   if (publicPaths.includes(pathname) || pathname === '/') {
-    if (sessionId && pathname === '/') {
-      return context.redirect('/dashboard');
-    }
     const response = await next();
     return addSecurityHeaders(response);
   }
