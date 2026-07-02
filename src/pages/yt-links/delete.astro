@@ -1,0 +1,25 @@
+---
+import { db } from '../../lib/db';
+import { ytLinks } from '../../../db/schema';
+import { eq, and } from 'drizzle-orm';
+
+export const prerender = false;
+
+if (Astro.request.method === 'POST') {
+  const userId = Astro.locals.userId;
+  if (!userId) return new Response(JSON.stringify({ ok: false }), { status: 401 });
+
+  const body = await Astro.request.json();
+  const { id } = body;
+
+  if (!id) return new Response(JSON.stringify({ ok: false }), { status: 400 });
+
+  const [existing] = await db.select().from(ytLinks).where(
+    and(eq(ytLinks.id, id), eq(ytLinks.userId, userId))
+  );
+  if (!existing) return new Response(JSON.stringify({ ok: false }), { status: 404 });
+
+  await db.delete(ytLinks).where(eq(ytLinks.id, id));
+  return new Response(JSON.stringify({ ok: true }));
+}
+---

@@ -4,11 +4,20 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SubmitButton from '../../components/SubmitButton.svelte';
 import { db } from '../../lib/db';
 import { subjects, ytLinks } from '../../../db/schema';
+import { eq, and } from 'drizzle-orm';
 
 const userId = Astro.locals.userId;
 const allSubjects = await db.select().from(subjects).orderBy(subjects.sortOrder);
 const preselectedSubjectId = Astro.url.searchParams.get('subjectId');
 const preselectedSubject = preselectedSubjectId ? allSubjects.find(s => s.id === preselectedSubjectId) : null;
+const editId = Astro.url.searchParams.get('edit');
+
+let editRecord = null;
+if (editId) {
+  [editRecord] = await db.select().from(ytLinks).where(
+    and(eq(ytLinks.id, editId), eq(ytLinks.userId, userId))
+  );
+}
 
 if (Astro.request.method === 'POST') {
   const formData = await Astro.request.formData();
@@ -17,82 +26,104 @@ if (Astro.request.method === 'POST') {
   const url = formData.get('url')?.toString();
   const topic = formData.get('topic')?.toString() || null;
   const tags = formData.get('tags')?.toString() || null;
+  const editIdPost = formData.get('editId')?.toString();
 
   if (subjectId && title && url) {
-    await db.insert(ytLinks).values({
-      id: crypto.randomUUID(),
-      userId,
-      subjectId,
-      title,
-      url,
-      topic,
-      tags,
-      createdAt: new Date(),
-    });
-    return Astro.redirect(`/subjects/${subjectId}?toast=Video+added&type=success`);
+    if (editIdPost) {
+      await db.update(ytLinks).set({ subjectId, title, url, topic, tags }).where(
+        and(eq(ytLinks.id, editIdPost), eq(ytLinks.userId, userId))
+      );
+    } else {
+      await db.insert(ytLinks).values({
+        id: crypto.randomUUID(),
+        userId,
+        subjectId,
+        title,
+        url,
+        topic,
+        tags,
+        createdAt: new Date(),
+      });
+    }
+    return Astro.redirect(`/subjects/${subjectId}?toast=Video+saved&type=success`);
   }
   return Astro.redirect(`/yt-links/add?subjectId=${preselectedSubjectId || ''}&toast=Please+fill+required+fields&type=error`);
 }
 ---
 
-<BaseLayout title="Add Video" user={Astro.locals.user}>
-  <div class="mx-auto max-w-lg">
-    <a href="/dashboard" class="mb-6 inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-secondary">← Dashboard</a>
-    <h1 class="mb-1 text-xl font-semibold tracking-tight">Add Topic Video</h1>
-    <p class="mb-8 text-sm text-secondary">Link a YouTube video or your own recording</p>
+<BaseLayout title={editRecord ? "Edit Video" : "Add Video"} user={Astro.locals.user}>
+  <div class="mx-auto" style="max-width:480px;">
+    <a href={`/subjects/${preselectedSubjectId || editRecord?.subjectId || ''}`} class="text-xs" style="color:#0000cc;">← Back</a>
+    <h1 class="mt-2 mb-3 text-base font-bold" style="color:var(--win-title);">
+      {editRecord ? 'Edit Topic Video' : 'Add Topic Video'}
+    </h1>
 
-    <form method="POST" class="space-y-4">
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Subject</label>
-        {preselectedSubject ? (
+    <form method="POST">
+      {editRecord && <input type="hidden" name="editId" value={editRecord.id} />}
+
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Subject</label>
+        {preselectedSubject || editRecord ? (
           <>
-            <input type="hidden" name="subjectId" value={preselectedSubject.id} />
-            <p class="rounded-lg border bg-gray-50 px-3.5 py-2.5 text-sm text-secondary">{preselectedSubject.code} — {preselectedSubject.title}</p>
+            <input type="hidden" name="subjectId" value={preselectedSubject?.id || editRecord?.subjectId} />
+            <p class="win-input-readonly">{preselectedSubject?.code || editRecord?.subjectId} - {preselectedSubject?.title || ''}</p>
           </>
         ) : (
-          <select name="subjectId" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400">
+          <select name="subjectId" required class="win-select w-full">
             <option value="">Select subject</option>
             {allSubjects.map((s) => (
-              <option value={s.id}>{s.code} — {s.title}</option>
+              <option value={s.id}>{s.code} - {s.title}</option>
             ))}
           </select>
         )}
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Title</label>
-        <input type="text" name="title" required
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
-          placeholder="e.g. My Explanation: Backpropagation" />
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Title</label>
+        <input type="text" name="title" required value={editRecord?.title || ''}
+          class="win-input w-full" placeholder="e.g. My Explanation: Backpropagation" />
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">URL</label>
-        <input type="url" name="url" required
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
-          placeholder="https://youtu.be/..." />
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">URL</label>
+        <input type="url" name="url" required value={editRecord?.url || ''}
+          class="win-input w-full" placeholder="https://youtu.be/..." />
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Topic (optional)</label>
-        <input type="text" name="topic"
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
-          placeholder="e.g. Backpropagation" />
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Topic (optional)</label>
+        <input type="text" name="topic" value={editRecord?.topic || ''}
+          class="win-input w-full" placeholder="e.g. Backpropagation" />
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">
-          Tags <span class="text-muted font-normal">(comma-separated, e.g. self, lecture)</span>
-        </label>
-        <input type="text" name="tags"
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
-          placeholder="self, math, backprop" />
-        <p class="mt-1 text-xs text-muted">Use tag <code class="rounded bg-gray-100 px-1">self</code> for your own recordings</p>
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Tags <span style="color:#808080;">(comma-separated, e.g. self, lecture)</span></label>
+        <input type="text" name="tags" value={editRecord?.tags || ''}
+          class="win-input w-full" placeholder="self, math, backprop" />
+        <p class="mt-0.5 text-xs" style="color:#808080;">Use tag <code class="win-code">self</code> for your own recordings</p>
       </div>
 
-      <SubmitButton client:load class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50">
-        Add video
-      </SubmitButton>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        {preselectedSubjectId || editRecord?.subjectId ? <a href={`/subjects/${preselectedSubjectId || editRecord?.subjectId}`} class="win-button text-xs">Cancel</a> : null}
+        <SubmitButton client:load class="win-button text-xs">
+          {editRecord ? 'Save changes' : 'Add video'}
+        </SubmitButton>
+      </div>
     </form>
   </div>
 </BaseLayout>
+<style>
+  .win-input-readonly {
+    padding: 4px 6px;
+    font-size: 12px;
+    background: #d4d0c8;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    color: #000000;
+  }
+  .win-code {
+    background: #d4d0c8;
+    padding: 0 4px;
+    font-size: 11px;
+  }
+</style>
