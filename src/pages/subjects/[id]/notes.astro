@@ -8,8 +8,16 @@ const { id } = Astro.params;
 const userId = Astro.locals.userId;
 
 if (Astro.request.method === 'POST') {
-  const formData = await Astro.request.formData();
-  const content = formData.get('content')?.toString() || '';
+  const contentType = Astro.request.headers.get('content-type') || '';
+  let content = '';
+
+  if (contentType.includes('application/json')) {
+    const body = await Astro.request.json();
+    content = body.content || '';
+  } else {
+    const formData = await Astro.request.formData();
+    content = formData.get('content')?.toString() || '';
+  }
 
   const [existing] = await db.select().from(notes).where(
     and(eq(notes.userId, userId), eq(notes.subjectId, id))
@@ -26,7 +34,13 @@ if (Astro.request.method === 'POST') {
       updatedAt: new Date(),
     });
   }
-}
 
-return Astro.redirect(`/subjects/${id}`);
+  if (contentType.includes('application/json')) {
+    return new Response(JSON.stringify({ ok: true }), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  return Astro.redirect(`/subjects/${id}`);
+}
 ---
