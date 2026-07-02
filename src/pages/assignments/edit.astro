@@ -35,12 +35,24 @@ if (Astro.request.method === 'POST') {
     case 'submitted':
       updateVal.submitted = value === 'true' || value === true;
       break;
+    case 'submittedTo':
+      updateVal.submittedTo = value || null;
+      break;
+    case 'questionPdfUrl':
+      updateVal.questionPdfUrl = value || null;
+      break;
+    case 'answerPdfUrl':
+      updateVal.answerPdfUrl = value || null;
+      break;
     default:
       return new Response(JSON.stringify({ ok: false }), { status: 400 });
   }
 
   if (existing) {
     await db.update(assignments).set(updateVal).where(eq(assignments.id, existing.id));
+  } else {
+    const vals: Record<string, any> = { id: crypto.randomUUID(), userId, subjectId, assignmentNo, ...updateVal };
+    await db.insert(assignments).values(vals);
   }
   return new Response(JSON.stringify({ ok: true }));
 }

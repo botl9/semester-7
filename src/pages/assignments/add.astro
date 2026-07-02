@@ -19,6 +19,9 @@ if (Astro.request.method === 'POST') {
   const marks = formData.get('marks')?.toString() ? parseFloat(formData.get('marks')!.toString()) : null;
   const dueDateStr = formData.get('dueDate')?.toString();
   const submittedDateStr = formData.get('submittedDate')?.toString();
+  const submittedTo = formData.get('submittedTo')?.toString() || null;
+  const questionPdfUrl = formData.get('questionPdfUrl')?.toString() || null;
+  const answerPdfUrl = formData.get('answerPdfUrl')?.toString() || null;
 
   if (subjectId && assignmentNo) {
     const [existing] = await db.select().from(assignments).where(
@@ -30,6 +33,9 @@ if (Astro.request.method === 'POST') {
       marks,
       dueDate: dueDateStr ? new Date(dueDateStr) : null,
       submittedDate: submittedDateStr ? new Date(submittedDateStr) : null,
+      submittedTo,
+      questionPdfUrl,
+      answerPdfUrl,
     };
 
     if (existing) {
@@ -44,65 +50,91 @@ if (Astro.request.method === 'POST') {
 ---
 
 <BaseLayout title="Add Assignment" user={Astro.locals.user}>
-  <div class="mx-auto max-w-lg">
-    <a href="/dashboard" class="mb-6 inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-secondary">← Dashboard</a>
-    <h1 class="mb-1 text-xl font-semibold tracking-tight">Add Assignment</h1>
-    <p class="mb-8 text-sm text-secondary">Track assignment submission and marks</p>
+  <div class="mx-auto" style="max-width:480px;">
+    <a href={`/subjects/${preselectedSubjectId || ''}`} style="font-size:12px;color:#0000cc;">← Back</a>
+    <h1 style="margin-top:6px;margin-bottom:8px;font-size:14px;font-weight:bold;color:var(--win-title);">Add Assignment</h1>
 
-    <form method="POST" class="space-y-4">
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Subject</label>
+    <form method="POST">
+      <div class="mb-3">
+        <label style="display:block;font-size:11px;margin-bottom:2px;">Subject</label>
         {preselectedSubject ? (
           <>
             <input type="hidden" name="subjectId" value={preselectedSubject.id} />
-            <p class="rounded-lg border bg-gray-50 px-3.5 py-2.5 text-sm text-secondary">{preselectedSubject.code} — {preselectedSubject.title}</p>
+            <p class="win-input-readonly">{preselectedSubject.code} - {preselectedSubject.title}</p>
           </>
         ) : (
-          <select name="subjectId" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400">
+          <select name="subjectId" required class="win-select w-full">
             <option value="">Select subject</option>
             {allSubjects.map((s) => (
-              <option value={s.id}>{s.code} — {s.title}</option>
+              <option value={s.id}>{s.code} - {s.title}</option>
             ))}
           </select>
         )}
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Assignment #</label>
-        <select name="assignmentNo" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400">
+      <div class="mb-3">
+        <label style="display:block;font-size:11px;margin-bottom:2px;">Assignment #</label>
+        <select name="assignmentNo" required class="win-select w-full">
           <option value="1">1</option>
           <option value="2">2</option>
           <option value="3">3</option>
         </select>
       </div>
 
-      <div class="flex items-center gap-2">
-        <input type="checkbox" name="submitted" id="submitted" class="h-4 w-4 rounded border-gray-300 text-accent focus:ring-accent" />
-        <label for="submitted" class="text-sm text-primary">Submitted</label>
+      <div class="mb-3">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;">
+          <input type="checkbox" name="submitted" style="width:13px;height:13px;" />
+          Submitted
+        </label>
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Marks (optional)</label>
-        <input type="number" name="marks" min="0" max="20" step="0.5"
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
-          placeholder="e.g. 18" />
+      <div class="mb-3">
+        <label style="display:block;font-size:11px;margin-bottom:2px;">Marks /10 (optional)</label>
+        <input type="number" name="marks" min="0" max="10" step="0.5"
+          class="win-input w-full" placeholder="e.g. 8" />
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Due Date</label>
-        <input type="date" name="dueDate"
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400" />
+      <div class="mb-3">
+        <label style="display:block;font-size:11px;margin-bottom:2px;">Due Date</label>
+        <input type="date" name="dueDate" class="win-input w-full" />
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Submitted Date</label>
-        <input type="date" name="submittedDate"
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400" />
+      <div class="mb-3">
+        <label style="display:block;font-size:11px;margin-bottom:2px;">Submitted Date</label>
+        <input type="date" name="submittedDate" class="win-input w-full" />
       </div>
 
-      <SubmitButton client:load class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50">
-        Save assignment
-      </SubmitButton>
+      <div class="mb-3">
+        <label style="display:block;font-size:11px;margin-bottom:2px;">Submitted To (optional)</label>
+        <input type="text" name="submittedTo" class="win-input w-full" placeholder="e.g. Prof. Sharma" />
+      </div>
+
+      <div class="mb-3">
+        <label style="display:block;font-size:11px;margin-bottom:2px;">Question PDF URL (optional)</label>
+        <input type="url" name="questionPdfUrl" class="win-input w-full" placeholder="https://..." />
+      </div>
+
+      <div class="mb-3">
+        <label style="display:block;font-size:11px;margin-bottom:2px;">Answer PDF URL (optional)</label>
+        <input type="url" name="answerPdfUrl" class="win-input w-full" placeholder="https://..." />
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        {preselectedSubjectId ? <a href={`/subjects/${preselectedSubjectId}`} class="win-button text-xs">Cancel</a> : null}
+        <SubmitButton client:load class="win-button text-xs">
+          Save assignment
+        </SubmitButton>
+      </div>
     </form>
   </div>
 </BaseLayout>
+<style>
+  .win-input-readonly {
+    padding: 4px 6px;
+    font-size: 12px;
+    background: #d4d0c8;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    color: #000000;
+  }
+</style>
