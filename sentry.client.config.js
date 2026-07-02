@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/astro";
 
 Sentry.init({
-  dsn: "https://cafe89e2a06cd582744d2a1c6047218d@o4510880614776832.ingest.de.sentry.io/4511664018358352",
+  dsn: "https://296489204d09d0b332f5cc7c746cba1e@o4510880614776832.ingest.de.sentry.io/4511664061677648",
   dataCollection: {
     // userInfo: false,
     // httpBodies: [],

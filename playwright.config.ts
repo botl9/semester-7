@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const reporters: [string, Record<string, unknown>?][] = [['./tests/e2e/reporter.ts']];
+if (process.env.CI) reporters.push(['github']);
+
 export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '*.spec.ts',
@@ -9,7 +12,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: 1,
-  reporter: process.env.CI ? 'github' : 'list',
+  reporter: reporters,
 
   use: {
     baseURL: 'http://localhost:4321',

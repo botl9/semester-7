@@ -15,8 +15,8 @@ TURSO_DATABASE_URL="file:./test.db" bun run db:push
 # Seed test data
 bun tsx tests/e2e/seed.ts
 
-# Start dev server with test DB in background
-TURSO_DATABASE_URL="file:./test.db" bun run dev &
+# Start dev server with test DB in background (stdout silenced)
+TURSO_DATABASE_URL="file:./test.db" bun run dev > /dev/null 2>&1 &
 DEV_PID=$!
 
 # Wait for server to be ready
