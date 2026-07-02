@@ -81,6 +81,7 @@ No lint or typecheck scripts configured.
 - `TURSO_DATABASE_URL` (Turso DB URL or `file:./data.db` for local)
 - `TURSO_AUTH_TOKEN` (only for Turso remote)
 - `SESSION_SECRET` (currently unused but expected)
+- `.env.admin` — local admin credentials file (gitignored, never committed)
 
 ## Styling Convention
 All UI uses Win2k classes from `global.css` and inline styles. **Never add modern Tailwind utility classes** (`rounded-*`, `shadow-*`, `text-muted`, `focus:ring`, `space-y-*`, etc.). Use `style` attributes for spacing/layout.
