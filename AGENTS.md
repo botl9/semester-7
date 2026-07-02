@@ -3,6 +3,7 @@
 ## Stack
 - **Astro 5** SSR on Vercel — `output: 'server'`, `adapter: vercel()`
 - **Svelte 5** islands, **Turso** (libSQL) via Drizzle ORM
+- **Tailwind CSS 3** — utility classes (w-full, mb-3, etc.) used alongside Win2k theme
 - **PWA** via `@vite-pwa/astro` (Workbox, auto-update)
 
 ## Key Commands
@@ -84,7 +85,7 @@ No lint or typecheck scripts configured.
 - `.env.admin` — local admin credentials file (gitignored, never committed)
 
 ## Styling Convention
-All UI uses Win2k classes from `global.css` and inline styles. **Never add modern Tailwind utility classes** (`rounded-*`, `shadow-*`, `text-muted`, `focus:ring`, `space-y-*`, etc.). Use `style` attributes for spacing/layout.
+UI uses Win2k classes from `global.css` and inline styles alongside **Tailwind CSS 3** utility classes (`w-full`, `mb-3`, `text-lg`, `font-bold`, etc.). **Avoid Tailwind classes that fight the Win2k aesthetic** (`rounded-*`, `shadow-*`, `focus:ring`, `space-y-*`, etc.) — use `style` attributes for spacing/layout.
 
 ## Vercel Deploy
 - Build runs Node.js 22 on Vercel (local may use Node 26+).

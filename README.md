@@ -47,6 +47,7 @@ windows 2000 looked nice and i miss it. everything runs on
 | runtime | node 22+ |
 | framework | [astro 5](https://astro.build) + view transitions |
 | components | [svelte 5](https://svelte.dev) (runes era) |
+| css | [tailwind 3](https://tailwindcss.com) + win2k custom theme |
 | database | [turso](https://turso.tech) (edge sqlite) |
 | orm | [drizzle](https://orm.drizzle.team) |
 | hosting | [vercel](https://vercel.com) serverless |
