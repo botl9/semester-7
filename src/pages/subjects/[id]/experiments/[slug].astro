@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { getSyllabus } from '../../../../data/syllabus';
+
+const { id, slug } = Astro.params;
+
+if (!id || !slug) {
+  return Astro.redirect('/404');
+}
+
+const fullSlug = `${id.toLowerCase()}/${slug}`;
+const entries = await getCollection('labs');
+const entry = entries.find((e) => e.slug === fullSlug);
+
+if (!entry) {
+  return Astro.redirect('/404');
+}
+
+const syllabus = getSyllabus(id);
+const experiments = syllabus?.experiments ?? [];
+const expIndex = entry.data.experimentNo - 1;
+const expName = experiments[expIndex] || entry.data.title;
+const expLabel = `Experiment ${String(entry.data.experimentNo).padStart(2, '0')}`;
+const { Content } = await entry.render();
+---
+
+<BaseLayout title={`${expLabel} - ${id}`}>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  </Fragment>
+  <div style="max-width:780px;margin:20px auto;">
+    <div class="win-box" style="padding:0;font-size:13px;line-height:1.7;">
+      <div style="background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:4px 8px;font-size:12px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;">
+        <span>{expLabel}</span>
+        <a href={`/subjects/${id}`} style="color:#fff;text-decoration:none;font-size:11px;font-weight:normal;" title="Close">&times;</a>
+      </div>
+      <div style="background:#d4d0c8;padding:2px 4px;border-bottom:1px solid #808080;display:flex;gap:2px;align-items:center;">
+        <a href="/" style="display:inline-block;padding:2px 6px;border:1px outset #fff;text-decoration:none;font-size:11px;color:#000;background:#d4d0c8;cursor:default;font-family:Webdings;line-height:1;" title="Home">7</a>
+        <a href={`/subjects/${id}`} style="display:inline-block;padding:2px 6px;border:1px outset #fff;text-decoration:none;font-size:11px;color:#000;background:#d4d0c8;cursor:default;font-family:Webdings;line-height:1;" title="Up one level">5</a>
+        <span style="font-size:11px;color:#000;padding:0 4px;display:flex;align-items:center;gap:4px;">
+          <a href="/" style="color:#000080;text-decoration:underline;">Dashboard</a>
+          <span style="color:#808080;">&gt;</span>
+          <a href={`/subjects/${id}`} style="color:#000080;text-decoration:underline;">{id}</a>
+          <span style="color:#808080;">&gt;</span>
+          <span style="color:#000;font-weight:bold;">{expLabel}</span>
+        </span>
+      </div>
+      <div style="padding:12px 16px;">
+        <article class="guide-content">
+          <Content />
+        </article>
+      </div>
+      <div style="background:#d4d0c8;border-top:1px solid #fff;padding:3px 8px;font-size:11px;color:#808080;display:flex;justify-content:space-between;">
+        <span>{id} &mdash; {expLabel}</span>
+        <a href={`/subjects/${id}`} style="color:#000080;text-decoration:none;">&larr; Back</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .guide-content {
+    font-family: Trebuchet MS, Tahoma, Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    color: #000000;
+  }
+
+  .guide-content :global(h2) {
+    font-size: 15px;
+    color: #ffffff;
+    background: linear-gradient(90deg, #000080, #1084d0);
+    margin: 20px 0 10px 0;
+    padding: 4px 10px;
+    font-weight: bold;
+  }
+
+  .guide-content :global(h3) {
+    font-size: 13px;
+    color: #000080;
+    margin: 16px 0 6px 0;
+    font-weight: bold;
+  }
+
+  .guide-content :global(p) {
+    margin: 0 0 8px 0;
+    line-height: 1.55;
+  }
+
+  .guide-content :global(hr) {
+    border: none;
+    border-top: 2px solid #d4d0c8;
+    border-bottom: 1px solid #ffffff;
+    margin: 14px 0;
+    height: 2px;
+  }
+
+  .guide-content :global(pre) {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 11px;
+    background: #f5f5f5;
+    border: 1px inset #d4d0c8;
+    padding: 8px 10px;
+    overflow-x: auto;
+    line-height: 1.45;
+    margin: 10px 0;
+  }
+
+  .guide-content :global(code) {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 11px;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border: 1px solid #d4d0c8;
+  }
+
+  .guide-content :global(pre code) {
+    background: none;
+    padding: 0;
+    border: none;
+    font-size: 11px;
+  }
+
+  .guide-content :global(kbd) {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 11px;
+    background: #ffffff;
+    padding: 1px 5px;
+    border: 1px outset #d4d0c8;
+    border-top-color: #808080;
+    border-left-color: #808080;
+  }
+
+  .guide-content :global(table) {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 11px;
+    margin: 10px 0;
+    border: 1px solid #808080;
+  }
+
+  .guide-content :global(th) {
+    background: #000080;
+    color: #ffffff;
+    padding: 4px 8px;
+    text-align: left;
+    font-weight: bold;
+    border: 1px solid #808080;
+  }
+
+  .guide-content :global(td) {
+    padding: 3px 8px;
+    border: 1px solid #d4d0c8;
+  }
+
+  .guide-content :global(tr:nth-child(even) td) {
+    background: #f9f9f9;
+  }
+
+  .guide-content :global(blockquote) {
+    margin: 10px 0;
+    padding: 7px 10px 7px 32px;
+    background: #ffffe1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23f0c000'/%3E%3Ctext x='8' y='13' text-anchor='middle' font-size='12' fill='%23000' font-weight='bold'%3E!%3C/text%3E%3C/svg%3E") 10px 7px no-repeat;
+    border: 1px solid #f0c000;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .guide-content :global(details) {
+    margin: 10px 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    font-size: 12px;
+  }
+
+  .guide-content :global(details[open]) {
+    margin: 10px 0;
+    padding: 6px 10px;
+    background: #f0f0f0;
+    border: 1px solid #d4d0c8;
+  }
+
+  .guide-content :global(summary) {
+    cursor: pointer;
+    font-weight: bold;
+    color: #000080;
+    background: #d4d0c8;
+    padding: 3px 8px;
+    border: 1px outset #ffffff;
+    font-size: 11px;
+    user-select: none;
+  }
+
+  .guide-content :global(details[open] summary) {
+    margin: -6px -10px 6px -10px;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+  }
+
+  .guide-content :global(ol),
+  .guide-content :global(ul) {
+    padding-left: 28px;
+    margin: 6px 0;
+  }
+
+  .guide-content :global(li) {
+    margin: 3px 0;
+    line-height: 1.5;
+  }
+
+  .guide-content :global(a) {
+    color: #000080;
+    text-decoration: underline;
+  }
+
+  .guide-content :global(a:hover) {
+    color: #ff0000;
+  }
+
+  .guide-content :global(img) {
+    max-width: 100%;
+    border: 1px inset #d4d0c8;
+    margin: 10px 0;
+  }
+</style>

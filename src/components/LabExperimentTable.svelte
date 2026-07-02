@@ -80,6 +80,10 @@
   function sourceCodeUrl(experimentNo) {
     return resources[experimentNo]?.sourceCode || '';
   }
+
+  function guideUrl(experimentNo) {
+    return `/subjects/${subjectId}/experiments/exp-${String(experimentNo).padStart(2, '0')}`;
+  }
 </script>
 
 <div style="overflow-x:auto;">
@@ -94,6 +98,7 @@
         <th style="padding:5px 6px;font-weight:bold;width:80px;">Record PDF</th>
         <th style="padding:5px 6px;font-weight:bold;width:80px;">Obs PDF</th>
         <th style="padding:5px 6px;font-weight:bold;width:64px;">Code</th>
+        <th style="padding:5px 6px;font-weight:bold;width:56px;">Guide</th>
       </tr>
     </thead>
     <tbody>
@@ -146,6 +151,9 @@
             {:else}
               <span style="font-size:10px;background:#d4d0c8;padding:1px 5px;border:1px inset #ffffff;color:#808080;">Code</span>
             {/if}
+          </td>
+          <td style="padding:5px 6px;text-align:center;">
+            <a href={guideUrl(num)} style="font-size:10px;background:#d4d0c8;padding:1px 5px;border:1px outset #ffffff;text-decoration:none;color:#000080;font-weight:bold;">Read</a>
           </td>
         </tr>
       {/each}
