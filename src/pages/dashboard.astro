@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SubjectFilter from '../components/SubjectFilter.svelte';
+import SubjectCharts from '../components/SubjectCharts.svelte';
 import { db } from '../lib/db';
 import { subjects, cieMarks, assignments, surpriseTests, cieSchedule } from '../../db/schema';
 import { eq, and, sql } from 'drizzle-orm';
@@ -18,13 +19,12 @@ const subjectProgress = await Promise.all(
     const cie1 = cie.find((c) => c.examNo === 1);
     const cie2 = cie.find((c) => c.examNo === 2);
     const cieTotal = (cie1?.marksObtained || 0) + (cie2?.marksObtained || 0);
-    const cieMax = 80;
 
     const assignList = await db.select().from(assignments).where(
       and(eq(assignments.userId, userId), eq(assignments.subjectId, subject.id))
     );
     const submittedCount = assignList.filter((a) => a.submitted).length;
-    const totalAssignments = assignList.length || 3;
+    const totalAssignments = 3;
 
     const tests = await db.select().from(surpriseTests).where(
       and(eq(surpriseTests.userId, userId), eq(surpriseTests.subjectId, subject.id))
@@ -50,53 +50,47 @@ const upcomingDeadlines = subjectProgress
 ---
 
 <BaseLayout title="Dashboard" user={Astro.locals.user}>
-  <div class="space-y-8">
-    <div class="flex items-center justify-between">
+  <div style="display:flex;flex-direction:column;gap:12px;">
+    <div class="win-box" style="display:flex;align-items:center;justify-content:space-between;">
       <div>
-        <h1 class="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <p class="mt-1 text-sm text-secondary">{subjectProgress.length} subjects · {Astro.locals.user.username}</p>
+        <h1 class="text-lg font-bold" style="color:var(--win-title)">Dashboard</h1>
+        <p style="font-size:11px;color:#808080;margin-top:2px;">
+          Track assignments, CIE marks, surprise tests, and resources across
+          <strong style="color:#000000;"> {subjectProgress.length} subjects</strong>
+        </p>
       </div>
-      <a
-        href="/marks/add"
-        class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:opacity-90"
-      >
-        + Add Marks
-      </a>
+      <a href="/marks/add" class="win-button text-xs">+ Add Marks</a>
     </div>
 
-    {
-      upcomingDeadlines.length > 0 && (
-        <div class="rounded-xl border bg-white p-5">
-          <h2 class="mb-3 text-sm font-medium text-primary">Upcoming</h2>
-          <div class="space-y-2">
-            {upcomingDeadlines.map((item) => {
-              const daysLeft = Math.ceil(
-                (item.nextEvent!.date.getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-              );
-              const label = item.nextEvent!.examNo === 'see' ? 'SEE' : `CIE${item.nextEvent!.examNo}`;
-              return (
-                <div class="flex items-center justify-between text-sm">
-                  <div class="flex items-center gap-2">
-                    <span
-                      class={`h-2 w-2 rounded-full ${
-                        daysLeft <= 3 ? 'bg-red-500' : daysLeft <= 14 ? 'bg-amber-500' : 'bg-green-500'
-                      }`}
-                    />
-                    <span class="text-secondary">
-                      {label} <span class="font-medium text-primary">{item.subject.title}</span>
-                    </span>
-                  </div>
-                  <span class="text-xs text-muted">
-                    {daysLeft === 0 ? 'Today' : `${daysLeft}d`} · {item.nextEvent!.date.toLocaleDateString('en-IN')}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+    {upcomingDeadlines.length > 0 && (
+      <div class="win-box">
+        <h2 class="mb-2 text-sm font-bold">Upcoming</h2>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          {upcomingDeadlines.map((item) => {
+            const daysLeft = Math.ceil(
+              (item.nextEvent!.date.getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+            );
+            const label = item.nextEvent!.examNo === 'see' ? 'SEE' : `CIE${item.nextEvent!.examNo}`;
+            return (
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                <span>
+                  <span style={`display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;${
+                    daysLeft <= 3 ? 'background:#ff0000;' : daysLeft <= 14 ? 'background:#808000;' : 'background:#008000;'
+                  }`} />
+                  {label} <strong>{item.subject.title}</strong>
+                </span>
+                <span style="color:#808080;">
+                  {daysLeft === 0 ? 'Today' : `${daysLeft}d`} · {item.nextEvent!.date.toLocaleDateString('en-IN')}
+                </span>
+              </div>
+            );
+          })}
         </div>
-      )
-    }
+      </div>
+    )}
 
     <SubjectFilter subjects={subjectProgress} client:load />
+
+    <SubjectCharts subjects={subjectProgress} client:load />
   </div>
 </BaseLayout>
