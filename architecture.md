@@ -43,29 +43,164 @@ graph TB
 
 ## Database Schema
 
-All 12 tables — every user-specific table ties to `users` via `userId`, and subject-specific tables tie to `subjects` via `subjectId`.
+### Auth & Core
 
 ```mermaid
 erDiagram
-    users ||--o{ sessions : "has"
-    users ||--o{ cie_marks : "has"
-    users ||--o{ assignments : "has"
-    users ||--o{ surprise_tests : "has"
-    users ||--o{ yt_links : "has"
-    users ||--o{ resources : "has"
-    users ||--o{ notes : "has"
-    users ||--o{ lab_experiments : "has"
-    users ||--o{ pomodoro_sessions : "has"
-    subjects ||--o{ cie_marks : "has"
-    subjects ||--o{ assignments : "has"
-    subjects ||--o{ surprise_tests : "has"
-    subjects ||--o{ yt_links : "has"
-    subjects ||--o{ resources : "has"
-    subjects ||--o{ events : "has"
-    subjects ||--o{ notes : "has"
-    subjects ||--o{ lab_experiments : "has"
-    subjects ||--o{ unit_topics : "has"
+    users {
+        text id PK
+        text username UK
+        text pinHash
+        int isAdmin
+        timestamp createdAt
+    }
+    sessions {
+        text id PK
+        text userId FK
+        timestamp expiresAt
+    }
+    subjects {
+        text id PK
+        text code
+        text title
+        real credits
+        text category
+        int sortOrder
+    }
+    users ||--o{ sessions : ""
+```
+
+### Academic Records (Theory Subjects)
+
+```mermaid
+erDiagram
+    cie_marks {
+        text id PK
+        text userId FK
+        text subjectId FK
+        int examNo
+        real marksObtained
+        real maxMarks
+        timestamp date
+    }
+    assignments {
+        text id PK
+        text userId FK
+        text subjectId FK
+        int assignmentNo
+        int submitted
+        real marks
+        timestamp dueDate
+        timestamp submittedDate
+        text submittedTo
+        text questionPdfUrl
+        text answerPdfUrl
+    }
+    surprise_tests {
+        text id PK
+        text userId FK
+        text subjectId FK
+        text testNo
+        int attended
+        real marks
+        real maxMarks
+        timestamp date
+    }
+    users ||--o{ cie_marks : ""
+    users ||--o{ assignments : ""
+    users ||--o{ surprise_tests : ""
+    subjects ||--o{ cie_marks : ""
+    subjects ||--o{ assignments : ""
+    subjects ||--o{ surprise_tests : ""
+```
+
+### Subject Materials
+
+```mermaid
+erDiagram
+    yt_links {
+        text id PK
+        text userId FK
+        text subjectId FK
+        text title
+        text url
+        text topic
+        text tags
+        timestamp createdAt
+    }
+    resources {
+        text id PK
+        text userId FK
+        text subjectId FK
+        text title
+        text type
+        text url
+        text description
+        timestamp createdAt
+    }
+    notes {
+        text id PK
+        text userId FK
+        text subjectId FK
+        text content
+        timestamp updatedAt
+    }
+    unit_topics {
+        text id PK
+        text subjectId FK
+        int unitNo
+        text title
+    }
+    users ||--o{ yt_links : ""
+    users ||--o{ resources : ""
+    users ||--o{ notes : ""
+    subjects ||--o{ yt_links : ""
+    subjects ||--o{ resources : ""
+    subjects ||--o{ notes : ""
+    subjects ||--o{ unit_topics : ""
+```
+
+### Labs & Events
+
+```mermaid
+erDiagram
+    lab_experiments {
+        text id PK
+        text userId FK
+        text subjectId FK
+        int experimentNo
+        int learned
+        int recordWritten
+        int observationWritten
+    }
+    events {
+        text id PK
+        text subjectId FK
+        text title
+        timestamp date
+        timestamp createdAt
+        text createdBy FK
+    }
+    users ||--o{ lab_experiments : ""
+    subjects ||--o{ lab_experiments : ""
+    subjects ||--o{ events : ""
     users ||--o{ events : "created_by"
+```
+
+### Pomodoro
+
+```mermaid
+erDiagram
+    pomodoro_sessions {
+        text id PK
+        text userId FK
+        text topic
+        int durationMinutes
+        int actualSeconds
+        text source
+        timestamp completedAt
+    }
+    users ||--o{ pomodoro_sessions : ""
 ```
 
 ## Authentication Flow
@@ -109,11 +244,11 @@ Every request passes through middleware that enforces auth, rate limits, CSRF, a
 
 ```mermaid
 flowchart LR
-    REQ[Request] --> MW{---Middleware---}
+    REQ[Request] --> MW{Middleware In}
     MW -->|Public path| SKIP[Skip auth]
-    MW -->|No cookie| REDIR[Redirect /signin]
-    MW -->|Valid session| LOCALS[Set locals]
-    MW -->|Rate limit exceeded| R429[429 Too Many]
+    MW -->|No cookie| REDIR[Redirect to /signin]
+    MW -->|Valid session| LOCALS[Set locals.userId]
+    MW -->|Rate limit hit| R429[429 Too Many]
     MW -->|CSRF mismatch| R403[403 Forbidden]
     LOCALS --> PAGE[Page Component]
     PAGE --> DATA{Data Fetch}
@@ -121,17 +256,17 @@ flowchart LR
     DATA --> FS[(Static Files)]
     DATA --> CC[(Content Collection)]
     PAGE --> HTML[HTML Response]
-    HTML --> MW2{---Middleware Out---}
+    HTML --> MW2{Middleware Out}
     MW2 -->|Security headers| RESP[Response]
 ```
 
 ## Scoring Calculation
 
-Theory subjects only — labs skip this entirely.
+Theory subjects only -- labs skip this entirely.
 
 ```mermaid
 flowchart TD
-    subgraph "CIE &mdash; out of 20 each"
+    subgraph "CIE -- out of 20 each"
         C1[CIE 1 marks]
         C2[CIE 2 marks]
         AVG_CIE["CIE = Average(CIE1, CIE2)"]
@@ -139,7 +274,7 @@ flowchart TD
         C2 --> AVG_CIE
     end
 
-    subgraph "Assignments &mdash; out of 10 each"
+    subgraph "Assignments -- out of 10 each"
         A1[Assignment 1 marks]
         A2[Assignment 2 marks]
         A3[Assignment 3 marks]
@@ -149,7 +284,7 @@ flowchart TD
         A3 --> AVG_A
     end
 
-    subgraph "Surprise Tests &mdash; out of 10 each"
+    subgraph "Surprise Tests -- out of 10 each"
         S1[Test 1 marks]
         S2[Test 2 marks]
         S3[Test 3 marks]
@@ -159,7 +294,7 @@ flowchart TD
         S3 --> AVG_S
     end
 
-    AVG_CIE --> TOTAL["Internal Total = CIE + AT + ST &mdash; out of 40"]
+    AVG_CIE --> TOTAL["Internal Total = CIE + AT + ST -- out of 40"]
     AVG_A --> TOTAL
     AVG_S --> TOTAL
 ```
@@ -176,7 +311,7 @@ sequenceDiagram
     participant DB as Turso
     participant H as /pomodoro/history
 
-    Note over T: Timer counts down<br/>with actual elapsed tracking
+    Note over T: Timer counts down with actual elapsed tracking
     T->>T: Timer reaches 0
     T->>T: Web Audio beep
     T->>API: POST /save {topic, durationMinutes, actualSeconds, source}
@@ -184,7 +319,7 @@ sequenceDiagram
     T->>API: GET /stats
     API->>DB: SELECT SUM aggregates
     API-->>T: {totalSeconds, sessionCount, ...}
-    T->>T: Auto-switch mode (focus &harr; break)
+    T->>T: Auto-switch mode (focus / break)
 
     U->>H: Navigate to history page
     H->>DB: SELECT sessions WHERE userId = ?
