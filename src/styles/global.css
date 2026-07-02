@@ -8,11 +8,22 @@
   --border: #e5e5e5;
 }
 
+.dark {
+  --bg: #0a0a0a;
+  --surface: #171717;
+  --border: #262626;
+}
+
 body {
   background-color: var(--bg);
   color: #171717;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.dark body,
+body.dark {
+  color: #e5e5e5;
 }
 
 @layer base {

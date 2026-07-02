@@ -1,4 +1,5 @@
 ---
+import crypto from 'node:crypto';
 import { db } from '../../lib/db';
 import { surpriseTests } from '../../../db/schema';
 import { eq, and } from 'drizzle-orm';
@@ -6,20 +7,55 @@ import { eq, and } from 'drizzle-orm';
 export const prerender = false;
 
 if (Astro.request.method === 'POST') {
-  const formData = await Astro.request.formData();
-  const testId = formData.get('testId')?.toString();
-  const subjectId = formData.get('subjectId')?.toString();
   const userId = Astro.locals.userId;
+  if (!userId) return new Response(JSON.stringify({ ok: false }), { status: 401 });
 
-  if (testId && subjectId) {
+  let body;
+  const ct = Astro.request.headers.get('content-type') || '';
+  if (ct.includes('application/json')) {
+    body = await Astro.request.json();
+  } else {
+    const formData = await Astro.request.formData();
+    body = Object.fromEntries(formData);
+  }
+
+  const { testId, subjectId, attended, testNo } = body;
+
+  if (testId) {
     const [test] = await db.select().from(surpriseTests).where(
       and(eq(surpriseTests.id, testId), eq(surpriseTests.userId, userId))
     );
     if (test) {
-      await db.update(surpriseTests).set({ attended: !test.attended }).where(eq(surpriseTests.id, testId));
+      await db.update(surpriseTests).set({ attended: attended !== undefined ? attended : !test.attended }).where(eq(surpriseTests.id, testId));
+      return new Response(JSON.stringify({ ok: true }));
     }
+    return new Response(JSON.stringify({ ok: false }), { status: 404 });
   }
 
-  return Astro.redirect(`/subjects/${subjectId}`);
+  if (subjectId && testNo) {
+    const [existing] = await db.select().from(surpriseTests).where(
+      and(eq(surpriseTests.userId, userId), eq(surpriseTests.subjectId, subjectId), eq(surpriseTests.testNo, testNo))
+    );
+    if (existing) {
+      await db.update(surpriseTests).set({ attended: attended !== undefined ? attended : !existing.attended }).where(eq(surpriseTests.id, existing.id));
+    } else {
+      await db.insert(surpriseTests).values({
+        id: crypto.randomUUID(),
+        userId,
+        subjectId,
+        testNo,
+        attended: true,
+        marks: null,
+        maxMarks: 10,
+      });
+    }
+    return new Response(JSON.stringify({ ok: true }));
+  }
+
+  if (!testId && subjectId) {
+    return Astro.redirect(`/subjects/${subjectId}`);
+  }
+
+  return new Response(JSON.stringify({ ok: false }), { status: 400 });
 }
 ---

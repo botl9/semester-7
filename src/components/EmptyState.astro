@@ -1,0 +1,20 @@
+---
+export interface Props {
+  message: string;
+  action?: string;
+  actionHref?: string;
+}
+const { message, action, actionHref } = Astro.props;
+---
+
+<div class="flex flex-col items-center gap-3 py-8 text-center">
+  <p class="text-sm text-muted">{message}</p>
+  {action && actionHref && (
+    <a
+      href={actionHref}
+      class="rounded-lg border px-4 py-2 text-xs font-medium text-secondary transition-colors hover:bg-gray-50"
+    >
+      {action}
+    </a>
+  )}
+</div>

@@ -1,0 +1,47 @@
+---
+import { db } from '../../lib/db';
+import { assignments } from '../../../db/schema';
+import { eq, and } from 'drizzle-orm';
+
+export const prerender = false;
+
+if (Astro.request.method === 'POST') {
+  const userId = Astro.locals.userId;
+  if (!userId) return new Response(JSON.stringify({ ok: false }), { status: 401 });
+
+  const body = await Astro.request.json();
+  const { subjectId, assignmentNo, field, value } = body;
+
+  if (!subjectId || !assignmentNo || !field) {
+    return new Response(JSON.stringify({ ok: false }), { status: 400 });
+  }
+
+  const [existing] = await db.select().from(assignments).where(
+    and(eq(assignments.userId, userId), eq(assignments.subjectId, subjectId), eq(assignments.assignmentNo, assignmentNo))
+  );
+
+  const updateVal: Record<string, any> = {};
+
+  switch (field) {
+    case 'marks':
+      updateVal.marks = value !== null && value !== '' ? parseFloat(value) : null;
+      break;
+    case 'dueDate':
+      updateVal.dueDate = value ? new Date(value) : null;
+      break;
+    case 'submittedDate':
+      updateVal.submittedDate = value ? new Date(value) : null;
+      break;
+    case 'submitted':
+      updateVal.submitted = value === 'true' || value === true;
+      break;
+    default:
+      return new Response(JSON.stringify({ ok: false }), { status: 400 });
+  }
+
+  if (existing) {
+    await db.update(assignments).set(updateVal).where(eq(assignments.id, existing.id));
+  }
+  return new Response(JSON.stringify({ ok: true }));
+}
+---

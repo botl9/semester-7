@@ -1,6 +1,7 @@
 ---
 import crypto from 'node:crypto';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubmitButton from '../../components/SubmitButton.svelte';
 import { db } from '../../lib/db';
 import { subjects, resources } from '../../../db/schema';
 
@@ -28,8 +29,9 @@ if (Astro.request.method === 'POST') {
       description,
       createdAt: new Date(),
     });
-    return Astro.redirect(`/subjects/${subjectId}`);
+    return Astro.redirect(`/subjects/${subjectId}?toast=Resource+added&type=success`);
   }
+  return Astro.redirect(`/resources/add?subjectId=${preselectedSubjectId || ''}&toast=Please+fill+required+fields&type=error`);
 }
 ---
 
@@ -40,7 +42,6 @@ if (Astro.request.method === 'POST') {
     <p class="mb-8 text-sm text-secondary">Save papers, links, docs, or other materials</p>
 
     <form method="POST" class="space-y-4">
-
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Subject</label>
         {preselectedSubject ? (
@@ -49,7 +50,7 @@ if (Astro.request.method === 'POST') {
             <p class="rounded-lg border bg-gray-50 px-3.5 py-2.5 text-sm text-secondary">{preselectedSubject.code} — {preselectedSubject.title}</p>
           </>
         ) : (
-          <select name="subjectId" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent">
+          <select name="subjectId" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400">
             <option value="">Select subject</option>
             {allSubjects.map((s) => (
               <option value={s.id}>{s.code} — {s.title}</option>
@@ -60,7 +61,7 @@ if (Astro.request.method === 'POST') {
 
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Type</label>
-        <select name="type" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent">
+        <select name="type" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400">
           <option value="paper">📄 Paper</option>
           <option value="link">🔗 Link</option>
           <option value="document">📎 Document</option>
@@ -71,28 +72,28 @@ if (Astro.request.method === 'POST') {
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Title</label>
         <input type="text" name="title" required
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
           placeholder="e.g. Attention is All You Need" />
       </div>
 
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">URL</label>
         <input type="url" name="url" required
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
           placeholder="https://arxiv.org/..." />
       </div>
 
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Description (optional)</label>
         <textarea name="description" rows={2}
-          class="w-full resize-none rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          class="w-full resize-none rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
           placeholder="Brief note about this resource"
         ></textarea>
       </div>
 
-      <button type="submit" class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90">
+      <SubmitButton client:load class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50">
         Add resource
-      </button>
+      </SubmitButton>
     </form>
   </div>
 </BaseLayout>

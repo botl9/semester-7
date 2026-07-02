@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TestToggle from '../../../components/TestToggle.svelte';
+import AssignmentRow from '../../../components/AssignmentRow.svelte';
+import EmptyState from '../../../components/EmptyState.astro';
 import { db } from '../../../lib/db';
 import { subjects, cieMarks, assignments, surpriseTests, ytLinks, resources, notes, cieSchedule } from '../../../../db/schema';
 import { eq, and, desc, sql } from 'drizzle-orm';
@@ -126,19 +129,12 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
             {[1, 2, 3].map((num) => {
               const a = assignList.find((x) => x.assignmentNo === num);
               return (
-                <tr class="border-b last:border-0">
-                  <td class="py-2.5 text-secondary">{num}</td>
-                  <td class="py-2.5">
-                    <span class={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${
-                      a?.submitted ? 'bg-green-50 text-green-700' : 'bg-gray-50 text-gray-500'
-                    }`}>
-                      {a?.submitted ? 'Done' : 'Pending'}
-                    </span>
-                  </td>
-                  <td class="py-2.5 text-secondary">{a?.dueDate ? a.dueDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—'}</td>
-                  <td class="py-2.5 text-secondary">{a?.marks != null ? `${a.marks}/20` : '—'}</td>
-                  <td class="py-2.5 text-secondary">{a?.submittedDate ? a.submittedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—'}</td>
-                </tr>
+                <AssignmentRow
+                  assignmentNo={num}
+                  assignment={a ? { id: a.id, marks: a.marks, dueDate: a.dueDate?.toISOString(), submittedDate: a.submittedDate?.toISOString(), submitted: a.submitted } : null}
+                  subjectId={id}
+                  client:load
+                />
               );
             })}
           </tbody>
@@ -177,22 +173,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
                   </td>
                   <td class="py-2.5 text-secondary">{t?.marks != null ? `${t.marks}/${t.maxMarks}` : '—'}</td>
                   <td class="py-2.5">
-                    <form method="POST" action="/tests/toggle" class="inline">
-                      <input type="hidden" name="testId" value={t?.id || ''} />
-                      <input type="hidden" name="subjectId" value={id} />
-                      {t ? (
-                        <button
-                          type="submit"
-                          class="text-xs text-accent transition-colors hover:text-accent-hover"
-                        >
-                          {t.attended ? 'Mark absent' : 'Mark attended'}
-                        </button>
-                      ) : (
-                        <a href={`/tests/add?subjectId=${id}`} class="text-xs text-muted transition-colors hover:text-secondary">
-                          + Log
-                        </a>
-                      )}
-                    </form>
+                    <TestToggle test={t ? { id: t.id, attended: t.attended, testNo: t.testNo } : null} subjectId={id} client:load />
                   </td>
                 </tr>
               );
@@ -237,7 +218,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
           })}
         </div>
       ) : (
-        <p class="text-xs text-muted">No videos added yet</p>
+        <EmptyState message="No videos added yet" action="+ Add video" actionHref={`/yt-links/add?subjectId=${id}`} />
       )}
     </div>
 
@@ -269,7 +250,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
           ))}
         </div>
       ) : (
-        <p class="text-xs text-muted">No resources added yet</p>
+        <EmptyState message="No resources added yet" action="+ Add resource" actionHref={`/resources/add?subjectId=${id}`} />
       )}
     </div>
 

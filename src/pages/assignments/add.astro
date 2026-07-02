@@ -1,6 +1,7 @@
 ---
 import crypto from 'node:crypto';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubmitButton from '../../components/SubmitButton.svelte';
 import { db } from '../../lib/db';
 import { subjects, assignments } from '../../../db/schema';
 import { eq, and } from 'drizzle-orm';
@@ -36,8 +37,9 @@ if (Astro.request.method === 'POST') {
     } else {
       await db.insert(assignments).values({ id: crypto.randomUUID(), userId, subjectId, assignmentNo, ...vals });
     }
-    return Astro.redirect(`/subjects/${subjectId}`);
+    return Astro.redirect(`/subjects/${subjectId}?toast=Assignment+saved&type=success`);
   }
+  return Astro.redirect(`/assignments/add?subjectId=${preselectedSubjectId || ''}&toast=Please+fill+required+fields&type=error`);
 }
 ---
 
@@ -48,7 +50,6 @@ if (Astro.request.method === 'POST') {
     <p class="mb-8 text-sm text-secondary">Track assignment submission and marks</p>
 
     <form method="POST" class="space-y-4">
-
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Subject</label>
         {preselectedSubject ? (
@@ -57,7 +58,7 @@ if (Astro.request.method === 'POST') {
             <p class="rounded-lg border bg-gray-50 px-3.5 py-2.5 text-sm text-secondary">{preselectedSubject.code} — {preselectedSubject.title}</p>
           </>
         ) : (
-          <select name="subjectId" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent">
+          <select name="subjectId" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400">
             <option value="">Select subject</option>
             {allSubjects.map((s) => (
               <option value={s.id}>{s.code} — {s.title}</option>
@@ -68,7 +69,7 @@ if (Astro.request.method === 'POST') {
 
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Assignment #</label>
-        <select name="assignmentNo" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent">
+        <select name="assignmentNo" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400">
           <option value="1">1</option>
           <option value="2">2</option>
           <option value="3">3</option>
@@ -83,25 +84,25 @@ if (Astro.request.method === 'POST') {
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Marks (optional)</label>
         <input type="number" name="marks" min="0" max="20" step="0.5"
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
           placeholder="e.g. 18" />
       </div>
 
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Due Date</label>
         <input type="date" name="dueDate"
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent" />
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400" />
       </div>
 
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Submitted Date</label>
         <input type="date" name="submittedDate"
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent" />
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400" />
       </div>
 
-      <button type="submit" class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90">
+      <SubmitButton client:load class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50">
         Save assignment
-      </button>
+      </SubmitButton>
     </form>
   </div>
 </BaseLayout>

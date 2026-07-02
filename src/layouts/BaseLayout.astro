@@ -1,5 +1,8 @@
 ---
 import '../styles/global.css';
+import { ViewTransitions } from 'astro:transitions';
+import Toast from '../components/Toast.svelte';
+import DarkModeToggle from '../components/DarkModeToggle.svelte';
 export interface Props {
   title?: string;
   showNav?: boolean;
@@ -16,12 +19,21 @@ const { title = 'Semester 7', showNav = true, user } = Astro.props;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <ViewTransitions />
     <title>{title} — Semester 7</title>
+    <script is:inline>
+      (function() {
+        const stored = localStorage.getItem('darkMode');
+        if (stored === 'true' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
   </head>
-  <body class="min-h-screen antialiased">
+  <body class="min-h-screen antialiased transition-colors">
     {
       showNav && (
-        <header class="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-sm">
+        <header class="sticky top-0 z-50 border-b bg-[var(--surface)]/80 backdrop-blur-sm">
           <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
             <a href="/dashboard" class="text-sm font-semibold tracking-tight text-primary">semester 7</a>
             <nav class="flex items-center gap-6 text-sm text-secondary">
@@ -30,6 +42,7 @@ const { title = 'Semester 7', showNav = true, user } = Astro.props;
               {user && (
                 <div class="flex items-center gap-3">
                   <span class="text-xs text-muted">{user.username}</span>
+                  <DarkModeToggle client:load />
                   <a
                     href="/signout"
                     class="rounded-lg border px-3 py-1.5 text-xs transition-colors hover:bg-gray-50"
@@ -46,5 +59,6 @@ const { title = 'Semester 7', showNav = true, user } = Astro.props;
     <main class="mx-auto max-w-6xl px-6 py-8">
       <slot />
     </main>
+    <Toast client:load />
   </body>
 </html>

@@ -1,6 +1,7 @@
 ---
 import crypto from 'node:crypto';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubmitButton from '../../components/SubmitButton.svelte';
 import { db } from '../../lib/db';
 import { subjects, ytLinks } from '../../../db/schema';
 
@@ -28,8 +29,9 @@ if (Astro.request.method === 'POST') {
       tags,
       createdAt: new Date(),
     });
-    return Astro.redirect(`/subjects/${subjectId}`);
+    return Astro.redirect(`/subjects/${subjectId}?toast=Video+added&type=success`);
   }
+  return Astro.redirect(`/yt-links/add?subjectId=${preselectedSubjectId || ''}&toast=Please+fill+required+fields&type=error`);
 }
 ---
 
@@ -40,7 +42,6 @@ if (Astro.request.method === 'POST') {
     <p class="mb-8 text-sm text-secondary">Link a YouTube video or your own recording</p>
 
     <form method="POST" class="space-y-4">
-
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Subject</label>
         {preselectedSubject ? (
@@ -49,7 +50,7 @@ if (Astro.request.method === 'POST') {
             <p class="rounded-lg border bg-gray-50 px-3.5 py-2.5 text-sm text-secondary">{preselectedSubject.code} — {preselectedSubject.title}</p>
           </>
         ) : (
-          <select name="subjectId" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent">
+          <select name="subjectId" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400">
             <option value="">Select subject</option>
             {allSubjects.map((s) => (
               <option value={s.id}>{s.code} — {s.title}</option>
@@ -61,21 +62,21 @@ if (Astro.request.method === 'POST') {
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Title</label>
         <input type="text" name="title" required
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
           placeholder="e.g. My Explanation: Backpropagation" />
       </div>
 
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">URL</label>
         <input type="url" name="url" required
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
           placeholder="https://youtu.be/..." />
       </div>
 
       <div>
         <label class="mb-1.5 block text-sm font-medium text-primary">Topic (optional)</label>
         <input type="text" name="topic"
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
           placeholder="e.g. Backpropagation" />
       </div>
 
@@ -84,14 +85,14 @@ if (Astro.request.method === 'POST') {
           Tags <span class="text-muted font-normal">(comma-separated, e.g. self, lecture)</span>
         </label>
         <input type="text" name="tags"
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
           placeholder="self, math, backprop" />
         <p class="mt-1 text-xs text-muted">Use tag <code class="rounded bg-gray-100 px-1">self</code> for your own recordings</p>
       </div>
 
-      <button type="submit" class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90">
+      <SubmitButton client:load class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50">
         Add video
-      </button>
+      </SubmitButton>
     </form>
   </div>
 </BaseLayout>
