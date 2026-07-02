@@ -12,50 +12,51 @@
         )
       : subjects
   );
+
+  function pct(cieTotal) {
+    return Math.min((cieTotal / 80) * 100, 100);
+  }
 </script>
 
-<div class="space-y-4">
+<div>
   <input
     type="text"
     placeholder="Search subjects..."
     bind:value={query}
-    class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
+    class="win-input"
+    style="width:100%;margin-bottom:8px;"
   />
   {#if filtered.length === 0}
-    <p class="py-8 text-center text-sm text-muted">No subjects match "{query}"</p>
+    <p style="padding:24px 0;text-align:center;font-size:12px;color:#808080;">No subjects match "{query}"</p>
   {:else}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">
       {#each filtered as { subject, cie1, cie2, cieTotal, submittedCount, totalAssignments, testsAttended } (subject.id)}
         <a
           href={`/subjects/${subject.id}`}
-          class="group rounded-xl border bg-white p-5 transition-all hover:shadow-sm hover:border-gray-300"
+          class="win-box"
+          style="display:block;text-decoration:none;color:inherit;"
         >
-          <div class="mb-3 flex items-start justify-between">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
             <div>
-              <span class="text-xs font-medium text-muted">{subject.code}</span>
-              <h3 class="mt-0.5 text-sm font-medium text-primary group-hover:text-accent transition-colors">
-                {subject.title}
-              </h3>
+              <span style="font-size:11px;color:#808080;">{subject.code}</span>
+              <h3 style="margin:0;font-size:13px;font-weight:bold;color:#000000;">{subject.title}</h3>
             </div>
-            <span class="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-muted">{subject.category}</span>
+            <span style="font-size:10px;background:#d4d0c8;padding:1px 6px;">{subject.category}</span>
           </div>
-          <div class="space-y-2.5">
-            <div>
-              <div class="mb-1 flex items-center justify-between text-xs">
-                <span class="text-secondary">CIE</span>
-                <span class="text-muted">{cieTotal}/80</span>
-              </div>
-              <div class="h-1.5 rounded-full bg-gray-100">
-                <div
-                  class="h-1.5 rounded-full bg-accent transition-all"
-                  style={`width: ${(cieTotal / 80) * 100}%`}
-                />
-              </div>
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+              <span style="color:#000000;">CIE</span>
+              <span style="color:#808080;">{cieTotal}/80</span>
             </div>
-            <div class="flex gap-4 text-xs text-secondary">
-              <span>Assignments: {submittedCount}/{totalAssignments}</span>
-              <span>Tests: {testsAttended}</span>
+            <div style="height:8px;background:#d4d0c8;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;">
+              <div
+                style={`height:100%;width:${pct(cieTotal)}%;background:#000080;`}
+              />
             </div>
+          </div>
+          <div style="display:flex;gap:12px;font-size:11px;color:#000000;margin-top:6px;">
+            <span>AT: {submittedCount}/{totalAssignments}</span>
+            <span>ST: {testsAttended}/3</span>
           </div>
         </a>
       {/each}
