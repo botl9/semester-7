@@ -26,8 +26,7 @@ const subjectsData = [
 
 async function seed() {
   for (const s of subjectsData) {
-    const id = crypto.randomUUID();
-    await db.insert(schema.subjects).values({ id, ...s });
+    await db.insert(schema.subjects).values({ id: s.code, ...s });
     console.log(`  ${s.code} ${s.title}`);
   }
   console.log('Seeded 9 subjects');
