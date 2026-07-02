@@ -2,32 +2,105 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --border: #e5e5e5;
+@font-face {
+  font-family: 'Windows';
+  src: local('Segoe UI'), local('Tahoma'), local('MS Sans Serif'), local('sans-serif');
 }
 
-.dark {
-  --bg: #0a0a0a;
-  --surface: #171717;
-  --border: #262626;
+html {
+  cursor: default;
 }
 
 body {
-  background-color: var(--bg);
-  color: #171717;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  background-color: #ece9d8;
+  color: #000000;
+  font-family: 'Tahoma', 'MS Sans Serif', 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
-.dark body,
-body.dark {
-  color: #e5e5e5;
+a {
+  color: #0000cc;
+  text-decoration: underline;
+}
+a:hover {
+  color: #ff0000;
 }
 
-@layer base {
-  * {
-    border-color: var(--border);
-  }
+.win-box {
+  background: #ffffff;
+  border: 2px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  padding: 8px;
+}
+
+.win-button {
+  background: #d4d0c8;
+  border: 2px outset #ffffff;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  padding: 3px 16px;
+  font-family: 'Tahoma', 'MS Sans Serif', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+}
+.win-button:active {
+  border-style: inset;
+  border-color: #808080 #ffffff #ffffff #808080;
+}
+.win-button:disabled {
+  color: #808080;
+  border-color: #c0c0c0 #c0c0c0 #c0c0c0 #c0c0c0;
+  cursor: default;
+}
+
+.win-input {
+  background: #ffffff;
+  border: 2px inset;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 2px 4px;
+  font-family: 'Tahoma', 'MS Sans Serif', sans-serif;
+  font-size: 13px;
+  outline: none;
+}
+.win-input:focus {
+  border-color: #000080;
+}
+
+.win-select {
+  background: #ffffff;
+  border: 2px inset;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 2px 4px;
+  font-family: 'Tahoma', 'MS Sans Serif', sans-serif;
+  font-size: 13px;
+  outline: none;
+}
+.win-select:focus {
+  border-color: #000080;
+}
+
+.win-tab {
+  background: #d4d0c8;
+  border: 2px outset;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  padding: 4px 12px;
+  font-family: 'Tahoma', 'MS Sans Serif', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+::-webkit-scrollbar-track {
+  background: #d4d0c8;
+  border: 2px inset;
+  border-color: #808080 #ffffff #ffffff #808080;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4d0c8;
+  border: 2px outset;
+  border-color: #ffffff #808080 #808080 #ffffff;
 }
