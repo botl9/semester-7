@@ -28,7 +28,14 @@ No lint or typecheck scripts configured.
 - **`src/styles/global.css`** — Full Windows 2000 theme (`.win-box`, `.win-button`, `.win-input`, `.win-select`, etc.) — no modern Tailwind utility classes used anywhere
 - **`src/data/syllabus.ts`** — Hardcoded unit content for all 9 subjects; labs use flat `experiments[]` array
 - **`src/middleware.ts`** — Session guard; redirects unauthenticated users to `/signin`, sets `context.locals.{user,userId,isAdmin}`
+- **`src/pages/index.astro`** — Win2k desktop simulation landing page (draggable welcome window, start menu, desktop icons, taskbar, clock, college building image)
+- **`src/pages/404.astro`** — BSOD-themed 404 page (blue screen with stop error, any-key/click returns to dashboard)
+- **`src/components/AppWindow.svelte`** — Reusable draggable Svelte 5 window wrapper (z-index stacking, close button, `launch-app` custom event listener)
+- **`src/components/Calculator.svelte`** — Basic arithmetic calculator (keyboard + click, inside AppWindow)
+- **`src/components/Notepad.svelte`** — Textarea with localStorage auto-save (500ms debounce), menu bar, status bar
+- **`src/components/AboutSystem.svelte`** — Browser/platform/system info dialog
 - **Path alias**: `@/*` → `src/*`
+- **License**: AGPL-3.0 (see LICENSE)
 
 ## Scoring (Theory Subjects Only)
 - CIE = `Average(CIE1, CIE2)` — each out of 20
@@ -70,7 +77,7 @@ All UI uses Win2k classes from `global.css` and inline styles. **Never add moder
 - All tables use `text` UUID primary keys.
 
 ## E2E Testing
-- **Playwright** tests in `tests/e2e/` — 27 tests across 5 spec files (auth, dashboard, subject, schedule, resources)
+- **Playwright** tests in `tests/e2e/` — 31 tests across 6 spec files (auth, dashboard, landing, subject, schedule, resources)
 - `tests/run-e2e.sh` orchestrates: create `test.db` → push schema → seed data → start dev server → run tests → cleanup
 - Pre-commit hook (`.husky/pre-commit`) shows 5-second countdown warning, then runs full suite; blocks commit on failure
 - CI (`.github/workflows/ci.yml`) runs tests on push/PR to main using local SQLite (no Turso secrets needed)
@@ -78,6 +85,8 @@ All UI uses Win2k classes from `global.css` and inline styles. **Never add moder
 ## Referenced Routes
 | Route | Purpose |
 |---|---|
+| `/` | Landing page — Win2k desktop simulation |
+| any unmatched route | BSOD 404 page |
 | `POST /marks/add` | JSON — upserts CIE marks |
 | `POST /api/lab-experiments` | JSON — toggles experiment status field |
 | `GET /api/lab-resources` | JSON — reads resources.json from filesystem |

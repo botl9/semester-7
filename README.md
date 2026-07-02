@@ -29,6 +29,11 @@ windows 2000 looked nice and i miss it. everything runs on
 - [x] dashboard — bar chart, filterable subject cards, upcoming schedule
 - [x] pin-based auth — no email/password nonsense
 - [x] retro ui everywhere — inset borders, navy headers, beige backgrounds
+- [x] win2k desktop simulation — draggable windows, start menu, taskbar
+- [x] calculator app — basic arithmetic with keyboard support
+- [x] notepad app — localStorage auto-save, line count, status indicator
+- [x] about system app — browser/platform info dialog
+- [x] bsod 404 — blue screen of death for missing pages
 
 ---
 
@@ -87,9 +92,13 @@ open the browser, hit `/signup`, make an account. done.
 ```
 src/
 ├── components/
+│   ├── AboutSystem.svelte        browser/platform info dialog
+│   ├── AppWindow.svelte          draggable window wrapper for desktop apps
 │   ├── AssignmentTable.svelte    inline editing for 3 assignments
+│   ├── Calculator.svelte         basic arithmetic inside AppWindow
 │   ├── CieEditor.svelte          edit cie1/cie2 marks
 │   ├── LabExperimentTable.svelte experiment checkboxes + resource links
+│   ├── Notepad.svelte            textarea with localStorage auto-save
 │   ├── NotesEditor.svelte        auto-saving notes with indicator
 │   ├── SubjectCharts.svelte      chart.js bar chart by subject
 │   ├── SubjectFilter.svelte      search/filter subjects
@@ -97,8 +106,15 @@ src/
 │   ├── TestToggle.svelte         mark test attended with one click
 │   └── Toast.svelte              cookie-based toast notifications
 ├── pages/
-│   ├── index.astro               landing page with the building pic
+│   ├── 404.astro                 bsod-themed 404
+│   ├── index.astro               win2k desktop simulation
 │   ├── dashboard.astro           main page with charts + cards
+│   ├── signin.astro              pin sign-in form
+│   ├── signout.astro             session clear + redirect
+│   ├── signup.astro              account creation
+│   ├── schedule.astro            calendar with events and deadlines
+│   ├── settings.astro            user settings page
+│   ├── export.astro              data export
 │   ├── api/
 │   │   ├── lab-experiments.ts    toggle experiment status
 │   │   ├── lab-resources.ts      serve resources.json from filesystem
