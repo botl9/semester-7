@@ -2,11 +2,10 @@
 import '../styles/global.css';
 import { ViewTransitions } from 'astro:transitions';
 import Toast from '../components/Toast.svelte';
-import DarkModeToggle from '../components/DarkModeToggle.svelte';
 export interface Props {
   title?: string;
   showNav?: boolean;
-  user?: { username: string } | null;
+  user?: { username: string; isAdmin?: boolean } | null;
 }
 const { title = 'Semester 7', showNav = true, user } = Astro.props;
 ---
@@ -16,47 +15,30 @@ const { title = 'Semester 7', showNav = true, user } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
     <ViewTransitions />
-    <title>{title} — Semester 7</title>
-    <script is:inline>
-      (function() {
-        const stored = localStorage.getItem('darkMode');
-        if (stored === 'true' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark');
-        }
-      })();
-    </script>
+    <title>{title} - Semester 7</title>
   </head>
-  <body class="min-h-screen antialiased transition-colors">
+  <body>
     {
       showNav && (
-        <header class="sticky top-0 z-50 border-b bg-[var(--surface)]/80 backdrop-blur-sm">
-          <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-            <a href="/dashboard" class="text-sm font-semibold tracking-tight text-primary">semester 7</a>
-            <nav class="flex items-center gap-6 text-sm text-secondary">
-              <a href="/dashboard" class="transition-colors hover:text-primary">Dashboard</a>
-              <a href="/schedule" class="transition-colors hover:text-primary">Schedule</a>
-              {user && (
-                <div class="flex items-center gap-3">
-                  <span class="text-xs text-muted">{user.username}</span>
-                  <DarkModeToggle client:load />
-                  <a
-                    href="/signout"
-                    class="rounded-lg border px-3 py-1.5 text-xs transition-colors hover:bg-gray-50"
-                  >
-                    Sign out
-                  </a>
-                </div>
-              )}
-            </nav>
-          </div>
-        </header>
+        <div style="background:#000080;color:#ffffff;padding:2px 6px;font-size:12px;font-weight:bold;display:flex;align-items:center;gap:12px;">
+          <span style="font-size:13px;">📁 semester 7</span>
+          {user && (
+            <>
+              <a href="/dashboard" style="color:#ffffff;text-decoration:none;font-size:12px;">Dashboard</a>
+              <a href="/schedule" style="color:#ffffff;text-decoration:none;font-size:12px;">Schedule</a>
+              <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+                <span style="font-size:11px;font-weight:normal;">{user.username}</span>
+                {user.isAdmin && <a href="/admin" style="color:#ffff00;text-decoration:none;font-size:11px;">Admin</a>}
+                <a href="/settings" style="color:#ffffff;text-decoration:none;font-size:11px;">Settings</a>
+                <a href="/signout" style="color:#ffffff;text-decoration:none;font-size:11px;">Sign out</a>
+              </div>
+            </>
+          )}
+        </div>
       )
     }
-    <main class="mx-auto max-w-6xl px-6 py-8">
+    <main style="max-width:960px;margin:0 auto;padding:12px 16px;">
       <slot />
     </main>
     <Toast client:load />
