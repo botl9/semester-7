@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import vercel from '@astrojs/vercel';
+import tailwind from '@astrojs/tailwind';
 import AstroPWA from '@vite-pwa/astro';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -16,6 +17,7 @@ export default defineConfig({
   },
   integrations: [
     svelte(),
+    tailwind(),
     AstroPWA({
       registerType: 'autoUpdate',
       manifest: {
