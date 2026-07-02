@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { ViewTransitions } from 'astro:transitions';
 import Toast from '../components/Toast.svelte';
+import Analytics from '@vercel/analytics/astro';
 export interface Props {
   title?: string;
   showNav?: boolean;
@@ -16,6 +17,7 @@ const { title = 'Semester 7', showNav = true, user } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <ViewTransitions />
+    <Analytics />
     <title>{title} - Semester 7</title>
   </head>
   <body>
