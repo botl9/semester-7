@@ -44,59 +44,69 @@ if (Astro.request.method === 'POST') {
 ---
 
 <BaseLayout title="Add Marks" user={Astro.locals.user}>
-  <div class="mx-auto max-w-lg">
-    <a href="/dashboard" class="mb-6 inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-secondary">← Dashboard</a>
-    <h1 class="mb-1 text-xl font-semibold tracking-tight">Add CIE Marks</h1>
-    <p class="mb-8 text-sm text-secondary">Record your CIE 1 or CIE 2 marks</p>
+  <div class="mx-auto" style="max-width:480px;">
+    <a href={`/subjects/${preselectedSubjectId || ''}`} class="text-xs" style="color:#0000cc;">← Back</a>
+    <h1 class="mt-2 mb-3 text-base font-bold" style="color:var(--win-title);">Add CIE Marks</h1>
 
-    <form method="POST" class="space-y-4">
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Subject</label>
+    <form method="POST">
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Subject</label>
         {preselectedSubject ? (
           <>
             <input type="hidden" name="subjectId" value={preselectedSubject.id} />
-            <p class="rounded-lg border bg-gray-50 px-3.5 py-2.5 text-sm text-secondary">{preselectedSubject.code} — {preselectedSubject.title}</p>
+            <p class="win-input-readonly">{preselectedSubject.code} - {preselectedSubject.title}</p>
           </>
         ) : (
-          <select name="subjectId" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400">
+          <select name="subjectId" required class="win-select w-full">
             <option value="">Select subject</option>
             {allSubjects.map((s) => (
-              <option value={s.id}>{s.code} — {s.title}</option>
+              <option value={s.id}>{s.code} - {s.title}</option>
             ))}
           </select>
         )}
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Exam</label>
-        <select name="examNo" required class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400">
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Exam</label>
+        <select name="examNo" required class="win-select w-full">
           <option value="1">CIE 1</option>
           <option value="2">CIE 2</option>
         </select>
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Marks Obtained</label>
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Marks Obtained</label>
         <input type="number" name="marksObtained" min="0" max="40" step="0.5" required
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400"
-          placeholder="e.g. 35" />
+          class="win-input w-full" placeholder="e.g. 35" />
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Max Marks</label>
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Max Marks</label>
         <input type="number" name="maxMarks" value="40" min="1" step="0.5"
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400" />
+          class="win-input w-full" />
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary">Date</label>
-        <input type="date" name="date" required
-          class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent invalid:border-red-400" />
+      <div class="mb-3">
+        <label class="mb-1 text-xs font-medium">Date</label>
+        <input type="date" name="date" required class="win-input w-full" />
       </div>
 
-      <SubmitButton client:load class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50">
-        Save marks
-      </SubmitButton>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        {preselectedSubjectId ? <a href={`/subjects/${preselectedSubjectId}`} class="win-button text-xs">Cancel</a> : null}
+        <SubmitButton client:load class="win-button text-xs">
+          Save marks
+        </SubmitButton>
+      </div>
     </form>
   </div>
 </BaseLayout>
+<style>
+  .win-input-readonly {
+    padding: 4px 6px;
+    font-size: 12px;
+    background: #d4d0c8;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    color: #000000;
+  }
+</style>
