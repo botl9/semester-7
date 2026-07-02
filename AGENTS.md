@@ -76,8 +76,23 @@ All UI uses Win2k classes from `global.css` and inline styles. **Never add moder
 - `db/seed.ts` populates shared subject data (global, not per-user).
 - All tables use `text` UUID primary keys.
 
+## Experiment Guides (Lab Subjects)
+- **Content collection** `labs` defined in `src/content/config.ts` with zod schema (title, experimentNo, subjectCode)
+- Guide `.md` files live in `src/content/labs/{subjectCode}/exp-{nn}.md`
+- Route `src/pages/subjects/[id]/experiments/[slug].astro` renders guides with BaseLayout + KaTeX
+- `remark-math` + `rehype-katex` plugins configured in `astro.config.mjs`; KaTeX CSS loaded via CDN in `<slot name="head">`
+- `slot name="head"` added to BaseLayout.astro for per-page head injection
+- Slug matching requires `.toLowerCase()` on `id` — content collection slugs are all lowercase
+- `Astro.redirect('/404')` used without status code (defaults to 302) — passing 404 prevents browser navigation
+- Guide column ("Read" link) added to `LabExperimentTable.svelte`
+
+## Lab Workflow (Adding Experiment Guides)
+1. Create `src/content/labs/{subjectCode}/exp-{nn}.md` with frontmatter (title, experimentNo, subjectCode)
+2. Write guide content with markdown, code blocks, LaTeX (`$$...$$`), tables, blockquotes, `<details>` hints
+3. No database changes needed — just commit the `.md` file
+
 ## E2E Testing
-- **Playwright** tests in `tests/e2e/` — 31 tests across 6 spec files (auth, dashboard, landing, subject, schedule, resources)
+- **Playwright** tests in `tests/e2e/` — 36 tests across 7 spec files (auth, dashboard, landing, subject, schedule, resources, experiment-guides)
 - `tests/run-e2e.sh` orchestrates: create `test.db` → push schema → seed data → start dev server → run tests → cleanup
 - Pre-commit hook (`.husky/pre-commit`) shows 5-second countdown warning, then runs full suite; blocks commit on failure
 - CI (`.github/workflows/ci.yml`) runs tests on push/PR to main using local SQLite (no Turso secrets needed)
@@ -87,6 +102,7 @@ All UI uses Win2k classes from `global.css` and inline styles. **Never add moder
 |---|---|
 | `/` | Landing page — Win2k desktop simulation |
 | any unmatched route | BSOD 404 page |
+| `/subjects/[id]/experiments/[slug]` | Experiment guide page (markdown content) |
 | `POST /marks/add` | JSON — upserts CIE marks |
 | `POST /api/lab-experiments` | JSON — toggles experiment status field |
 | `GET /api/lab-resources` | JSON — reads resources.json from filesystem |
