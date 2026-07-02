@@ -12,11 +12,14 @@
 | `npm run build` | Production build |
 | `npm run db:push` | Push Drizzle schema to Turso |
 | `npm run db:seed` | Seed subjects (via `tsx db/seed.ts`) |
+| `npm run test:e2e` | Run Playwright E2E tests (headless) |
+| `npm run test:e2e:ui` | Run Playwright E2E tests (interactive UI) |
+| `npm run test:e2e:debug` | Run Playwright E2E tests (step-through debug) |
 
 No lint or typecheck scripts configured.
 
 ## Architecture
-- **`db/schema.ts`** — Drizzle schema (users, sessions, subjects, cie_marks, assignments, surprise_tests, yt_links, resources, cie_schedule, notes, unit_topics, lab_experiments)
+- **`db/schema.ts`** — Drizzle schema (users, sessions, subjects, cie_marks, assignments, surprise_tests, yt_links, resources, events, notes, unit_topics, lab_experiments)
 - **`src/lib/db.ts`** — Turso client setup from `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`
 - **`src/lib/auth.ts`** — bcrypt PIN auth, session tokens, 30-day cookie expiry
 - **`src/lib/toast.ts`** — server-side `setToastCookie()` helper for cookie-based toast messages
@@ -66,6 +69,12 @@ All UI uses Win2k classes from `global.css` and inline styles. **Never add moder
 - `db/seed.ts` populates shared subject data (global, not per-user).
 - All tables use `text` UUID primary keys.
 
+## E2E Testing
+- **Playwright** tests in `tests/e2e/` — 27 tests across 5 spec files (auth, dashboard, subject, schedule, resources)
+- `tests/run-e2e.sh` orchestrates: create `test.db` → push schema → seed data → start dev server → run tests → cleanup
+- Pre-commit hook (`.husky/pre-commit`) shows 5-second countdown warning, then runs full suite; blocks commit on failure
+- CI (`.github/workflows/ci.yml`) runs tests on push/PR to main using local SQLite (no Turso secrets needed)
+
 ## Referenced Routes
 | Route | Purpose |
 |---|---|
@@ -73,3 +82,6 @@ All UI uses Win2k classes from `global.css` and inline styles. **Never add moder
 | `POST /api/lab-experiments` | JSON — toggles experiment status field |
 | `GET /api/lab-resources` | JSON — reads resources.json from filesystem |
 | `GET /api/subject-progress` | JSON — computed scores for dashboard |
+| `GET /events/add` | Admin-only — add event form |
+| `POST /events/add` | Admin-only — create event |
+| `GET /events/delete` | Admin-only — delete event |
