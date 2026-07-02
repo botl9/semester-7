@@ -67,60 +67,48 @@ const past = allEvents.filter((e) => isPast(e.date) && !isSameDay(e.date, now)).
 ---
 
 <BaseLayout title="Schedule" user={Astro.locals.user}>
-  <div class="space-y-8">
-    <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-semibold tracking-tight">Schedule</h1>
-    </div>
+  <div style="display:flex;flex-direction:column;gap:12px;">
+    <h1 class="text-lg font-bold" style="color:var(--win-title)">Schedule</h1>
 
-    <div class="rounded-xl border bg-white">
-      <div class="flex items-center justify-between border-b px-6 py-4">
-        <a
-          href={`/schedule?month=${prevMonth}`}
-          class="rounded-lg p-2 text-secondary transition-colors hover:bg-gray-100 hover:text-primary"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <h2 class="text-sm font-semibold text-primary">{format(cursor, 'MMMM yyyy')}</h2>
-        <a
-          href={`/schedule?month=${nextMonth}`}
-          class="rounded-lg p-2 text-secondary transition-colors hover:bg-gray-100 hover:text-primary"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
+    <div class="win-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <a href={`/schedule?month=${prevMonth}`} class="win-button" style="padding:2px 8px;font-size:12px;">◀</a>
+        <h2 style="font-size:13px;font-weight:bold;">{format(cursor, 'MMMM yyyy')}</h2>
+        <a href={`/schedule?month=${nextMonth}`} class="win-button" style="padding:2px 8px;font-size:12px;">▶</a>
       </div>
 
-      <div class="p-4">
-        <div class="grid grid-cols-7 text-center text-xs font-medium text-secondary mb-2">
+      <div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;font-weight:bold;color:#000000;margin-bottom:4px;">
           {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-            <div class="py-2">{d}</div>
+            <div style="padding:4px 0;">{d}</div>
           ))}
         </div>
 
-        <div class="grid grid-cols-7 text-center text-sm">
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;">
           {days.map((day) => {
             const inMonth = isSameMonth(day, cursor);
             const today = isToday(day);
             const dayEvents = eventsForDay(day);
 
             return (
-              <div class={`min-h-[72px] border-t border-r px-1.5 py-1.5 ${!inMonth ? 'opacity-30' : ''} ${getDay(day) === 0 ? 'border-r-0' : ''}`}>
-                <span class={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs ${
-                  today ? 'bg-accent text-white font-semibold' : inMonth ? 'text-primary' : 'text-muted'
+              <div style={`min-height:64px;border:1px solid #d4d0c8;padding:2px 4px;${!inMonth ? 'opacity:0.4;' : ''}${getDay(day) === 0 ? 'border-right:none;' : ''}`}>
+                <span style={`display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;font-size:11px;${
+                  today ? 'background:#000080;color:#ffffff;font-weight:bold;' : 'color:#000000;'
                 }`}>
                   {format(day, 'd')}
                 </span>
-                <div class="mt-1 space-y-0.5">
+                <div style="margin-top:2px;display:flex;flex-direction:column;gap:1px;">
                   {dayEvents.slice(0, 2).map((e) => (
-                    <div class={`truncate rounded px-1 py-0.5 text-[10px] leading-tight font-medium ${
+                    <div style={`font-size:9px;padding:0 2px;font-weight:bold;${
                       e.type === 'exam'
-                        ? 'bg-red-50 text-red-600'
-                        : 'bg-amber-50 text-amber-600'
+                        ? 'background:#ff0000;color:#ffffff;'
+                        : 'background:#808000;color:#ffffff;'
                     }`}>
                       {e.label}
                     </div>
                   ))}
                   {dayEvents.length > 2 && (
-                    <div class="text-[10px] text-muted">+{dayEvents.length - 2} more</div>
+                    <div style="font-size:9px;color:#808080;">+{dayEvents.length - 2} more</div>
                   )}
                 </div>
               </div>
@@ -130,56 +118,56 @@ const past = allEvents.filter((e) => isPast(e.date) && !isSameDay(e.date, now)).
       </div>
     </div>
 
-    <div class="rounded-xl border bg-white p-6">
-      <h2 class="mb-4 text-sm font-semibold text-primary">Upcoming</h2>
+    <div class="win-box">
+      <h2 style="font-size:13px;font-weight:bold;margin-bottom:8px;">Upcoming</h2>
       {upcoming.length > 0 ? (
-        <div class="space-y-2">
+        <div style="display:flex;flex-direction:column;gap:4px;">
           {upcoming.map((e) => {
             const days = differenceInDays(e.date, now);
             return (
-              <div class="flex items-center justify-between rounded-lg border p-3.5 transition-colors hover:bg-gray-50">
-                <div class="flex items-center gap-3">
-                  <div class={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
-                    e.type === 'exam' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:2px outset;border-color:#ffffff #808080 #808080 #ffffff;font-size:12px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style={`display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;font-size:11px;font-weight:bold;${
+                    e.type === 'exam' ? 'background:#ff0000;color:#ffffff;' : 'background:#808000;color:#ffffff;'
                   }`}>
                     {e.type === 'exam' ? 'E' : 'A'}
-                  </div>
+                  </span>
                   <div>
-                    <p class="text-sm font-medium text-primary">{e.label} — {e.title}</p>
-                    <p class="text-xs text-secondary">{e.code}</p>
+                    <span style="font-weight:bold;">{e.label}</span> - {e.title}
+                    <span style="color:#808080;font-size:11px;"> · {e.code}</span>
                   </div>
                 </div>
-                <div class="text-right">
-                  <p class="text-sm font-medium text-primary">{format(e.date, 'd MMM')}</p>
-                  <p class="text-xs text-muted">
+                <div style="text-align:right;">
+                  <span style="font-weight:bold;">{format(e.date, 'd MMM')}</span>
+                  <span style="color:#808080;font-size:11px;display:block;">
                     {days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `${days} days`}
-                  </p>
+                  </span>
                 </div>
               </div>
             );
           })}
         </div>
       ) : (
-        <p class="text-sm text-secondary">No upcoming events</p>
+        <p style="font-size:12px;color:#808080;">No upcoming events</p>
       )}
     </div>
 
     {past.length > 0 && (
-      <div class="rounded-xl border bg-white p-6">
-        <h2 class="mb-4 text-sm font-semibold text-primary">Past</h2>
-        <div class="space-y-1.5">
+      <div class="win-box">
+        <h2 style="font-size:13px;font-weight:bold;margin-bottom:8px;">Past</h2>
+        <div style="display:flex;flex-direction:column;gap:2px;">
           {past.reverse().map((e) => (
-            <div class="flex items-center justify-between rounded-lg px-3.5 py-2.5 opacity-50 transition-colors hover:opacity-70">
-              <div class="flex items-center gap-3">
-                <div class="flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-xs text-secondary">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px;font-size:12px;opacity:0.6;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;font-size:10px;background:#d4d0c8;">
                   {e.type === 'exam' ? 'E' : 'A'}
-                </div>
+                </span>
                 <div>
-                  <p class="text-sm text-primary">{e.label} — {e.title}</p>
-                  <p class="text-xs text-secondary">{e.code}</p>
+                  <span>{e.label}</span> - {e.title}
+                  <span style="color:#808080;font-size:11px;"> · {e.code}</span>
                 </div>
               </div>
-              <p class="text-xs text-muted">{format(e.date, 'd MMM')}</p>
+              <span style="color:#808080;font-size:11px;">{format(e.date, 'd MMM')}</span>
             </div>
           ))}
         </div>
