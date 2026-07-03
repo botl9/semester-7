@@ -1,10 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { setToastCookie } from '../lib/toast';
 import { createUser, createSession } from '../lib/auth';
 import { db } from '../lib/db';
 import { users } from '../../db/schema';
 import { eq } from 'drizzle-orm';
+import { z } from 'zod';
+import { fromError } from 'zod-validation-error';
+
+const signupSchema = z.object({
+  username: z.string().min(2, 'Username must be at least 2 characters'),
+  pin: z.string().regex(/^\d+$/, 'PIN must contain only digits').min(4, 'PIN must be 4 or more digits'),
+  confirmPin: z.string(),
+}).refine((d) => d.pin === d.confirmPin, {
+  message: 'PINs do not match',
+  path: ['confirmPin'],
+});
 
 let error: string | null = null;
 
@@ -14,12 +24,9 @@ if (Astro.request.method === 'POST') {
   const pin = formData.get('pin')?.toString() || '';
   const confirmPin = formData.get('confirmPin')?.toString() || '';
 
-  if (!username || username.length < 2) {
-    error = 'Username must be at least 2 characters';
-  } else if (pin.length < 4 || !/^\d+$/.test(pin)) {
-    error = 'PIN must be 4 or more digits';
-  } else if (pin !== confirmPin) {
-    error = 'PINs do not match';
+  const parsed = signupSchema.safeParse({ username, pin, confirmPin });
+  if (!parsed.success) {
+    error = fromError(parsed.error).message;
   } else {
     const [existing] = await db.select().from(users).where(eq(users.username, username)).limit(1);
     if (existing) {

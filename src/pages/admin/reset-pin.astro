@@ -4,6 +4,13 @@ import { db } from '../../lib/db';
 import { users } from '../../../db/schema';
 import { eq } from 'drizzle-orm';
 import { hashPin } from '../../lib/auth';
+import { z } from 'zod';
+import { fromError } from 'zod-validation-error';
+
+const resetPinSchema = z.object({
+  userId: z.string().min(1, 'Select a user'),
+  newPin: z.string().regex(/^\d+$/, 'PIN must contain only digits').min(4, 'PIN must be 4 or more digits'),
+});
 
 const user = Astro.locals.user;
 if (!user.isAdmin) return Astro.redirect('/dashboard');
@@ -18,10 +25,9 @@ if (Astro.request.method === 'POST') {
   const targetUserId = formData.get('userId')?.toString();
   const newPin = formData.get('newPin')?.toString() || '';
 
-  if (!targetUserId) {
-    error = 'Select a user';
-  } else if (newPin.length < 4 || !/^\d+$/.test(newPin)) {
-    error = 'PIN must be 4 or more digits';
+  const parsed = resetPinSchema.safeParse({ userId: targetUserId, newPin });
+  if (!parsed.success) {
+    error = fromError(parsed.error).message;
   } else {
     const newHash = await hashPin(newPin);
     await db.update(users).set({ pinHash: newHash }).where(eq(users.id, targetUserId));

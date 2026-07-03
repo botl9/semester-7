@@ -4,6 +4,16 @@ import { db } from '../lib/db';
 import { users, sessions } from '../../db/schema';
 import { eq } from 'drizzle-orm';
 import { hashPin, verifyPin } from '../lib/auth';
+import { z } from 'zod';
+import { fromError } from 'zod-validation-error';
+
+const pinChangeSchema = z.object({
+  newPin: z.string().regex(/^\d+$/, 'PIN must contain only digits').min(4, 'PIN must be 4 or more digits'),
+  confirmPin: z.string(),
+}).refine((d) => d.newPin === d.confirmPin, {
+  message: 'PINs do not match',
+  path: ['confirmPin'],
+});
 
 const user = Astro.locals.user;
 let error: string | null = null;
@@ -21,14 +31,15 @@ if (Astro.request.method === 'POST') {
     const [dbUser] = await db.select().from(users).where(eq(users.id, user.id));
     if (!dbUser || !(await verifyPin(currentPin, dbUser.pinHash))) {
       error = 'Current PIN is incorrect';
-    } else if (newPin.length < 4 || !/^\d+$/.test(newPin)) {
-      error = 'New PIN must be 4 or more digits';
-    } else if (newPin !== confirmPin) {
-      error = 'PINs do not match';
     } else {
-      const newHash = await hashPin(newPin);
-      await db.update(users).set({ pinHash: newHash }).where(eq(users.id, user.id));
-      success = 'PIN changed successfully';
+      const parsed = pinChangeSchema.safeParse({ newPin, confirmPin });
+      if (!parsed.success) {
+        error = fromError(parsed.error).message;
+      } else {
+        const newHash = await hashPin(newPin);
+        await db.update(users).set({ pinHash: newHash }).where(eq(users.id, user.id));
+        success = 'PIN changed successfully';
+      }
     }
   }
 

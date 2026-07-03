@@ -1,16 +1,18 @@
 <script>
-  import XRegExp from 'xregexp';
+  import Fuse from 'fuse.js';
 
   let { subjects } = $props();
 
   let query = $state('');
 
+  let fuse = $derived(new Fuse(subjects, {
+    keys: ['title', 'code'],
+    threshold: 0.4,
+  }));
+
   let filtered = $derived(
     query
-      ? subjects.filter((s) => {
-          const re = XRegExp(query.split('').join('.*'), 'i');
-          return re.test(s.title) || re.test(s.code);
-        })
+      ? fuse.search(query).map((r) => r.item)
       : subjects
   );
 
