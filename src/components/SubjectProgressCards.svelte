@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte';
+  import XRegExp from 'xregexp';
 
   let subjects = $state([]);
   let loading = $state(true);
@@ -7,11 +8,10 @@
 
   let filtered = $derived(
     query
-      ? subjects.filter(
-          (s) =>
-            s.subject.title.toLowerCase().includes(query.toLowerCase()) ||
-            s.subject.code.toLowerCase().includes(query.toLowerCase())
-        )
+      ? subjects.filter((s) => {
+          const re = XRegExp(query.split('').join('.*'), 'i');
+          return re.test(s.subject.title) || re.test(s.subject.code);
+        })
       : subjects
   );
 

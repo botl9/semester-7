@@ -1,15 +1,16 @@
 <script>
+  import XRegExp from 'xregexp';
+
   let { subjects } = $props();
 
   let query = $state('');
 
   let filtered = $derived(
     query
-      ? subjects.filter(
-          (s) =>
-            s.title.toLowerCase().includes(query.toLowerCase()) ||
-            s.code.toLowerCase().includes(query.toLowerCase())
-        )
+      ? subjects.filter((s) => {
+          const re = XRegExp(query.split('').join('.*'), 'i');
+          return re.test(s.title) || re.test(s.code);
+        })
       : subjects
   );
 
