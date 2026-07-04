@@ -3,6 +3,9 @@ import '../styles/global.css';
 import Calculator from '../components/Calculator.svelte';
 import Notepad from '../components/Notepad.svelte';
 import AboutSystem from '../components/AboutSystem.svelte';
+import CommandPrompt from '../components/CommandPrompt.svelte';
+import TaskManager from '../components/TaskManager.svelte';
+import Paint from '../components/Paint.svelte';
 ---
 
 <!DOCTYPE html>
@@ -94,31 +97,43 @@ import AboutSystem from '../components/AboutSystem.svelte';
 
     <div class="desktop-sidebar" style="position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:10;">
       <a href="/dashboard" class="desktop-icon">
-        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#000080;margin:0 auto 2px;">D</div>
+        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;"><img src="/icon-my-pc.jpeg" alt="Dashboard" style="width:28px;height:28px;" /></div>
         <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">My Dashboard</span>
       </a>
       <a href="/schedule" class="desktop-icon">
-        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#000080;margin:0 auto 2px;">S</div>
+        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;"><img src="/icon-schedule.jpeg" alt="Schedule" style="width:28px;height:28px;" /></div>
         <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">Schedule</span>
       </a>
       <a href="/settings" class="desktop-icon">
-        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#000080;margin:0 auto 2px;">P</div>
+        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;"><img src="/icon-preferences.jpeg" alt="Preferences" style="width:28px;height:28px;" /></div>
         <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">Preferences</span>
       </a>
     </div>
 
     <div class="desktop-apps" style="position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:10;">
       <div class="desktop-icon" role="button" tabindex="0" onclick="window.dispatchEvent(new CustomEvent('launch-app',{detail:'calculator'}));document.activeElement?.blur();">
-        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#000080;margin:0 auto 2px;">C</div>
+        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;"><img src="/icon-calculator.jpeg" alt="Calculator" style="width:28px;height:28px;" /></div>
         <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">Calculator</span>
       </div>
       <div class="desktop-icon" role="button" tabindex="0" onclick="window.dispatchEvent(new CustomEvent('launch-app',{detail:'notepad'}));document.activeElement?.blur();">
-        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#000080;margin:0 auto 2px;">N</div>
+        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;"><img src="/icon-notepad.jpeg" alt="Notepad" style="width:28px;height:28px;" /></div>
         <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">Notepad</span>
       </div>
       <div class="desktop-icon" role="button" tabindex="0" onclick="window.dispatchEvent(new CustomEvent('launch-app',{detail:'aboutsystem'}));document.activeElement?.blur();">
-        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#000080;margin:0 auto 2px;">i</div>
+        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;"><img src="/icon-aboutsystem.jpeg" alt="About System" style="width:28px;height:28px;" /></div>
         <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">About System</span>
+      </div>
+      <div class="desktop-icon" role="button" tabindex="0" onclick="window.dispatchEvent(new CustomEvent('launch-app',{detail:'cmd'}));document.activeElement?.blur();">
+        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;"><img src="/icon-cmd.jpeg" alt="Command Prompt" style="width:28px;height:28px;" /></div>
+        <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">Command Prompt</span>
+      </div>
+      <div class="desktop-icon" role="button" tabindex="0" onclick="window.dispatchEvent(new CustomEvent('launch-app',{detail:'taskmgr'}));document.activeElement?.blur();">
+        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;"><img src="/icon-taskmgr.jpeg" alt="Task Manager" style="width:28px;height:28px;" /></div>
+        <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">Task Manager</span>
+      </div>
+      <div class="desktop-icon" role="button" tabindex="0" onclick="window.dispatchEvent(new CustomEvent('launch-app',{detail:'paint'}));document.activeElement?.blur();">
+        <div class="desktop-icon-img" style="width:32px;height:32px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;"><img src="/icon-paint.jpeg" alt="Paint" style="width:28px;height:28px;" /></div>
+        <span style="font-size:11px;color:#ffffff;text-shadow:1px 1px 2px #000000;text-align:center;display:block;line-height:1.2;">Paint</span>
       </div>
     </div>
 
@@ -126,11 +141,11 @@ import AboutSystem from '../components/AboutSystem.svelte';
       <div id="window-title-bar" style="background:linear-gradient(90deg,#000080,#1084d0);color:#ffffff;padding:4px 6px;font-size:12px;font-weight:bold;display:flex;align-items:center;gap:6px;cursor:move;">
         <img src="/win95-logo.png" alt="" style="width:20px;height:20px;" />
         <span style="flex:1;">semester 7</span>
-        <span style="display:flex;gap:2px;">
-          <span style="display:inline-block;width:16px;height:14px;background:#c0c0c0;border:1px outset #ffffff;font-size:10px;line-height:14px;text-align:center;color:#000000;cursor:default;">_</span>
-          <span style="display:inline-block;width:16px;height:14px;background:#c0c0c0;border:1px outset #ffffff;font-size:10px;line-height:14px;text-align:center;color:#000000;cursor:default;">□</span>
-          <span style="display:inline-block;width:16px;height:14px;background:#c0c0c0;border:1px outset #ffffff;font-size:10px;line-height:14px;text-align:center;color:#000000;cursor:default;">X</span>
-        </span>
+          <span style="display:flex;gap:2px;">
+            <span role="button" tabindex="0" id="win-minimize" style="display:inline-block;width:16px;height:14px;background:#c0c0c0;border:1px outset #ffffff;font-size:10px;line-height:14px;text-align:center;color:#000000;cursor:pointer;">_</span>
+            <span role="button" tabindex="0" id="win-maximize" style="display:inline-block;width:16px;height:14px;background:#c0c0c0;border:1px outset #ffffff;font-size:10px;line-height:14px;text-align:center;color:#000000;cursor:pointer;">□</span>
+            <span role="button" tabindex="0" id="win-close" style="display:inline-block;width:16px;height:14px;background:#c0c0c0;border:1px outset #ffffff;font-size:10px;line-height:14px;text-align:center;color:#000000;cursor:pointer;">X</span>
+          </span>
       </div>
       <div style="background:#ffffff;border:2px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:0;">
         <div style="border-bottom:1px solid #d4d0c8;background:#ece9d8;padding:4px 8px;display:flex;gap:12px;font-size:11px;">
@@ -161,7 +176,7 @@ import AboutSystem from '../components/AboutSystem.svelte';
             </div>
           </div>
 
-          <div style="border-top:1px solid #d4d0c8;padding-top:10px;margin-top:10px;display:flex;gap:8px;justify-content:center;">
+          <div id="welcome-cta" style="border-top:1px solid #d4d0c8;padding-top:10px;margin-top:10px;display:flex;gap:8px;justify-content:center;">
             <a href="/signin" class="win-button" style="padding:5px 28px;font-size:12px;text-decoration:none;font-weight:bold;">Sign in</a>
             <a href="/signup" class="win-button" style="padding:5px 28px;font-size:12px;text-decoration:none;font-weight:bold;">Sign up</a>
           </div>
@@ -189,8 +204,8 @@ import AboutSystem from '../components/AboutSystem.svelte';
         </span>
         Start
       </button>
-      <div style="height:22px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;margin-left:4px;flex-shrink:0;padding:0 6px;font-size:11px;display:flex;align-items:center;max-width:180px;">semester 7</div>
-      <div style="flex:1;min-width:0;"></div>
+      <button id="welcome-toggle" style="height:22px;background:#ffffff;border:2px inset;border-color:#808080 #ffffff #ffffff #808080;margin-left:4px;flex-shrink:0;padding:0 6px;font-size:11px;display:flex;align-items:center;max-width:180px;cursor:pointer;font-family:inherit;">semester 7</button>
+      <div id="taskbar-windows" style="display:flex;align-items:center;gap:1px;margin-left:4px;overflow-x:auto;flex:1;min-width:0;"></div>
       <div style="display:flex;align-items:center;gap:2px;padding:0 4px;height:24px;border-left:1px solid #808080;font-size:11px;">
         <span id="clock" style="cursor:default;"></span>
       </div>
@@ -213,8 +228,11 @@ import AboutSystem from '../components/AboutSystem.svelte';
           <div style="border-top:1px solid #808080;border-bottom:1px solid #ffffff;margin:3px 6px;"></div>
           <div class="start-menu-item" onclick="document.getElementById('start-menu').style.display='none';window.dispatchEvent(new CustomEvent('launch-app',{detail:'calculator'}));" style="padding:4px 12px;font-size:11px;cursor:pointer;"><span style="color:#000080;font-weight:bold;">></span> Calculator</div>
           <div class="start-menu-item" onclick="document.getElementById('start-menu').style.display='none';window.dispatchEvent(new CustomEvent('launch-app',{detail:'notepad'}));" style="padding:4px 12px;font-size:11px;cursor:pointer;"><span style="color:#000080;font-weight:bold;">></span> Notepad</div>
-          <div class="start-menu-item" onclick="document.getElementById('start-menu').style.display='none';window.dispatchEvent(new CustomEvent('launch-app',{detail:'aboutsystem'}));" style="padding:4px 12px;font-size:11px;cursor:pointer;"><span style="color:#000080;font-weight:bold;">></span> About System</div>
-          <div style="border-top:1px solid #808080;border-bottom:1px solid #ffffff;margin:3px 6px;"></div>
+           <div class="start-menu-item" onclick="document.getElementById('start-menu').style.display='none';window.dispatchEvent(new CustomEvent('launch-app',{detail:'aboutsystem'}));" style="padding:4px 12px;font-size:11px;cursor:pointer;"><span style="color:#000080;font-weight:bold;">></span> About System</div>
+           <div class="start-menu-item" onclick="document.getElementById('start-menu').style.display='none';window.dispatchEvent(new CustomEvent('launch-app',{detail:'cmd'}));" style="padding:4px 12px;font-size:11px;cursor:pointer;"><span style="color:#000080;font-weight:bold;">></span> Command Prompt</div>
+           <div class="start-menu-item" onclick="document.getElementById('start-menu').style.display='none';window.dispatchEvent(new CustomEvent('launch-app',{detail:'taskmgr'}));" style="padding:4px 12px;font-size:11px;cursor:pointer;"><span style="color:#000080;font-weight:bold;">></span> Task Manager</div>
+           <div class="start-menu-item" onclick="document.getElementById('start-menu').style.display='none';window.dispatchEvent(new CustomEvent('launch-app',{detail:'paint'}));" style="padding:4px 12px;font-size:11px;cursor:pointer;"><span style="color:#000080;font-weight:bold;">></span> Paint</div>
+           <div style="border-top:1px solid #808080;border-bottom:1px solid #ffffff;margin:3px 6px;"></div>
           <div class="start-menu-item" onclick="window.location.href='/signout'" style="padding:4px 12px;font-size:11px;cursor:pointer;">Log Off</div>
           <div class="start-menu-item" id="shut-down-trigger" style="padding:4px 12px;font-size:11px;cursor:pointer;">Shut Down...</div>
         </div>
@@ -232,16 +250,29 @@ import AboutSystem from '../components/AboutSystem.svelte';
       <span style="font-size:11px;color:#808080;">Please wait...</span>
     </div>
 
+    <div id="desktop-context-menu" style="display:none;position:fixed;background:#d4d0c8;border:2px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:2px 0;min-width:180px;z-index:9998;box-shadow:2px 2px 8px rgba(0,0,0,0.3);font-family:'Tahoma','MS Sans Serif',sans-serif;font-size:11px;">
+      <div class="ctx-item" data-action="arrange" style="padding:4px 20px;cursor:pointer;white-space:nowrap;">Arrange Icons</div>
+      <div class="ctx-item" data-action="refresh" style="padding:4px 20px;cursor:pointer;white-space:nowrap;">Refresh</div>
+      <div style="border-top:1px solid #808080;border-bottom:1px solid #ffffff;margin:2px 6px;"></div>
+      <div class="ctx-item" data-action="paste" style="padding:4px 20px;cursor:pointer;white-space:nowrap;">Paste</div>
+      <div class="ctx-item" data-action="paste-shortcut" style="padding:4px 20px;cursor:pointer;white-space:nowrap;color:#808080;">Paste Shortcut</div>
+      <div style="border-top:1px solid #808080;border-bottom:1px solid #ffffff;margin:2px 6px;"></div>
+      <div class="ctx-item" data-action="properties" style="padding:4px 20px;cursor:pointer;white-space:nowrap;">Properties</div>
+    </div>
+
     <Calculator client:load />
     <Notepad client:load />
     <AboutSystem client:load />
+    <CommandPrompt client:load />
+    <TaskManager client:load />
+    <Paint client:load />
     <audio id="global-click-sound" src="/click.mp3" preload="auto"></audio>
 
     <script>
       (function() {
         var audio = document.getElementById('global-click-sound');
         if (!audio) audio = new Audio('/click.mp3');
-        var SELECTOR = 'button, a, [role="button"], [type="submit"], .win-button, input, select, textarea, label, [onclick], [tabindex]:not([tabindex="-1"]), .start-menu-item, .desktop-icon';
+        var SELECTOR = 'button, a, [role="button"], [type="submit"], .win-button, input, select, textarea, label, [onclick], [tabindex]:not([tabindex="-1"]), .start-menu-item, .desktop-icon, .ctx-item';
         document.addEventListener('click', function(e) {
           var target = e.target;
           if (!target || !target.closest) return;
@@ -401,6 +432,167 @@ import AboutSystem from '../components/AboutSystem.svelte';
             setTimeout(function() {
               window.location.href = '/signout';
             }, 2500);
+          });
+        }
+
+        // --- Auth status: personalised welcome for signed-in users ---
+        fetch('/api/user-status').then(function(r){return r.json();}).then(function(data){
+          var cta = document.getElementById('welcome-cta');
+          if (!cta) return;
+          if (data.authenticated) {
+            cta.innerHTML = '<div style="text-align:center;font-size:12px;font-weight:bold;color:#000080;margin-bottom:6px;">Welcome back, ' + data.username + '</div><a href="/dashboard" class="win-button" style="padding:5px 28px;font-size:12px;text-decoration:none;font-weight:bold;">Go to Dashboard</a>';
+          }
+        }).catch(function(){});
+
+        // --- Window tracking (live taskbar) ---
+        var taskbarWindows = document.getElementById('taskbar-windows');
+        var windowButtons = {};
+        var windowOrder = [];
+
+        function updateTaskbar() {
+          if (!taskbarWindows) return;
+          taskbarWindows.innerHTML = '';
+          windowOrder.forEach(function(name){
+            var info = windowButtons[name];
+            if (!info) return;
+            var btn = document.createElement('button');
+            btn.textContent = info.label;
+            btn.title = info.label;
+            btn.style.cssText = 'height:22px;background:#c0c0c0;border:1px outset #ffffff;font-size:11px;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:inherit;';
+            btn.addEventListener('click', function(){
+              window.dispatchEvent(new CustomEvent('focus-app',{detail:name}));
+              window.dispatchEvent(new CustomEvent('launch-app',{detail:name}));
+            });
+            taskbarWindows.appendChild(btn);
+          });
+        }
+
+        window.addEventListener('window-open', function(e){
+          var name = e.detail;
+          if (!windowButtons[name]) return;
+          if (windowOrder.indexOf(name) === -1) windowOrder.push(name);
+          updateTaskbar();
+        });
+
+        window.addEventListener('window-close', function(e){
+          var name = e.detail;
+          var idx = windowOrder.indexOf(name);
+          if (idx !== -1) windowOrder.splice(idx, 1);
+          updateTaskbar();
+        });
+
+        // Register known Svelte app windows
+        windowButtons['calculator'] = { label: 'Calculator' };
+        windowButtons['notepad'] = { label: 'Notepad' };
+        windowButtons['aboutsystem'] = { label: 'About System' };
+        windowButtons['cmd'] = { label: 'Command Prompt' };
+        windowButtons['taskmgr'] = { label: 'Task Manager' };
+        windowButtons['paint'] = { label: 'Paint' };
+
+        // Register welcome window for taskbar tracking
+        windowButtons['welcome'] = { label: 'semester 7' };
+        windowOrder.push('welcome');
+        updateTaskbar();
+
+        // --- Welcome window controls ---
+        var welcomeWindow = document.getElementById('main-window');
+        var welcomeToggle = document.getElementById('welcome-toggle');
+        var winMinimize = document.getElementById('win-minimize');
+        var winMaximize = document.getElementById('win-maximize');
+        var winClose = document.getElementById('win-close');
+
+        function closeWelcome() {
+          if (!welcomeWindow) return;
+          welcomeWindow.style.display = 'none';
+          window.dispatchEvent(new CustomEvent('window-close',{detail:'welcome'}));
+        }
+
+        function openWelcome() {
+          if (!welcomeWindow) return;
+          welcomeWindow.style.display = '';
+          window.dispatchEvent(new CustomEvent('window-open',{detail:'welcome'}));
+        }
+
+        if (winClose) winClose.addEventListener('click', closeWelcome);
+        if (winMinimize) winMinimize.addEventListener('click', closeWelcome);
+
+        if (winMaximize) {
+          winMaximize.addEventListener('click', function(){
+            if (!welcomeWindow) return;
+            var style = welcomeWindow.style;
+            var isMaxed = style.maxWidth === '100vw' || style.width === '100vw';
+            if (isMaxed) {
+              style.maxWidth = '560px';
+              style.width = 'calc(100vw - 40px)';
+            } else {
+              style.maxWidth = '100vw';
+              style.width = '100vw';
+            }
+          });
+        }
+
+        if (welcomeToggle) {
+          welcomeToggle.addEventListener('click', function(){
+            if (!welcomeWindow) return;
+            if (welcomeWindow.style.display === 'none') {
+              openWelcome();
+            } else {
+              closeWelcome();
+            }
+          });
+        }
+
+        // --- Right-click desktop context menu ---
+        var ctxMenu = document.getElementById('desktop-context-menu');
+
+        document.addEventListener('contextmenu', function(e){
+          if (!ctxMenu) return;
+          // Only on the desktop background
+          if (e.target.closest('#main-window')) return;
+          if (e.target.closest('#start-menu')) return;
+          if (e.target.closest('.taskbar')) return;
+          if (e.target.closest('.desktop-icon')) return;
+          if (e.target.closest('.desktop-sidebar')) return;
+          if (e.target.closest('.desktop-apps')) return;
+          if (e.target.closest('#desktop-context-menu')) return;
+          if (e.target.closest('#shut-down-screen')) return;
+          if (e.target.closest('input')) return;
+          if (e.target.closest('textarea')) return;
+
+          e.preventDefault();
+          var x = Math.min(e.clientX, window.innerWidth - 190);
+          var y = Math.min(e.clientY, window.innerHeight - 200);
+          ctxMenu.style.left = x + 'px';
+          ctxMenu.style.top = y + 'px';
+          ctxMenu.style.display = 'block';
+        });
+
+        function closeContextMenu() {
+          if (ctxMenu) ctxMenu.style.display = 'none';
+        }
+
+        document.addEventListener('click', function(e){
+          if (ctxMenu && ctxMenu.style.display === 'block' && !e.target.closest('#desktop-context-menu')) {
+            closeContextMenu();
+          }
+        });
+
+        document.addEventListener('keydown', function(e){
+          if (e.key === 'Escape') closeContextMenu();
+        });
+
+        if (ctxMenu) {
+          ctxMenu.addEventListener('click', function(e){
+            var item = e.target.closest('.ctx-item');
+            if (!item) return;
+            var action = item.getAttribute('data-action');
+            closeContextMenu();
+            switch (action) {
+              case 'refresh': location.reload(); break;
+              case 'properties':
+                window.dispatchEvent(new CustomEvent('launch-app',{detail:'aboutsystem'}));
+                break;
+            }
           });
         }
       })();
