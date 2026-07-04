@@ -55,26 +55,38 @@ const dueSts = await db.select({
   )
   .orderBy(surpriseTests.date);
 
+const subjectAbbrev: Record<string, string> = {
+  U23CS701: 'DS',
+  U23CS702: 'DL',
+  U23CS703: 'FSWD',
+  U23CS704: 'CNS',
+  U23EC703: 'IoT',
+  U23CS706: 'DM',
+  U23CS7L1: 'DL Lab',
+  U23CS7L2: 'FSWD Lab',
+  U23CS7P1: 'MP',
+};
+
 const upcomingItems = [
   ...dueEvents.map(({ event: e, subject }) => ({
     date: e.date,
     label: e.title,
     title: subject.title,
-    code: subject.code,
+    abbrev: subjectAbbrev[subject.code] || subject.code,
     type: 'exam' as const,
   })),
   ...dueSts.map(({ st, subject }) => ({
     date: st.date!,
     label: `ST ${st.testNo}`,
     title: subject.title,
-    code: subject.code,
+    abbrev: subjectAbbrev[subject.code] || subject.code,
     type: 'exam' as const,
   })),
   ...dueAssignments.map(({ assignment: a, subject }) => ({
     date: a.dueDate!,
     label: `Assignment ${a.assignmentNo}`,
     title: subject.title,
-    code: subject.code,
+    abbrev: subjectAbbrev[subject.code] || subject.code,
     type: 'assignment' as const,
   })),
 ].sort((a, b) => a.date.getTime() - b.date.getTime());
@@ -110,7 +122,7 @@ const upcomingItems = [
                 }`}>
                   {item.type === 'exam' ? 'E' : 'A'}
                 </span>
-                <span><strong>{item.label}</strong> — {item.title} <span style="color:#808080;">· {item.code}</span></span>
+                <span><strong>{item.label}</strong> — {item.title} <span style="color:#808080;">· {item.abbrev}</span></span>
                 <span style={`margin-left:auto;font-weight:bold;${
                   daysLeft <= 1 ? 'color:#ff0000;' : 'color:#808000;'
                 }`}>
