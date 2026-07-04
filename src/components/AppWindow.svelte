@@ -42,15 +42,45 @@
 
   function close() {
     visible = false;
+    if (appName) {
+      window.dispatchEvent(new CustomEvent('window-close', { detail: appName }));
+    }
+  }
+
+  function handleLaunch(e) {
+    if (e.detail === appName) {
+      if (visible) {
+        bringToFront();
+      } else {
+        visible = true;
+        bringToFront();
+        window.dispatchEvent(new CustomEvent('window-open', { detail: appName }));
+      }
+    }
+  }
+
+  function handleFocus(e) {
+    if (e.detail === appName && visible) {
+      bringToFront();
+    }
+  }
+
+  function handleCloseApp(e) {
+    if (e.detail === appName && visible) {
+      close();
+    }
   }
 
   onMount(() => {
     if (!appName) { visible = true; return; }
-    function handler(e) {
-      if (e.detail === appName) visible = true;
-    }
-    window.addEventListener('launch-app', handler);
-    return () => window.removeEventListener('launch-app', handler);
+    window.addEventListener('launch-app', handleLaunch);
+    window.addEventListener('focus-app', handleFocus);
+    window.addEventListener('close-app', handleCloseApp);
+    return () => {
+      window.removeEventListener('launch-app', handleLaunch);
+      window.removeEventListener('focus-app', handleFocus);
+      window.removeEventListener('close-app', handleCloseApp);
+    };
   });
 </script>
 
