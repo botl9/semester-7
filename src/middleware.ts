@@ -128,6 +128,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   if (publicPaths.includes(pathname) || pathname === '/') {
+    // Redirect authenticated users away from signin/signup pages
+    if (sessionId && pathname !== '/') {
+      const { getCurrentUser } = await import('./lib/auth');
+      const user = await getCurrentUser(sessionId);
+      if (user) {
+        return context.redirect('/dashboard');
+      }
+    }
     const response = await next();
     return addSecurityHeaders(response);
   }
