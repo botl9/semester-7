@@ -24,11 +24,10 @@ No lint or typecheck scripts configured.
 - **`src/lib/db.ts`** — Turso client setup from `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`
 - **`src/lib/auth.ts`** — bcrypt PIN auth, session tokens, 30-day cookie expiry
 - **`src/lib/toast.ts`** — server-side `setToastCookie()` helper for cookie-based toast messages
-- **`src/middleware.ts`** — Session guard; custom CSRF origin check, rate limiting (5/30s auth, 100/60s general), periodic stale session cleanup, security headers
+- **`src/middleware.ts`** — Session guard; custom CSRF origin check, rate limiting (5/30s auth, 100/60s general), periodic stale session cleanup, security headers; redirects unauthenticated users to `/signin`, authenticated users away from `/signin`/`/signup` to `/dashboard`; sets `context.locals.{user,userId,isAdmin}`
 - **`src/layouts/BaseLayout.astro`** — Single layout for all pages
 - **`src/styles/global.css`** — Full Windows 2000 theme (`.win-box`, `.win-button`, `.win-input`, `.win-select`, etc.) — no modern Tailwind utility classes used anywhere
 - **`src/data/syllabus.ts`** — Hardcoded unit content for all 9 subjects; labs use flat `experiments[]` array
-- **`src/middleware.ts`** — Session guard; redirects unauthenticated users to `/signin`, sets `context.locals.{user,userId,isAdmin}`
 - **`src/pages/index.astro`** — Win2k desktop simulation landing page (draggable welcome window, start menu, desktop icons, taskbar, clock, college building image)
 - **`src/pages/404.astro`** — BSOD-themed 404 page (blue screen with stop error, any-key/click returns to dashboard)
 - **`src/components/AppWindow.svelte`** — Reusable draggable Svelte 5 window wrapper (z-index stacking, close button, `launch-app` custom event listener)
@@ -111,10 +110,9 @@ UI uses Win2k classes from `global.css` and inline styles alongside **Tailwind C
 3. No database changes needed — just commit the `.md` file
 
 ## E2E Testing
-- **Playwright** tests in `tests/e2e/` — 41 tests across 8 spec files (auth, dashboard, landing, subject, schedule, resources, experiment-guides, pomodoro)
+- **Playwright** tests in `tests/e2e/` — 43 tests across 9 spec files (auth, auth-redirect, dashboard, landing, subject, schedule, resources, experiment-guides, pomodoro)
 - `tests/run-e2e.sh` orchestrates: create `test.db` → push schema → seed data → start dev server → run tests → cleanup
 - Pre-commit hook (`.husky/pre-commit`) shows 5-second countdown warning, then runs full suite; blocks commit on failure
-- CI (`.github/workflows/ci.yml`) runs tests on push/PR to main using local SQLite (no Turso secrets needed)
 
 ## Referenced Routes
 | Route | Purpose |

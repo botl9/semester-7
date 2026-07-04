@@ -52,7 +52,7 @@ windows 2000 looked nice and i miss it. everything runs on
 | orm | [drizzle](https://orm.drizzle.team) |
 | hosting | [vercel](https://vercel.com) serverless |
 | auth | bcryptjs (pin hashing) |
-| e2e tests | [playwright](https://playwright.dev) (41 tests, 8 spec files) |
+| e2e tests | [playwright](https://playwright.dev) (43 tests, 9 spec files) |
 | architecture | [`architecture.md`](architecture.md) |
 
 ---
@@ -108,6 +108,7 @@ src/
 │   ├── PomodoroTimer.svelte      focus/break timer with topic, inline edit, stats
 │   ├── SubjectFilter.svelte      search/filter subjects
 │   ├── SubjectProgressCards.svelte dashboard cards with scores
+│   ├── SubmitButton.svelte       button with loading state
 │   ├── TestToggle.svelte         mark test attended with one click
 │   └── Toast.svelte              cookie-based toast notifications
 ├── pages/
@@ -134,7 +135,8 @@ src/
 ├── lib/
 │   ├── auth.ts                   pin auth with bcrypt sessions
 │   ├── db.ts                     turso drizzle client
-│   └── toast.ts                  setToastCookie helper
+│   ├── toast.ts                  setToastCookie helper
+│   └── validations.ts            zod schemas for forms
 ├── data/
 │   └── syllabus.ts               hardcoded units + experiments for all 9 subjects
 ├── middleware.ts                  session guard, csrf, rate limiting, security headers
@@ -210,7 +212,7 @@ TURSO_AUTH_TOKEN
 **e2e tests**
 
 ```bash
-npm run test:e2e            # headless (41 tests, 8 spec files)
+npm run test:e2e            # headless (43 tests, 9 spec files)
 npm run test:e2e:ui         # interactive ui
 npm run test:e2e:debug      # step-through debug
 ```
