@@ -129,24 +129,17 @@ const past = calendarItems.filter((e) => isPast(e.date) && !isSameDay(e.date, no
                 }`}>
                   {format(day, 'd')}
                 </span>
-                <div style="margin-top:2px;max-height:72px;overflow-y:auto;display:flex;flex-direction:column;gap:1px;">
+                <div style="margin-top:2px;display:flex;flex-direction:column;gap:1px;">
                   {dayItems.slice(0, 2).map((e) => (
-                    <div style={`font-size:9px;padding:0 2px;font-weight:bold;flex-shrink:0;${
+                    <div style={`font-size:9px;padding:0 2px;font-weight:bold;${
                       e.type === 'assignment' ? 'background:#808000;color:#ffffff;' : 'background:#ff0000;color:#ffffff;'
                     }`}>
                       {e.label}{e.abbrev ? ` · ${e.abbrev}` : ''}
                     </div>
                   ))}
                   {dayItems.length > 2 && (
-                    <div style="font-size:9px;color:#808080;flex-shrink:0;">+{dayItems.length - 2} more</div>
+                    <div style="font-size:9px;color:#808080;">+{dayItems.length - 2} more</div>
                   )}
-                  {dayItems.slice(2).map((e) => (
-                    <div style={`font-size:9px;padding:0 2px;font-weight:bold;flex-shrink:0;${
-                      e.type === 'assignment' ? 'background:#808000;color:#ffffff;' : 'background:#ff0000;color:#ffffff;'
-                    }`}>
-                      {e.label}{e.abbrev ? ` · ${e.abbrev}` : ''}
-                    </div>
-                  ))}
                 </div>
               </div>
             );
