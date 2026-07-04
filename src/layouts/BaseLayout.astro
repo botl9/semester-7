@@ -81,11 +81,17 @@ const ogImage = `${siteUrl}/icon-512.png`;
     <script>
       (function() {
         var audio = document.getElementById('global-click-sound');
+        if (!audio) return;
+        var SELECTOR = 'button, a, [role="button"], [type="submit"], ' +
+          '.win-button, input, select, textarea, label, ' +
+          '[onclick], [tabindex]:not([tabindex="-1"]), ' +
+          '.start-menu-item, .desktop-icon';
         document.addEventListener('click', function(e) {
           var target = e.target;
+          if (!target || !target.closest) return;
           if (target.closest('#window-title-bar')) return;
           if (target.closest('#splash-overlay')) return;
-          if (target.closest('button, a, [role="button"], [type="submit"], .win-button, input[type="button"]')) {
+          if (target.closest(SELECTOR)) {
             audio.currentTime = 0;
             audio.play().catch(function(){});
           }
