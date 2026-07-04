@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Landing Page Desktop Apps', () => {
+  test.beforeEach(async ({ page }) => {
+    // Suppress boot video overlay — set localStorage before page scripts run
+    await page.addInitScript(() => {
+      localStorage.setItem('bootVideoLastPlayed', String(Date.now()));
+    });
+  });
   test('desktop icons are visible for all six apps', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.desktop-apps .desktop-icon').filter({ hasText: 'Calculator' })).toBeVisible();

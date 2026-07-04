@@ -18,6 +18,7 @@
   DIR         List files in current directory
   ECHO        Display a message
   CLS         Clear screen
+  CLEAR       Clear screen
   WHOAMI      Display current user
   DATE        Show current date
   TIME        Show current time
@@ -49,6 +50,7 @@
     },
     echo: (args) => args.join(' ') || 'ECHO is on.',
     cls: () => { output = []; return ''; },
+    clear: () => { output = []; return ''; },
     whoami: () => 'S7\\user',
     date: () => new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
     time: () => new Date().toLocaleTimeString('en-US'),
@@ -134,7 +136,7 @@ operable program or batch file.`;
 
 <AppWindow title="Command Prompt" width="540px" appName="cmd">
   <div
-    style="background:#000000;color:#c0c0c0;font-family:'Courier New',monospace;font-size:12px;min-height:280px;display:flex;flex-direction:column;cursor:text;"
+    style="background:#000000;color:#c0c0c0;font-family:'Courier New',monospace;font-size:12px;min-height:280px;max-height:70vh;height:380px;display:flex;flex-direction:column;cursor:text;"
     onclick={focusInput}
   >
     <div
@@ -142,7 +144,7 @@ operable program or batch file.`;
       style="flex:1;overflow-y:auto;padding:6px 4px;white-space:pre-wrap;line-height:1.4;"
     >
       <div style="color:#c0c0c0;">Microsoft(R) Windows 2000</div>
-      <div style="color:#c0c0c0;">(C) Copyright 2026. All rights reserved.</div>
+      <div style="color:#c0c0c0;">(C) Copyright 2000. All rights reserved.</div>
       <div style="color:#c0c0c0;margin-bottom:4px;">&nbsp;</div>
       {#each output as line}
         <div style="color:{line.type === 'input' ? '#ffffff' : '#c0c0c0'};">{line.text}</div>

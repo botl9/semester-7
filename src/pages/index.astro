@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import BootVideo from '../components/BootVideo.svelte';
 import Calculator from '../components/Calculator.svelte';
 import Notepad from '../components/Notepad.svelte';
 import AboutSystem from '../components/AboutSystem.svelte';
@@ -94,7 +95,7 @@ import Paint from '../components/Paint.svelte';
       }
     </style>
   </head>
-  <body style="margin:0;min-height:100vh;background:#008080 url('/wallpaper.jpg') center / cover no-repeat;font-family:'Tahoma','MS Sans Serif','Segoe UI',sans-serif;position:relative;">
+  <body style="margin:0;min-height:100vh;background:#008080 url('/wallpaper.jpg') center / cover no-repeat;font-family:'Tahoma','MS Sans Serif','Segoe UI',sans-serif;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;">
 
     <div class="desktop-sidebar" style="position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:10;">
       <a href="/dashboard" class="desktop-icon">
@@ -261,6 +262,7 @@ import Paint from '../components/Paint.svelte';
       <div class="ctx-item" data-action="properties" style="padding:4px 20px;cursor:pointer;white-space:nowrap;">Properties</div>
     </div>
 
+    <BootVideo client:load />
     <Calculator client:load />
     <Notepad client:load />
     <AboutSystem client:load />
@@ -441,7 +443,7 @@ import Paint from '../components/Paint.svelte';
           var cta = document.getElementById('welcome-cta');
           if (!cta) return;
           if (data.authenticated) {
-            cta.innerHTML = '<div style="text-align:center;font-size:12px;font-weight:bold;color:#000080;margin-bottom:6px;">Welcome back, ' + data.username + '</div><a href="/dashboard" class="win-button" style="padding:5px 28px;font-size:12px;text-decoration:none;font-weight:bold;">Go to Dashboard</a>';
+            cta.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;"><div style="font-size:12px;font-weight:bold;color:#000080;">Welcome back, ' + data.username + '</div><a href="/dashboard" class="win-button" style="padding:5px 28px;font-size:12px;text-decoration:none;font-weight:bold;">Go to Dashboard</a></div>';
           }
         }).catch(function(){});
 
