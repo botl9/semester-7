@@ -1,30 +1,32 @@
 <script>
-  import { onMount } from 'svelte';
+  import { untrack } from 'svelte';
   import AppWindow from './AppWindow.svelte';
 
   let canvasEl = $state(null);
-  let ctx = $state(null);
-  let drawing = $state(false);
+  let ctx;
+  let drawing = false;
   let color = $state('#000000');
   let brushSize = $state(4);
   let tool = $state('pencil');
-  let lastX = $state(0);
-  let lastY = $state(0);
+  let lastX = 0;
+  let lastY = 0;
 
-  function initCanvas() {
+  // Use untrack() so only canvasEl is a dependency — color/brushSize changes won't
+  // re-trigger init (which would erase any existing drawing via fillRect).
+  $effect(() => {
     if (!canvasEl) return;
-    ctx = canvasEl.getContext('2d');
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = color;
-    ctx.lineWidth = brushSize;
-    // Fill white background
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
-  }
+    untrack(() => {
+      ctx = canvasEl.getContext('2d');
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = brushSize;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
+    });
+  });
 
   function getPos(e) {
-    if (!canvasEl) return { x: 0, y: 0 };
     const rect = canvasEl.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -57,7 +59,7 @@
 
   function stopDraw() {
     drawing = false;
-    if (ctx) ctx.beginPath();
+    ctx?.beginPath();
   }
 
   function clearCanvas() {
@@ -75,12 +77,6 @@
     brushSize = parseInt(e.target.value);
     if (ctx) ctx.lineWidth = brushSize;
   }
-
-  onMount(() => {
-    initCanvas();
-    window.addEventListener('resize', initCanvas);
-    return () => window.removeEventListener('resize', initCanvas);
-  });
 </script>
 
 <AppWindow title="Paint" width="520px" appName="paint">
