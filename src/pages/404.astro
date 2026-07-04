@@ -1,5 +1,9 @@
 ---
 const path = Astro.url.pathname;
+const hexPath = [...path].map(c => c.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()).join(' ');
+const pathHash = Math.abs(path.split('').reduce((a, c) => ((a << 5) - a) + c.charCodeAt(0), 0)) & 0xFFFFFFFF;
+const faultAddr = `C000${(pathHash & 0xFFFF).toString(16).toUpperCase().padStart(4, '0')}`;
+const timestamp = `7/${new Date().getDate()}/${new Date().getFullYear()}`;
 ---
 
 <!DOCTYPE html>
@@ -7,25 +11,19 @@ const path = Astro.url.pathname;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>404 - Page Not Found</title>
+    <title>STOP: 0x00000194 - PAGE_NOT_FOUND</title>
     <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
 
-      html, body {
-        height: 100%;
-      }
+      html, body { height: 100%; }
 
       body {
         background: #000080;
         color: #ffffff;
         font-family: 'Courier New', 'Courier', monospace;
-        font-size: clamp(12px, 2.5vw, 16px);
-        line-height: 1.6;
-        padding: clamp(20px, 5vw, 40px);
+        font-size: clamp(11px, 2.2vw, 14px);
+        line-height: 1.5;
+        padding: clamp(16px, 4vw, 32px);
         display: flex;
         flex-direction: column;
         cursor: default;
@@ -33,7 +31,7 @@ const path = Astro.url.pathname;
       }
 
       .content {
-        max-width: 720px;
+        max-width: 780px;
         flex: 1;
         display: flex;
         flex-direction: column;
@@ -54,62 +52,135 @@ const path = Astro.url.pathname;
         50% { opacity: 0; }
       }
 
+      .section { margin-top: 1em; }
+
+      .registers {
+        display: grid;
+        grid-template-columns: repeat(4, auto);
+        gap: 0.2em 1.5em;
+        margin-top: 0.4em;
+      }
+
+      .reg-entry {
+        white-space: nowrap;
+      }
+
+      .reg-name { color: #ffcc00; }
+      .reg-val  { color: #ffffff; }
+
+      .hexdump {
+        margin-top: 0.4em;
+        line-height: 1.4;
+        white-space: pre;
+        font-size: clamp(10px, 1.8vw, 12px);
+      }
+
+      .dump-header {
+        color: #c0c0c0;
+        margin-top: 0.4em;
+      }
+
+      .highlight { color: #ff6666; }
+      .dim       { color: #808080; }
+      .yellow    { color: #ffcc00; }
+
       .prompt {
         color: #c0c0c0;
-        margin-top: auto;
-        padding-top: 2em;
+        margin-top: 1.2em;
+        padding-top: 0.5em;
       }
 
       @media (max-width: 480px) {
-        body {
-          padding: 16px;
-        }
-        .cursor {
-          height: 0.9em;
-        }
+        body { padding: 12px; }
+        .registers { grid-template-columns: repeat(2, auto); }
+        .cursor { height: 0.9em; }
       }
     </style>
   </head>
   <body>
     <div class="content">
-      <p>
-        A fatal exception 0x404 has occurred at 0028:C0001E6F in<br />
-        VXD VMM(01) + 000016DE. The current page will be terminated.
+      <p class="highlight" style="font-size: clamp(13px, 2.8vw, 18px); font-weight: bold;">
+        A fatal exception 0x404 has occurred at 0028:{faultAddr} in VXD VMM(01) + 0000{((pathHash >> 16) & 0xFFFF).toString(16).toUpperCase().padStart(4, '0')}DE
       </p>
 
       <p style="margin-top: 1.2em;">
-        &nbsp;&nbsp;* Press any key to return to the dashboard<br />
-        &nbsp;&nbsp;* Press CTRL+ALT+DEL to restart your browser<br />
-        &nbsp;&nbsp;* Contact your system administrator if the problem persists
+        The page at <span class="yellow">'{path}'</span> was not found in any loaded<br />
+        module. The requested resource does not exist or has been moved.<br />
+        The current web request will be terminated.
       </p>
 
-      <p style="margin-top: 1.2em; color: #c0c0c0;">
-        If this is the first time you've seen this error, just head<br />
-        back to the dashboard. The thing you're looking for probably<br />
-        doesn't exist.
+      <div class="section">
+        <p style="font-weight: bold;">*** STOP: 0x00000194 (0x{pathHash.toString(16).padStart(8, '0').toUpperCase()}, 0x00000000, 0x00000000, 0x00000000)</p>
+      </div>
+
+      <div class="section">
+        <p style="font-weight: bold;">CPU Register State:</p>
+        <div class="registers">
+          <span class="reg-entry"><span class="reg-name">EAX</span>=<span class="reg-val">C0000001</span></span>
+          <span class="reg-entry"><span class="reg-name">EBX</span>=<span class="reg-val">{faultAddr}</span></span>
+          <span class="reg-entry"><span class="reg-name">ECX</span>=<span class="reg-val">00000000</span></span>
+          <span class="reg-entry"><span class="reg-name">EDX</span>=<span class="reg-val">{(path.length * 0x1F).toString(16).toUpperCase().padStart(8, '0')}</span></span>
+          <span class="reg-entry"><span class="reg-name">ESI</span>=<span class="reg-val">{(pathHash >>> 16).toString(16).toUpperCase().padStart(8, '0')}</span></span>
+          <span class="reg-entry"><span class="reg-name">EDI</span>=<span class="reg-val">{(pathHash & 0xFFFF).toString(16).toUpperCase().padStart(8, '0')}</span></span>
+          <span class="reg-entry"><span class="reg-name">EBP</span>=<span class="reg-val">0012FFE0</span></span>
+          <span class="reg-entry"><span class="reg-name">ESP</span>=<span class="reg-val">0012FFB8</span></span>
+          <span class="reg-entry"><span class="reg-name">EIP</span>=<span class="reg-val highlight">{faultAddr}</span></span>
+          <span class="reg-entry"><span class="reg-name">EFL</span>=<span class="reg-val">00010286</span></span>
+          <span class="reg-entry"><span class="reg-name">CS</span>=<span class="reg-val">0028</span></span>
+          <span class="reg-entry"><span class="reg-name">DS</span>=<span class="reg-val">002B</span></span>
+          <span class="reg-entry"><span class="reg-name">ES</span>=<span class="reg-val">002B</span></span>
+          <span class="reg-entry"><span class="reg-name">FS</span>=<span class="reg-val">0053</span></span>
+          <span class="reg-entry"><span class="reg-name">GS</span>=<span class="reg-val">002B</span></span>
+          <span class="reg-entry"><span class="reg-name">SS</span>=<span class="reg-val">002B</span></span>
+          <span class="reg-entry"><span class="reg-name">CR0</span>=<span class="reg-val">8000003B</span></span>
+          <span class="reg-entry"><span class="reg-name">CR2</span>=<span class="reg-val">{faultAddr}</span></span>
+          <span class="reg-entry"><span class="reg-name">CR3</span>=<span class="reg-val">00039000</span></span>
+          <span class="reg-entry"><span class="reg-name">CR4</span>=<span class="reg-val">00000699</span></span>
+        </div>
+      </div>
+
+      <div class="section">
+        <p style="font-weight: bold;">Stack Trace:</p>
+        <p class="hexdump">
+{faultAddr}  <span class="dim">call</span>   <span class="yellow">semester-7.sys</span> + 0x0000{(pathHash & 0x7FFF).toString(16).toUpperCase().padStart(4, '0')}
+{(parseInt(faultAddr, 16) - 0x10).toString(16).toUpperCase()}  <span class="dim">push</span>   <span class="yellow">route_handler</span> + 0x{(path.length * 4).toString(16).toUpperCase()}
+{(parseInt(faultAddr, 16) - 0x20).toString(16).toUpperCase()}  <span class="dim">mov</span>    <span class="yellow">ecx</span>, [<span class="yellow">ebp</span>-0x08]     <span class="dim">; path = '{path}'</span>
+{(parseInt(faultAddr, 16) - 0x30).toString(16).toUpperCase()}  <span class="dim">jmp</span>    [<span class="yellow">page_fault_handler</span>]
+{(parseInt(faultAddr, 16) - 0x40).toString(16).toUpperCase()}  <span class="dim">xor</span>    <span class="yellow">eax</span>, <span class="yellow">eax</span>          <span class="dim">; return 404</span>
+        </p>
+      </div>
+
+      <div class="section">
+        <p style="font-weight: bold;">Page Directory Dump <span class="dim">(PTE at {faultAddr})</span>:</p>
+        <p class="hexdump">
+  Virtual Address: {Array.from({length: 4}, (_, i) => ((pathHash >>> (i * 8)) & 0xFF).toString(16).padStart(2, '0')).join(':')}:{faultAddr}
+  PDE: 0x{(pathHash & 0xFFF).toString(16).padStart(4, '0').toUpperCase()}  PTE: 0x00000000  ➜  <span class="highlight">PAGE NOT PRESENT</span>
+  Page Table Entry: [V=0, D=0, A=0, UC=1, WT=0, CD=1, RW=0, US=0]
+        </p>
+      </div>
+
+      <div class="section">
+        <p style="font-weight: bold;">Raw request dump:</p>
+        <p class="hexdump">
+  {hexPath}
+        </p>
+      </div>
+
+      <div class="section">
+        <p>
+          &nbsp;&nbsp;* Press any key or click to return to the dashboard<br />
+          &nbsp;&nbsp;* Press CTRL+ALT+DEL to restart your browser<br />
+          &nbsp;&nbsp;* Contact <span class="yellow">root@sem7.ufraan.dev</span> if the problem persists
+        </p>
+      </div>
+
+      <p class="section dim">
+        semester-7.sys - Address {faultAddr} base at C0001000, Date {timestamp}
       </p>
 
-      <p style="margin-top: 1.2em; font-weight: bold;">
-        Technical information:
-      </p>
-
-      <p style="margin-top: 0.4em;">
-        &nbsp;&nbsp;*** STOP: 0x00000194 (0x00000000, 0x00000000, 0x00000000,<br />
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0x00000000)
-      </p>
-
-      <p style="margin-top: 0.4em;">
-        &nbsp;&nbsp;*** semester-7.sys - Address C0001E6F base at C0001000,<br />
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date 7/2/2026
-      </p>
-
-      <p style="margin-top: 1.2em;">
+      <p class="section dim">
         Beginning dump of physical memory<br />
         Physical memory dump complete.
-      </p>
-
-      <p style="margin-top: 0.4em; color: #c0c0c0;">
-        Contact your system administrator or technical support group.
       </p>
 
       <p class="prompt">

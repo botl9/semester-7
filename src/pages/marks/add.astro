@@ -54,7 +54,7 @@ if (Astro.request.method === 'POST') {
 
 <BaseLayout title="Add Marks" user={Astro.locals.user}>
   <div class="mx-auto" style="max-width:480px;">
-    <a href={`/subjects/${preselectedSubjectId || ''}`} class="text-xs" style="color:#0000cc;">← Back</a>
+    <a href={preselectedSubjectId ? `/subjects/${preselectedSubjectId}` : '/dashboard'} class="text-xs" style="color:#0000cc;">← Back</a>
     <h1 class="mt-2 mb-3 text-base font-bold" style="color:var(--win-title);">Add CIE Marks</h1>
 
     <form method="POST">
