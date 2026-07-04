@@ -256,8 +256,8 @@ const syllabus: Record<string, SubjectSyllabus> = {
       },
     ],
   },
-  '---': {
-    code: '---',
+  'U23EC703': {
+    code: 'U23EC703',
     units: [
       {
         unitNo: 1,

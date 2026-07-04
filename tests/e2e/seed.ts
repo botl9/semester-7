@@ -24,7 +24,7 @@ async function seed() {
     { id: 'U23CS702', code: 'U23CS702', title: 'Deep Learning Technique', credits: 3, category: 'PCC', sortOrder: 2 },
     { id: 'U23CS703', code: 'U23CS703', title: 'Full Stack Web Development', credits: 2, category: 'PCC', sortOrder: 3 },
     { id: 'U23CS704', code: 'U23CS704', title: 'Cryptography and Network Security', credits: 3, category: 'PCC', sortOrder: 4 },
-    { id: '---',      code: '---',      title: 'Internet of Things', credits: 3, category: 'PEC', sortOrder: 5 },
+    { id: 'U23EC703', code: 'U23EC703', title: 'Internet of Things', credits: 3, category: 'PEC', sortOrder: 5 },
     { id: 'U23CS706', code: 'U23CS706', title: 'Data Mining', credits: 3, category: 'OEC', sortOrder: 6 },
     { id: 'U23CS7L1', code: 'U23CS7L1', title: 'Deep Learning Technique Lab', credits: 1.5, category: 'PCC', sortOrder: 7 },
     { id: 'U23CS7L2', code: 'U23CS7L2', title: 'Full Stack Web Development Lab', credits: 1.5, category: 'PCC', sortOrder: 8 },
