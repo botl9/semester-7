@@ -61,6 +61,7 @@ const now = new Date();
 
 const calendarItems = [
   ...allEvents.map(({ event: e, subject }) => ({
+    id: e.id,
     date: e.date,
     label: e.title,
     title: subject.title,
@@ -131,10 +132,11 @@ const past = calendarItems.filter((e) => isPast(e.date) && !isSameDay(e.date, no
                 </span>
                 <div style="margin-top:2px;display:flex;flex-direction:column;gap:1px;">
                   {dayItems.slice(0, 5).map((e) => (
-                    <div style={`font-size:9px;padding:0 2px;font-weight:bold;${
+                    <div style={`font-size:9px;padding:0 2px;font-weight:bold;display:flex;align-items:center;gap:2px;${
                       e.type === 'assignment' ? 'background:#808000;color:#ffffff;' : 'background:#ff0000;color:#ffffff;'
                     }`}>
-                      {e.label}{e.abbrev ? ` · ${e.abbrev}` : ''}
+                      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{e.label}{e.abbrev ? ` · ${e.abbrev}` : ''}</span>
+                      {isAdmin && e.id && <span style="cursor:pointer;flex-shrink:0;font-size:8px;line-height:1;" onclick="if(confirm('Delete this event?')){fetch('/events/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.id})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}" data-id={e.id}>✕</span>}
                     </div>
                   ))}
                   {dayItems.length > 5 && (
@@ -167,11 +169,14 @@ const past = calendarItems.filter((e) => isPast(e.date) && !isSameDay(e.date, no
                     <span style="color:#808080;font-size:11px;"> · {e.abbrev}</span>
                   </div>
                 </div>
-                <div style="text-align:right;">
-                  <span style="font-weight:bold;">{format(e.date, 'd MMM')}</span>
-                  <span style="color:#808080;font-size:11px;display:block;">
-                    {days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `${days} days`}
-                  </span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  {isAdmin && e.id && <span style="cursor:pointer;color:#cc0000;font-size:11px;font-weight:bold;" onclick="if(confirm('Delete this event?')){fetch('/events/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.id})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}" data-id={e.id}>✕</span>}
+                  <div style="text-align:right;">
+                    <span style="font-weight:bold;">{format(e.date, 'd MMM')}</span>
+                    <span style="color:#808080;font-size:11px;display:block;">
+                      {days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `${days} days`}
+                    </span>
+                  </div>
                 </div>
               </div>
             );
@@ -197,7 +202,10 @@ const past = calendarItems.filter((e) => isPast(e.date) && !isSameDay(e.date, no
                    <span style="color:#808080;font-size:11px;"> · {e.abbrev}</span>
                 </div>
               </div>
-              <span style="color:#808080;font-size:11px;">{format(e.date, 'd MMM')}</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                {isAdmin && e.id && <span style="cursor:pointer;color:#cc0000;font-size:10px;font-weight:bold;" onclick="if(confirm('Delete this event?')){fetch('/events/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.dataset.id})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload()})}" data-id={e.id}>✕</span>}
+                <span style="color:#808080;font-size:11px;">{format(e.date, 'd MMM')}</span>
+              </div>
             </div>
           ))}
         </div>
