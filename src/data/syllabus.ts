@@ -261,7 +261,7 @@ const syllabus: Record<string, SubjectSyllabus> = {
     units: [
       {
         unitNo: 1,
-        title: 'Professional Elective III Topics',
+        title: 'Internet of Things Topics',
         topics: ['Varies by chosen elective — refer to department syllabus'],
       },
     ],
