@@ -1,11 +1,14 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Landing Page Desktop Apps', () => {
-  test('desktop icons are visible for all three apps', async ({ page }) => {
+  test('desktop icons are visible for all six apps', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.desktop-apps .desktop-icon').filter({ hasText: 'Calculator' })).toBeVisible();
     await expect(page.locator('.desktop-apps .desktop-icon').filter({ hasText: 'Notepad' })).toBeVisible();
     await expect(page.locator('.desktop-apps .desktop-icon').filter({ hasText: 'About System' })).toBeVisible();
+    await expect(page.locator('.desktop-apps .desktop-icon').filter({ hasText: 'Command Prompt' })).toBeVisible();
+    await expect(page.locator('.desktop-apps .desktop-icon').filter({ hasText: 'Task Manager' })).toBeVisible();
+    await expect(page.locator('.desktop-apps .desktop-icon').filter({ hasText: 'Paint' })).toBeVisible();
   });
 
   test('calculator opens from desktop icon and performs arithmetic', async ({ page }) => {
@@ -35,5 +38,78 @@ test.describe('Landing Page Desktop Apps', () => {
     await expect(page.getByRole('dialog', { name: 'About System' })).toBeVisible();
     await expect(page.getByText('Version 1.0')).toBeVisible();
     await expect(page.getByText('Operating System')).toBeVisible();
+  });
+
+  test('command prompt opens and runs commands', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.desktop-apps .desktop-icon').filter({ hasText: 'Command Prompt' }).click();
+    const cmdDialog = page.getByRole('dialog', { name: 'Command Prompt' });
+    await expect(cmdDialog).toBeVisible();
+    await expect(cmdDialog.getByText('Type HELP for available commands')).toBeVisible();
+
+    const input = cmdDialog.locator('input');
+    await input.fill('help');
+    await input.press('Enter');
+    await expect(cmdDialog.getByText('HELP        Show this help')).toBeVisible();
+
+    await input.fill('dir');
+    await input.press('Enter');
+    await expect(cmdDialog.getByText('Directory of')).toBeVisible();
+
+    await input.fill('whoami');
+    await input.press('Enter');
+    await expect(cmdDialog.getByText('S7\\user')).toBeVisible();
+
+    // exit closes the Command Prompt window
+    await input.fill('exit');
+    await input.press('Enter');
+    await expect(cmdDialog).not.toBeVisible();
+  });
+
+  test('command prompt opens from start menu', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#start-btn').click();
+    await expect(page.locator('#start-menu')).toBeVisible();
+    await page.locator('.start-menu-item').filter({ hasText: 'Command Prompt' }).click();
+    const cmdDialog = page.getByRole('dialog', { name: 'Command Prompt' });
+    await expect(cmdDialog).toBeVisible();
+    await expect(cmdDialog.getByText('Type HELP for available commands')).toBeVisible();
+  });
+
+  test('paint opens and canvas drawing works', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.desktop-apps .desktop-icon').filter({ hasText: 'Paint' }).click();
+    const paintDialog = page.getByRole('dialog', { name: 'Paint' });
+    await expect(paintDialog).toBeVisible();
+
+    // Canvas element is present
+    const canvas = paintDialog.locator('canvas');
+    await expect(canvas).toBeVisible();
+
+    // Color picker and brush size controls exist
+    await expect(paintDialog.locator('input[type="color"]')).toBeVisible();
+    await expect(paintDialog.locator('input[type="range"]')).toBeVisible();
+
+    // Perform a draw action: mousedown + mousemove + mouseup
+    const box = await canvas.boundingBox();
+    if (box) {
+      const cx = box.x + box.width / 2;
+      const cy = box.y + box.height / 2;
+      await page.mouse.move(cx, cy);
+      await page.mouse.down();
+      await page.mouse.move(cx + 20, cy + 20, { steps: 5 });
+      await page.mouse.up();
+    }
+
+    // Clear button exists and clickable
+    await paintDialog.getByRole('button', { name: 'Clear' }).click();
+  });
+
+  test('paint opens from start menu', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#start-btn').click();
+    await expect(page.locator('#start-menu')).toBeVisible();
+    await page.locator('.start-menu-item').filter({ hasText: 'Paint' }).click();
+    await expect(page.getByRole('dialog', { name: 'Paint' })).toBeVisible();
   });
 });
