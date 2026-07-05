@@ -6,6 +6,7 @@ import CieEditor from '../../../components/CieEditor.svelte';
 import NotesEditor from '../../../components/NotesEditor.svelte';
 import LabExperimentTable from '../../../components/LabExperimentTable.svelte';
 import EmptyState from '../../../components/EmptyState.astro';
+import CopySyllabusButton from '../../../components/CopySyllabusButton.svelte';
 import { getSyllabus } from '../../../data/syllabus';
 import { db } from '../../../lib/db';
 import { subjects, cieMarks, assignments, surpriseTests, ytLinks, resources, notes, events } from '../../../../db/schema';
@@ -96,6 +97,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
         <>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
             <h2 style="font-size:0.875rem;font-weight:700;margin:0;">Experiments</h2>
+            <CopySyllabusButton subjectTitle={subject.title} subjectCode={subject.code} units={[]} experiments={experiments} client:idle />
           </div>
           <p style="font-size:11px;color:#808080;margin-bottom:6px;">
             Click to mark each experiment as Learned / Record Written / Observation Written
@@ -106,6 +108,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
         <>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
             <h2 style="font-size:0.875rem;font-weight:700;margin:0;">Units</h2>
+            <CopySyllabusButton subjectTitle={subject.title} subjectCode={subject.code} units={units} experiments={[]} client:idle />
           </div>
           {units.length > 0 ? (
             <div style="display:flex;flex-direction:column;gap:6px;">
