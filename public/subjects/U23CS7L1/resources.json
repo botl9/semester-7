@@ -1,15 +1,14 @@
 {
-  "1": { "record": false, "observation": false, "sourceCode": "" },
-  "2": { "record": false, "observation": false, "sourceCode": "" },
-  "3": { "record": false, "observation": false, "sourceCode": "" },
-  "4": { "record": false, "observation": false, "sourceCode": "" },
-  "5": { "record": false, "observation": false, "sourceCode": "" },
-  "6": { "record": false, "observation": false, "sourceCode": "" },
-  "7": { "record": false, "observation": false, "sourceCode": "" },
-  "8": { "record": false, "observation": false, "sourceCode": "" },
-  "9": { "record": false, "observation": false, "sourceCode": "" },
-  "10": { "record": false, "observation": false, "sourceCode": "" },
-  "11": { "record": false, "observation": false, "sourceCode": "" },
-  "12": { "record": false, "observation": false, "sourceCode": "" },
-  "13": { "record": false, "observation": false, "sourceCode": "" }
+  "1": { "record": false, "observation": false, "sourceCode": "https://github.com/botl9/deep-learning-lab/tree/main/experiment-01" },
+  "2": { "record": false, "observation": false, "sourceCode": "https://github.com/botl9/deep-learning-lab/tree/main/experiment-02" },
+  "3": { "record": false, "observation": false, "sourceCode": "https://github.com/botl9/deep-learning-lab/tree/main/experiment-03" },
+  "4": { "record": false, "observation": false, "sourceCode": "https://github.com/botl9/deep-learning-lab/tree/main/experiment-04" },
+  "5": { "record": false, "observation": false, "sourceCode": "https://github.com/botl9/deep-learning-lab/tree/main/experiment-05" },
+  "6": { "record": false, "observation": false, "sourceCode": "https://github.com/botl9/deep-learning-lab/tree/main/experiment-06" },
+  "7": { "record": false, "observation": false, "sourceCode": "https://github.com/botl9/deep-learning-lab/tree/main/experiment-07" },
+  "8": { "record": false, "observation": false, "sourceCode": "https://github.com/botl9/deep-learning-lab/tree/main/experiment-08" },
+  "9": { "record": false, "observation": false, "sourceCode": "https://github.com/botl9/deep-learning-lab/tree/main/experiment-09" },
+  "10": { "record": false, "observation": false, "sourceCode": "https://github.com/botl9/deep-learning-lab/tree/main/experiment-10" },
+  "11": { "record": false, "observation": false, "sourceCode": "https://github.com/botl9/deep-learning-lab/tree/main/experiment-11" },
+  "12": { "record": false, "observation": false, "sourceCode": "https://github.com/botl9/deep-learning-lab/tree/main/experiment-12" }
 }
