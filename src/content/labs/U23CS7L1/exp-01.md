@@ -6,138 +6,101 @@ subjectCode: U23CS7L1
 
 ## Aim
 
-To create tensors and perform basic operations such as arithmetic, matrix multiplication, and reshaping.
+To create tensors of various dimensions (scalar, vector, matrix, and higher-order) and perform basic tensor operations such as addition, subtraction, multiplication, division, matrix multiplication, reshaping, and transposition using TensorFlow.
 
 ## Introduction
 
-Tensors are the fundamental data structure in deep learning — they are
-multi-dimensional arrays that generalize vectors (1D) and matrices (2D) to
-arbitrary dimensions.
+Tensors are the fundamental data structure in deep learning — they are multi-dimensional arrays that generalize vectors (1D) and matrices (2D) to arbitrary dimensions.
 
-In PyTorch, a tensor is represented as:
+In TensorFlow, a tensor is represented as:
 
 $$ \mathbf{T} \in \mathbb{R}^{d_1 \times d_2 \times \cdots \times d_n} $$
 
-where each $d_i$ is the size of the $i$-th dimension.
+where each $d_i$ is the size of the $i$-th dimension. Tensors can be created using `tf.constant()`, `tf.zeros()`, `tf.ones()`, `tf.random.normal()`, and `tf.range()`.
 
-## Creating Tensors
+## Algorithm
 
-PyTorch provides several ways to create tensors:
+1. Import TensorFlow library.
+2. Create tensors of different ranks: scalar (0-D), vector (1-D), matrix (2-D), and higher-order (3-D).
+3. Perform element-wise arithmetic operations: addition, subtraction, multiplication, division.
+4. Perform matrix multiplication using `tf.matmul`.
+5. Reshape and transpose tensors using `tf.reshape` and `tf.transpose`.
+6. Print the resulting tensors and verify their shapes.
 
-```python
-import torch
+## Software / Tools / Libraries Required
 
-# From a Python list
-a = torch.tensor([[1, 2], [3, 4]])
+- Python 3.9+
+- TensorFlow
+- NumPy
 
-# Zeros and ones
-zeros = torch.zeros(3, 4)
-ones = torch.ones(2, 3)
+## Source Code
 
-# Random values
-rand = torch.rand(2, 2)
-
-# Range
-arange = torch.arange(0, 10, 2)
-```
-
-> **Tip:** Use `torch.tensor()` with existing data and `torch.*()` factory
-> functions for new tensors. The factory functions are faster for large
-> allocations.
-
-## Shape and Data Type
-
-Every tensor has a `.shape` and `.dtype`:
+### 1a. Creating Tensors
 
 ```python
-x = torch.tensor([[1, 2, 3], [4, 5, 6]])
-print(x.shape)       # torch.Size([2, 3])
-print(x.dtype)       # torch.int64 (default for integers)
+import tensorflow as tf
+import numpy as np
 
-# Explicit dtype
-y = torch.tensor([1.0, 2.0], dtype=torch.float32)
+scalar   = tf.constant(42)
+vector   = tf.constant([1, 2, 3, 4, 5])
+matrix   = tf.constant([[1, 2, 3],
+                        [4, 5, 6]])
+tensor3d = tf.constant(np.arange(24).reshape(2, 3, 4))
+
+print("Tensor Creation")
+print("Scalar  (0-D)  :", scalar.numpy())
+print("Vector  (1-D)  :", vector.numpy())
+print("Matrix  (2-D)  :\n", matrix.numpy())
+print("3-D Tensor shape :", tensor3d.shape)
 ```
 
-| Function | Description | Output Shape |
-|---|---|---|
-| `torch.zeros(3, 4)` | All zeros | `(3, 4)` |
-| `torch.ones(2, 3, 4)` | All ones | `(2, 3, 4)` |
-| `torch.rand(3, 3)` | Uniform $[0,1)$ | `(3, 3)` |
-| `torch.randn(3, 3)` | Standard normal $\mathcal{N}(0,1)$ | `(3, 3)` |
-| `torch.arange(0, 10, 2)` | Range with step 2 | `(5,)` |
-
-## Basic Operations
-
-### Arithmetic
-
-Tensors support element-wise arithmetic:
+### 1b. Element-wise Operations
 
 ```python
-a = torch.tensor([1, 2, 3])
-b = torch.tensor([4, 5, 6])
+import tensorflow as tf
 
-print(a + b)   # tensor([5, 7, 9])
-print(a * b)   # tensor([4, 10, 18])
-print(a ** 2)  # tensor([1, 4, 9])
+a = tf.constant([[1, 2],
+                 [3, 4]], dtype=tf.float32)
+b = tf.constant([[5, 6],
+                 [7, 8]], dtype=tf.float32)
+
+print("Element-wise Operations")
+print("a + b :\n", tf.add(a, b).numpy())
+print("a - b :\n", tf.subtract(a, b).numpy())
+print("a * b :\n", tf.multiply(a, b).numpy())
+print("a / b :\n", tf.divide(a, b).numpy())
 ```
 
-### Matrix Multiplication
-
-Use `@` or `torch.mm()` for matrix multiplication:
-
-$$ (A \cdot B)_{ij} = \sum_k A_{ik} B_{kj} $$
-
-<details>
-<summary>Hint: Matrix multiplication shapes</summary>
-
-For $A \in \mathbb{R}^{m \times n}$ and $B \in \mathbb{R}^{n \times p}$,
-the result is $\mathbb{R}^{m \times p}$.
-</details>
+### 1c. Matrix Multiplication
 
 ```python
-A = torch.tensor([[1, 2], [3, 4]])
-B = torch.tensor([[5, 6], [7, 8]])
+import tensorflow as tf
 
-C = A @ B
-print(C)  # tensor([[19, 22], [43, 50]])
+a = tf.constant([[1, 2],
+                 [3, 4]], dtype=tf.float32)
+b = tf.constant([[5, 6],
+                 [7, 8]], dtype=tf.float32)
+
+print("Matrix Multiplication")
+print("a @ b :\n", tf.matmul(a, b).numpy())
 ```
 
-### Reshaping
-
-Change shape without changing data:
+### 1d. Reshape and Transpose
 
 ```python
-x = torch.arange(6)       # tensor([0, 1, 2, 3, 4, 5])
-y = x.view(2, 3)           # tensor([[0, 1, 2], [3, 4, 5]])
-z = x.reshape(3, 2)        # tensor([[0, 1], [2, 3], [4, 5]])
+import tensorflow as tf
+
+vector = tf.constant([1, 2, 3, 4, 5])
+matrix = tf.constant([[1, 2, 3],
+                      [4, 5, 6]])
+
+print("Reshape and Transpose")
+reshaped = tf.reshape(vector, [5, 1])
+transposed = tf.transpose(matrix)
+print("Reshaped (5,1) :\n", reshaped.numpy())
+print("Transposed    :\n", transposed.numpy())
 ```
 
-> **Important:** `view()` requires contiguous memory. `reshape()` works
-> in all cases but may copy data. Prefer `view()` when you know the
-> tensor is contiguous.
+## Result
 
-## Step-by-Step Exercise
-
-1. Create a 1D tensor with values 1 to 9
-2. Reshape it to a 3×3 matrix
-3. Compute its transpose
-4. Multiply the original matrix by its transpose
-5. Compute the mean of all elements
-
-<details>
-<summary>Solution</summary>
-
-```python
-x = torch.arange(1, 10)         # tensor([1, 2, ..., 9])
-M = x.view(3, 3)                # 3x3 matrix
-print(M.T)                       # transpose
-result = M @ M.T
-print(result)
-print(result.mean())
-```
-</details>
-
-## Further Reading
-
-- [PyTorch Tensor Docs](https://pytorch.org/docs/stable/tensors.html)
-- [Deep Learning with PyTorch](https://pytorch.org/tutorials/)
+Tensors of ranks 0, 1, 2, and 3 were successfully created and their values along with shapes were verified. Element-wise arithmetic operations were performed on two 2×2 matrices, matrix multiplication produced the correct dot product, and reshape/transpose operations worked as expected.

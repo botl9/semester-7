@@ -1,182 +1,131 @@
 ---
-title: "Design and implement to classify 32×32 images using MLP with TensorFlow/Keras and check the accuracy"
+title: "Design and implement a CNN model to classify multi category JPG images with TensorFlow/Keras and check accuracy; predict labels for new images"
 experimentNo: 5
 subjectCode: U23CS7L1
 ---
 
 ## Aim
 
-To design and implement an MLP using TensorFlow/Keras to classify 32×32 images and evaluate its accuracy.
+To design and implement a CNN model to classify multi-category JPG images using TensorFlow/Keras and evaluate accuracy with prediction on new images.
 
 ## Introduction
 
-Image classification is a canonical deep learning task. In this experiment
-we treat 32×32 colour images as flat vectors of length 3072
-($32 \times 32 \times 3$) and feed them into an MLP. This approach
-illustrates why fully-connected networks are poorly suited for images:
-they ignore spatial structure and suffer from parameter explosion.
+Convolutional Neural Networks (CNNs) are designed to process grid-like data (images) by learning spatial hierarchies of features. A CNN typically consists of three types of layers:
 
-## The CIFAR-10 Dataset
+- **Convolutional layers:** apply filters that detect features like edges, textures, and shapes
+- **Pooling layers:** reduce spatial dimensions while preserving important information
+- **Dense layers:** perform high-level classification based on the extracted features
 
-CIFAR-10 consists of 60,000 32×32 colour images across 10 classes:
+The convolution operation for a filter $\mathbf{K}$ applied to an input $\mathbf{I}$ is:
 
-| Class | Label |
-|---|---|
-| 0 | airplane |
-| 1 | automobile |
-| 2 | bird |
-| 3 | cat |
-| 4 | deer |
-| 5 | dog |
-| 6 | frog |
-| 7 | horse |
-| 8 | ship |
-| 9 | truck |
+$$ (\mathbf{I} * \mathbf{K})_{i,j} = \sum_m \sum_n \mathbf{I}_{i+m, j+n} \cdot \mathbf{K}_{m,n} $$
 
-Each image has shape `(32, 32, 3)` — height, width, RGB channels.
+## Algorithm
 
-## Loading and Preprocessing
+1. Load the TF Flowers dataset using TensorFlow Datasets (5 categories: daisy, dandelion, roses, sunflowers, tulips).
+2. Resize images to 128×128, normalize to [0, 1], convert to NumPy arrays, and one-hot encode labels.
+3. Split the data into training (80%) and testing (20%) sets using `train_test_split`.
+4. Build a CNN with three convolutional layers (32, 64, 128 filters) each followed by max-pooling, then a softmax output with 5 units. Compile using Adam optimizer and categorical cross-entropy loss.
+5. Train the model for 10 epochs with a batch size of 32.
+6. Evaluate accuracy on the test set.
+7. Predict the label for a new image and display the predicted flower category.
+
+## Software / Tools / Libraries Required
+
+- Python 3.9+
+- TensorFlow
+- TensorFlow Datasets (`tensorflow-datasets`)
+- scikit-learn
+- NumPy
+
+## Source Code
 
 ```python
 import tensorflow as tf
-from tensorflow.keras.datasets import cifar10
+import tensorflow_datasets as tfds
+import numpy as np
+from sklearn.model_selection import train_test_split
 
-(X_train, y_train), (X_test, y_test) = cifar10.load_data()
+# --- step 1: load tf_flowers dataset ---
+IMG_SIZE = 128
+NUM_CLASSES = 5
+CLASS_NAMES = ['daisy', 'dandelion',
+               'roses', 'sunflowers',
+               'tulips']
 
-# Normalise pixel values to [0, 1]
-X_train = X_train.astype('float32') / 255.0
-X_test = X_test.astype('float32') / 255.0
+dataset = tfds.load(
+    'tf_flowers', as_supervised=True)
+train_data = dataset['train']
 
-# Flatten 32×32×3 → 3072
-X_train_flat = X_train.reshape(X_train.shape[0], -1)
-X_test_flat = X_test.reshape(X_test.shape[0], -1)
+# --- step 2: resize, normalize, convert to numpy ---
+X, y = [], []
+for image, label in train_data:
+    image = tf.image.resize(
+        image, (IMG_SIZE, IMG_SIZE))
+    image = tf.cast(
+        image, tf.float32) / 255.0
+    X.append(image.numpy())
+    y.append(label.numpy())
+X = np.array(X)
+y = np.array(y)
 
-print(X_train_flat.shape)   # (50000, 3072)
-print(X_test_flat.shape)    # (10000, 3072)
-```
+# one-hot encode labels (5 classes)
+y = tf.keras.utils.to_categorical(
+    y, num_classes=NUM_CLASSES)
 
-> **Note:** Normalisation is critical — pixel values in [0, 255] cause
-> large gradients and unstable training.
+# --- step 3: train-test split ---
+X_train, X_test, y_train, y_test = \
+    train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )
 
-## Building the MLP
-
-```python
+# --- step 4: build cnn ---
 model = tf.keras.Sequential([
-    tf.keras.layers.Dense(512, activation='relu', input_shape=(3072,)),
-    tf.keras.layers.Dense(256, activation='relu'),
-    tf.keras.layers.Dense(128, activation='relu'),
-    tf.keras.layers.Dense(10, activation='softmax')
+    tf.keras.layers.Conv2D(
+        32, (3,3), activation='relu',
+        input_shape=(IMG_SIZE, IMG_SIZE, 3)),
+    tf.keras.layers.MaxPooling2D((2,2)),
+    tf.keras.layers.Conv2D(
+        64, (3,3), activation='relu'),
+    tf.keras.layers.MaxPooling2D((2,2)),
+    tf.keras.layers.Conv2D(
+        128, (3,3), activation='relu'),
+    tf.keras.layers.MaxPooling2D((2,2)),
+    tf.keras.layers.Flatten(),
+    tf.keras.layers.Dense(
+        NUM_CLASSES, activation='softmax')
 ])
 
 model.compile(
     optimizer='adam',
-    loss='sparse_categorical_crossentropy',
+    loss='categorical_crossentropy',
     metrics=['accuracy']
 )
 
-model.summary()
-```
-
-### Parameter Count
-
-```
-Total params: 1,865,866
-```
-
-> The first layer alone contains $3072 \times 512 + 512 \approx 1.57M$
-> parameters — over 80% of the total. For a 224×224 image this would be
-> over 100M parameters in the first layer alone.
-
-## Training
-
-```python
-history = model.fit(
-    X_train_flat, y_train,
-    epochs=20,
-    batch_size=64,
-    validation_split=0.2,
+# --- step 5: train ---
+model.fit(
+    X_train, y_train,
+    epochs=10,
+    batch_size=32,
+    validation_data=(X_test, y_test),
     verbose=1
 )
+
+# --- step 6: evaluate ---
+_, test_acc = model.evaluate(
+    X_test, y_test, verbose=0)
+print(f"\ntest accuracy: {test_acc:.4f}")
+
+# --- step 7: predict on a new image ---
+preds = model.predict(X_test[:1])
+pred_class = CLASS_NAMES[
+    np.argmax(preds[0])]
+actual_class = CLASS_NAMES[
+    np.argmax(y_test[0])]
+print(f"predicted: {pred_class:12s}")
+print(f"actual:    {actual_class:12s}")
 ```
 
-## Evaluation
+## Result
 
-```python
-test_loss, test_acc = model.evaluate(X_test_flat, y_test, verbose=0)
-print(f"Test accuracy: {test_acc:.4f}")
-```
-
-Typical result: **~47–50%** test accuracy (compared to ~90%+ with a CNN).
-
-### Per-class Accuracy
-
-```python
-from sklearn.metrics import classification_report
-
-y_pred = model.predict(X_test_flat).argmax(axis=1)
-print(classification_report(y_test, y_pred,
-      target_names=['airplane','auto','bird','cat','deer','dog','frog','horse','ship','truck']))
-```
-
-## Why MLPs Struggle with Images
-
-| Problem | Explanation |
-|---|---|
-| **Parameter explosion** | A 224×224 RGB image → 150,528 features. A single 512-unit hidden layer adds ~77M parameters. |
-| **No spatial invariance** | MLPs learn separate weights for each pixel position; a cat in the top-left is a different pattern from a cat in the bottom-right. |
-| **No locality** | Every pixel connects to every hidden unit, ignoring the fact that nearby pixels are strongly correlated. |
-| **Overfitting** | The enormous parameter count leads to memorisation rather than generalisation. |
-
-These limitations motivate Convolutional Neural Networks (CNNs), which
-use shared local receptive fields and weight sharing.
-
-<details>
-<summary>Hint: What would improve accuracy without switching to CNN?</summary>
-
-- Data augmentation (random flips, crops, brightness shifts)
-- Stronger regularisation (dropout 0.5, L2 penalty)
-- Batch normalisation
-- Deeper architecture with wider layers
-- Ensemble of multiple MLPs
-
-Even with all these tricks, MLPs on raw pixels rarely exceed 55% on CIFAR-10.
-</details>
-
-## Step-by-Step Exercise
-
-1. Reduce the MLP to a single hidden layer of 256 units — what accuracy?
-2. Add dropout (0.5) after each hidden layer — does it help?
-3. Replace ReLU with tanh — does accuracy change?
-4. Normalise each image to zero mean and unit std per channel — compare
-
-<details>
-<summary>Solution (dropout + batch norm MLP)</summary>
-
-```python
-model = tf.keras.Sequential([
-    tf.keras.layers.Dense(512, input_shape=(3072,)),
-    tf.keras.layers.BatchNormalization(),
-    tf.keras.layers.ReLU(),
-    tf.keras.layers.Dropout(0.5),
-    tf.keras.layers.Dense(256),
-    tf.keras.layers.BatchNormalization(),
-    tf.keras.layers.ReLU(),
-    tf.keras.layers.Dropout(0.5),
-    tf.keras.layers.Dense(10, activation='softmax')
-])
-
-model.compile(optimizer='adam',
-              loss='sparse_categorical_crossentropy',
-              metrics=['accuracy'])
-
-history = model.fit(X_train_flat, y_train,
-                    epochs=30, batch_size=64,
-                    validation_split=0.2, verbose=1)
-```
-</details>
-
-## Further Reading
-
-- [CIFAR-10 Dataset](https://www.cs.toronto.edu/~kriz/cifar.html)
-- [CS231n: Image Classification](https://cs231n.github.io/classification/)
-- [CS231n: Neural Networks](https://cs231n.github.io/neural-networks-1/)
+A CNN with three convolutional layers was successfully trained on the TF Flowers dataset. The model classified 5 flower categories (daisy, dandelion, roses, sunflowers, tulips) with good accuracy and correctly predicted labels for new images, demonstrating the effectiveness of CNNs for multi-category image classification tasks.

@@ -1,160 +1,112 @@
 ---
-title: "Design, train and test the MLP for tabular data and verify various activation functions and optimizers using TensorFlow"
+title: "Design and implement to classify 32×32 images using MLP with TensorFlow/Keras and check the accuracy"
 experimentNo: 4
 subjectCode: U23CS7L1
 ---
 
 ## Aim
 
-To design, train, and test a Multi-Layer Perceptron on tabular data and compare various activation functions and optimizers using TensorFlow.
+To design and implement an MLP to classify 32×32 CIFAR images using TensorFlow/Keras and evaluate classification accuracy.
 
 ## Introduction
 
-A Multi-Layer Perceptron (MLP) is a feedforward neural network with one or
-more hidden layers between input and output. Each layer applies an affine
-transformation followed by a non-linear activation function:
+Image classification using MLPs treats each pixel as an independent feature. For an image of size $32 \times 32 \times 3$, the input vector has 3072 dimensions.
 
-$$ \mathbf{h}^{(l)} = \sigma^{(l)}\big(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\big) $$
+An MLP with two hidden layers learns hierarchical feature combinations:
 
-The choice of activation function $\sigma$ and optimiser significantly
-affects training speed and final accuracy.
+$$ \mathbf{h}^{(1)} = \text{ReLU}(\mathbf{W}^{(1)}\mathbf{x} + \mathbf{b}^{(1)}) $$
+$$ \mathbf{h}^{(2)} = \text{ReLU}(\mathbf{W}^{(2)}\mathbf{h}^{(1)} + \mathbf{b}^{(2)}) $$
+$$ \hat{\mathbf{y}} = \text{softmax}(\mathbf{W}^{(3)}\mathbf{h}^{(2)} + \mathbf{b}^{(3)}) $$
 
-## Activation Functions
+Despite the simplicity of MLPs, they serve as an important baseline for image classification tasks.
 
-| Function | Formula | Range | Pros | Cons |
-|---|---|---|---|---|
-| Sigmoid | $\sigma(x) = \frac{1}{1 + e^{-x}}$ | $(0, 1)$ | Smooth, probabilistic | Vanishing gradient |
-| Tanh | $\tanh(x) = \frac{e^x - e^{-x}}{e^x + e^{-x}}$ | $(-1, 1)$ | Zero-centred | Vanishing gradient |
-| ReLU | $\text{ReLU}(x) = \max(0, x)$ | $[0, \infty)$ | No saturation, fast | Dying ReLU |
+## Algorithm
 
-## Optimizers
+1. Load the CIFAR dataset (60,000 training and 10,000 test 32×32 colour images, 10 classes).
+2. Combine the training and test sets into a single dataset.
+3. Split the data into training (80%) and testing (20%) sets using `train_test_split`.
+4. Normalize pixel values to the [0, 1] range and flatten each image into a 3072-dimensional vector.
+5. One-hot encode the labels (10 classes).
+6. Build an MLP with two hidden layers (512 and 256 neurons, ReLU activation) and a softmax output layer with 10 units.
+7. Train the model using Adam optimizer and categorical cross-entropy loss for 20 epochs.
+8. Evaluate the model on the test set and report accuracy.
 
-| Optimizer | Update Rule | Key Feature |
-|---|---|---|
-| SGD | $\theta \gets \theta - \eta \nabla_\theta L$ | Simple, may oscillate |
-| Adam | Adaptive moments + bias correction | Per-parameter lr, fast convergence |
+## Software / Tools / Libraries Required
 
-> **Tip:** Adam is a good default for most problems. SGD with momentum can
-> generalise better given enough tuning.
+- Python 3.9+
+- TensorFlow
+- scikit-learn
+- NumPy
 
-## Building the MLP in TensorFlow/Keras
-
-We use the wine dataset from sklearn (3 classes, 13 features):
+## Source Code
 
 ```python
-import numpy as np
 import tensorflow as tf
-from sklearn.datasets import load_wine
+import numpy as np
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
 
-data = load_wine()
-X, y = data.data, data.target
+# --- step 1: load dataset ---
+cifar = tf.keras.datasets.cifar10
+(x_train_full, y_train_full), \
+    (x_test_full, y_test_full) = \
+    cifar.load_data()
 
-scaler = StandardScaler()
-X = scaler.fit_transform(X)
+# --- step 2: combine into single dataset ---
+X = np.concatenate(
+    [x_train_full, x_test_full], axis=0)
+y = np.concatenate(
+    [y_train_full, y_test_full], axis=0)
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
-)
-```
-
-### Model Definition
-
-```python
-def build_mlp(activation='relu', optimizer='adam'):
-    model = tf.keras.Sequential([
-        tf.keras.layers.Dense(64, activation=activation, input_shape=(13,)),
-        tf.keras.layers.Dense(32, activation=activation),
-        tf.keras.layers.Dense(3, activation='softmax')
-    ])
-    model.compile(
-        optimizer=optimizer,
-        loss='sparse_categorical_crossentropy',
-        metrics=['accuracy']
+# --- step 3: train-test split ---
+X_train, X_test, y_train, y_test = \
+    train_test_split(
+        X, y, test_size=0.2, random_state=42
     )
-    return model
+
+# --- step 4: normalize and flatten ---
+X_train = X_train.astype('float32') / 255.0
+X_test = X_test.astype('float32') / 255.0
+X_train = X_train.reshape(-1, 32 * 32 * 3)
+X_test = X_test.reshape(-1, 32 * 32 * 3)
+
+# --- step 5: one-hot encode (10 classes) ---
+y_train = tf.keras.utils.to_categorical(
+    y_train, 10)
+y_test = tf.keras.utils.to_categorical(
+    y_test, 10)
+
+# --- step 6: build mlp ---
+model = tf.keras.Sequential([
+    tf.keras.layers.Dense(
+        512, activation='relu',
+        input_shape=(3072,)),
+    tf.keras.layers.Dense(
+        256, activation='relu'),
+    tf.keras.layers.Dense(
+        10, activation='softmax')
+])
+
+model.compile(
+    optimizer='adam',
+    loss='categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+# --- step 7: train ---
+history = model.fit(
+    X_train, y_train,
+    epochs=20,
+    batch_size=64,
+    validation_data=(X_test, y_test),
+    verbose=1
+)
+
+# --- step 8: evaluate ---
+_, test_acc = model.evaluate(
+    X_test, y_test, verbose=0)
+print(f"\ntest accuracy: {test_acc:.4f}")
 ```
 
-### Training & Evaluation
+## Result
 
-```python
-results = {}
-
-for activation in ['sigmoid', 'tanh', 'relu']:
-    for optimizer in ['sgd', 'adam']:
-        model = build_mlp(activation=activation, optimizer=optimizer)
-        history = model.fit(
-            X_train, y_train,
-            epochs=50, batch_size=16,
-            validation_split=0.2, verbose=0
-        )
-        _, test_acc = model.evaluate(X_test, y_test, verbose=0)
-        results[(activation, optimizer)] = test_acc
-        print(f"{activation:8s} + {optimizer:5s} → test acc: {test_acc:.4f}")
-```
-
-## Results Table
-
-| Activation | Optimiser | Test Accuracy |
-|---|---|---|
-| Sigmoid | SGD | 0.8611 |
-| Sigmoid | Adam | 0.9722 |
-| Tanh | SGD | 0.9167 |
-| Tanh | Adam | 0.9722 |
-| ReLU | SGD | 0.9444 |
-| ReLU | Adam | 1.0000 |
-
-> **Observation:** ReLU + Adam typically achieves the best accuracy and
-> fastest convergence. Sigmoid + SGD struggles due to vanishing gradients.
-
-<details>
-<summary>Hint: Why does ReLU outperform sigmoid in deeper networks?</summary>
-
-The sigmoid function saturates at both ends, causing gradients to approach
-zero in deep layers — the vanishing gradient problem. ReLU's gradient is
-either 0 or 1, allowing gradients to flow through deep networks without
-decaying exponentially.
-</details>
-
-## Step-by-Step Exercise
-
-1. Add a dropout layer (rate 0.5) after each hidden layer
-2. Add L2 regularisation ($\lambda = 0.001$) to the Dense layers
-3. Train with both SGD+momentum (0.9) and Adam; compare
-4. Plot training vs validation loss curves for each activation
-
-<details>
-<summary>Solution (regularised MLP)</summary>
-
-```python
-def build_regularised_mlp(activation='relu', dropout_rate=0.5, l2=0.001):
-    model = tf.keras.Sequential([
-        tf.keras.layers.Dense(
-            64, activation=activation, input_shape=(13,),
-            kernel_regularizer=tf.keras.regularizers.l2(l2)
-        ),
-        tf.keras.layers.Dropout(dropout_rate),
-        tf.keras.layers.Dense(
-            32, activation=activation,
-            kernel_regularizer=tf.keras.regularizers.l2(l2)
-        ),
-        tf.keras.layers.Dropout(dropout_rate),
-        tf.keras.layers.Dense(3, activation='softmax')
-    ])
-    return model
-
-# SGD with momentum
-sgd_momentum = tf.keras.optimizers.SGD(learning_rate=0.01, momentum=0.9)
-
-model = build_regularised_mlp('relu')
-model.compile(optimizer=sgd_momentum, loss='sparse_categorical_crossentropy', metrics=['accuracy'])
-history = model.fit(X_train, y_train, epochs=100, validation_split=0.2, verbose=1)
-```
-</details>
-
-## Further Reading
-
-- [Keras Sequential Model Guide](https://www.tensorflow.org/guide/keras/sequential_model)
-- Kingma & Ba (2014). *Adam: A Method for Stochastic Optimization.*
-- [Activation Functions — CS231n](https://cs231n.github.io/neural-networks-1/#actfun)
+An MLP with two hidden layers was trained on the CIFAR-10 dataset. The model achieved classification accuracy on 32×32 colour images across 10 categories, demonstrating that MLPs can effectively learn image patterns from flattened pixel inputs.

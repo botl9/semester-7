@@ -9,9 +9,9 @@ test.describe('Experiment Guides', () => {
 
   test('guide page loads with rendered markdown content', async ({ page }) => {
     await page.goto('/subjects/U23CS7L1/experiments/exp-01');
-    await expect(page.getByRole('heading', { name: 'Creating Tensors' })).toBeVisible();
-    await expect(page.getByText('PyTorch provides several ways')).toBeVisible();
-    await expect(page.locator('pre code')).toHaveCount(6);
+    await expect(page.getByRole('heading', { name: /Creating Tensors/i })).toBeVisible();
+    await expect(page.getByText('Tensors are the fundamental data')).toBeVisible();
+    await expect(page.locator('pre code')).toHaveCount(4);
     await expect(page.getByText('U23CS7L1 — Experiment 01')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Back' })).toBeVisible();
   });
