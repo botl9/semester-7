@@ -1,7 +1,7 @@
 ---
 title: "Design and implement a CNN model to classify multi category JPG images with TensorFlow/Keras and check accuracy; predict labels for new images"
 experimentNo: 5
-subjectCode: U23CS7L1
+subjectCode: U23CM7L2
 ---
 
 ## Aim

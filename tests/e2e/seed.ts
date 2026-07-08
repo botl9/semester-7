@@ -26,7 +26,7 @@ async function seed() {
     { id: 'U23CS704', code: 'U23CS704', title: 'Cryptography and Network Security', credits: 3, category: 'PCC', sortOrder: 4 },
     { id: 'U23EC703', code: 'U23EC703', title: 'Internet of Things', credits: 3, category: 'PEC', sortOrder: 5 },
     { id: 'U23CS706', code: 'U23CS706', title: 'Data Mining', credits: 3, category: 'OEC', sortOrder: 6 },
-    { id: 'U23CS7L1', code: 'U23CS7L1', title: 'Deep Learning Technique Lab', credits: 1.5, category: 'PCC', sortOrder: 7 },
+    { id: 'U23CM7L2', code: 'U23CM7L2', title: 'Deep Learning Technique Lab', credits: 1.5, category: 'PCC', sortOrder: 7 },
     { id: 'U23CS7L2', code: 'U23CS7L2', title: 'Full Stack Web Development Lab', credits: 1.5, category: 'PCC', sortOrder: 8 },
     { id: 'U23CS7P1', code: 'U23CS7P1', title: 'Major Project', credits: 2, category: 'PROJ', sortOrder: 9 },
   ];
@@ -41,8 +41,8 @@ async function seed() {
     { subjectId: 'U23CS702', title: 'CIE 1', date: new Date('2026-08-19') },
     { subjectId: 'U23CS701', title: 'CIE 2', date: new Date('2026-10-20') },
     { subjectId: 'U23CS702', title: 'CIE 2', date: new Date('2026-10-21') },
-    { subjectId: 'U23CS7L1', title: 'Lab Internal CIE 1', date: new Date('2026-08-25') },
-    { subjectId: 'U23CS7L1', title: 'Lab Internal CIE 2', date: new Date('2026-10-27') },
+    { subjectId: 'U23CM7L2', title: 'Lab Internal CIE 1', date: new Date('2026-08-25') },
+    { subjectId: 'U23CM7L2', title: 'Lab Internal CIE 2', date: new Date('2026-10-27') },
     { subjectId: 'U23CS701', title: 'SEE', date: new Date('2026-12-05') },
   ];
 
@@ -180,7 +180,7 @@ async function seed() {
   await db.insert(schema.labExperiments).values([{
     id: crypto.randomUUID(),
     userId: 'user-1',
-    subjectId: 'U23CS7L1',
+    subjectId: 'U23CM7L2',
     experimentNo: 1,
     learned: true,
     recordWritten: false,
@@ -188,7 +188,7 @@ async function seed() {
   }, {
     id: crypto.randomUUID(),
     userId: 'admin-1',
-    subjectId: 'U23CS7L1',
+    subjectId: 'U23CM7L2',
     experimentNo: 1,
     learned: true,
     recordWritten: false,

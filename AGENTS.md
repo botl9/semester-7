@@ -47,7 +47,7 @@ No lint or typecheck scripts configured.
 - Displayed per-subject on dashboard cards, chart, and subject detail page
 
 ## Lab Pages
-- Lab subjects (`U23CS7L1`, `U23CS7L2`) use the same subject page template with conditional rendering
+- Lab subjects (`U23CM7L2`, `U23CS7L2`) use the same subject page template with conditional rendering
 - **No** assignments, surprise tests, CIE marks, or internal total shown for labs
 - **Experiment tracking**: per-experiment checkboxes for Learned / Record Written / Observation Written (stored per-user in `lab_experiments` table)
 - **Resources** (admin-managed, shared across all users):
@@ -57,8 +57,8 @@ No lint or typecheck scripts configured.
   - Resources are served statically from `public/`
 
 ## Lab Workflow (Adding Resources)
-1. Drop PDFs into `public/subjects/U23CS7L1/exp-01/record.pdf` etc.
-2. Edit `public/subjects/U23CS7L1/resources.json` — set `"record": true` and/or paste GitHub URL
+1. Drop PDFs into `public/subjects/U23CM7L2/exp-01/record.pdf` etc.
+2. Edit `public/subjects/U23CM7L2/resources.json` — set `"record": true` and/or paste GitHub URL
 3. Commit and push — users see the links automatically (no db:push needed)
 
 ## Utility Scripts

@@ -1,7 +1,7 @@
 ---
 title: "Design, train and test the MLP for tabular data and verify various activation functions and optimizers using TensorFlow"
 experimentNo: 3
-subjectCode: U23CS7L1
+subjectCode: U23CM7L2
 ---
 
 ## Aim

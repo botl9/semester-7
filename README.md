@@ -143,7 +143,7 @@ src/
 ├── styles/
 │   └── global.css                win2000 design tokens, scrollbars, etc.
 └── content/labs/
-    ├── U23CS7L1/                 13 experiment guides (exp-01 to exp-13)
+    ├── U23CM7L2/                 13 experiment guides (exp-01 to exp-13)
     └── U23CS7L2/                 12 experiment guides (exp-01 to exp-12)
 
 db/
@@ -170,8 +170,8 @@ public/subjects/{code}/
 
 **lab resource workflow**
 
-1. drop pdfs into `public/subjects/U23CS7L1/exp-01/record.pdf`
-2. edit `public/subjects/U23CS7L1/resources.json`:
+1. drop pdfs into `public/subjects/U23CM7L2/exp-01/record.pdf`
+2. edit `public/subjects/U23CM7L2/resources.json`:
    ```json
    { "1": { "record": true, "observation": false, "sourceCode": "https://github.com/..." } }
    ```

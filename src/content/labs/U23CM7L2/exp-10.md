@@ -1,7 +1,7 @@
 ---
 title: "Design and implement GRU model with TensorFlow/Keras and check accuracy"
 experimentNo: 10
-subjectCode: U23CS7L1
+subjectCode: U23CM7L2
 ---
 
 ## Aim

@@ -1,7 +1,7 @@
 ---
 title: "Implement a GAN application to convert images"
 experimentNo: 12
-subjectCode: U23CS7L1
+subjectCode: U23CM7L2
 ---
 
 ## Aim

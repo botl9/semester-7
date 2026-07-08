@@ -20,7 +20,7 @@ const subjectsData = [
   { code: 'U23CS704', title: 'Cryptography and Network Security', credits: 3, category: 'PCC', sortOrder: 4 },
   { code: 'U23EC703', title: 'Internet of Things', credits: 3, category: 'PEC', sortOrder: 5 },
   { code: 'U23CS706', title: 'Data Mining', credits: 3, category: 'OEC', sortOrder: 6 },
-  { code: 'U23CS7L1', title: 'Deep Learning Technique Lab', credits: 1.5, category: 'PCC', sortOrder: 7 },
+  { code: 'U23CM7L2', title: 'Deep Learning Technique Lab', credits: 1.5, category: 'PCC', sortOrder: 7 },
   { code: 'U23CS7L2', title: 'Full Stack Web Development Lab', credits: 1.5, category: 'PCC', sortOrder: 8 },
   { code: 'U23CS7P1', title: 'Major Project', credits: 2, category: 'PROJ', sortOrder: 9 },
 ];

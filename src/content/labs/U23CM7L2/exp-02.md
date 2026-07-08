@@ -1,7 +1,7 @@
 ---
 title: "Design single unit perceptron for classification of iris dataset without using predefined models"
 experimentNo: 2
-subjectCode: U23CS7L1
+subjectCode: U23CM7L2
 ---
 
 ## Aim

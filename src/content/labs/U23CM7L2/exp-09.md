@@ -1,7 +1,7 @@
 ---
 title: "Design and implement LSTM model with TensorFlow/Keras and check accuracy"
 experimentNo: 9
-subjectCode: U23CS7L1
+subjectCode: U23CM7L2
 ---
 
 ## Aim

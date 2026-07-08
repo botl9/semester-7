@@ -1,7 +1,7 @@
 ---
 title: "Create Tensors and perform basic operations with tensors"
 experimentNo: 1
-subjectCode: U23CS7L1
+subjectCode: U23CM7L2
 ---
 
 ## Aim

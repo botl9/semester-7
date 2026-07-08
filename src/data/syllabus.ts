@@ -325,14 +325,14 @@ const syllabus: Record<string, SubjectSyllabus> = {
       },
     ],
   },
-  'U23CS7L1': {
-    code: 'U23CS7L1',
+  'U23CM7L2': {
+    code: 'U23CM7L2',
     units: [],
     experiments: [
       'Create tensors of various dimensions and perform basic tensor operations (addition, subtraction, multiplication, division, matrix multiplication, reshaping, transposition) using TensorFlow',
       'Design and implement a single unit perceptron from scratch using TensorFlow for binary classification of the Iris dataset without using predefined models',
       'Design, train and test a Multi-Layer Perceptron (MLP) on tabular data and compare different activation functions and optimizers using TensorFlow/Keras',
-      'Design and implement an MLP to classify 32×32 CIFAR images using TensorFlow/Keras and evaluate classification accuracy',
+      'Design and implement an MLP to classify Fashion-MNIST images using TensorFlow/Keras and evaluate classification accuracy',
       'Design and implement a CNN model to classify multi-category JPG images using TensorFlow/Keras and evaluate accuracy with prediction on new images',
       'Design and implement CNN models on the MNIST dataset to demonstrate overfitting, underfitting, and how regularization techniques (BatchNormalization, Dropout, data augmentation) fix overfitting',
       'Implement and compare classic CNN architectures — LeNet-5, AlexNet, and VGG — for multi-class image classification on the MNIST dataset using TensorFlow/Keras',
