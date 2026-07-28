@@ -102,6 +102,15 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
           <p style="font-size:11px;color:#808080;margin-bottom:6px;">
             Click to mark each experiment as Learned / Record Written / Observation Written
           </p>
+          {isLab && subject.code === 'U23CS7L1' && (
+            <div style="margin-bottom:10px;padding:6px 8px;background:#d4d0c8;border:1px solid #808080;">
+              <span style="font-size:12px;font-weight:bold;color:#000080;">Lab Manual</span>
+              <div style="display:flex;gap:8px;margin-top:4px;">
+                <a href="/subjects/U23CS7L1/manual/DL_Lab_Manual_v2_with_code.pdf" target="_blank" rel="noopener" style="font-size:11px;background:#ffffff;padding:2px 8px;border:1px outset #ffffff;text-decoration:none;color:#000080;font-weight:bold;">Download (with Code)</a>
+                <a href="/subjects/U23CS7L1/manual/DL_Lab_Manual_v2_codefree.pdf" target="_blank" rel="noopener" style="font-size:11px;background:#ffffff;padding:2px 8px;border:1px outset #ffffff;text-decoration:none;color:#000080;font-weight:bold;">Download (Code-Free)</a>
+              </div>
+            </div>
+          )}
           <LabExperimentTable experiments={experiments} subjectId={id} client:idle />
         </>
       ) : (

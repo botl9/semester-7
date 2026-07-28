@@ -8,7 +8,7 @@ test.describe('Subject Page', () => {
   });
 
   test('lab subject page loads with experiment table', async ({ page }) => {
-    await page.goto('/subjects/U23CM7L2');
+    await page.goto('/subjects/U23CS7L1');
     await expect(page.getByRole('heading', { name: 'Deep Learning Technique Lab' })).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Understood' })).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Record', exact: true })).toBeVisible();
@@ -64,7 +64,7 @@ test.describe('Subject Page', () => {
 
   test.describe('Lab experiment toggles', () => {
     test('checkbox shows checked state for learned experiment', async ({ page }) => {
-      await page.goto('/subjects/U23CM7L2');
+      await page.goto('/subjects/U23CS7L1');
       const firstCheckbox = page.locator('button').filter({ has: page.locator('text=✓') }).first();
       await expect(firstCheckbox).toBeVisible({ timeout: 5000 });
     });

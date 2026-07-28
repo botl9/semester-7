@@ -1,7 +1,7 @@
 ---
 title: "Implement an Autoencoder to denoise images"
 experimentNo: 11
-subjectCode: U23CM7L2
+subjectCode: U23CS7L1
 ---
 
 ## Aim

@@ -325,8 +325,8 @@ const syllabus: Record<string, SubjectSyllabus> = {
       },
     ],
   },
-  'U23CM7L2': {
-    code: 'U23CM7L2',
+  'U23CS7L1': {
+    code: 'U23CS7L1',
     units: [],
     experiments: [
       'Create tensors of various dimensions and perform basic tensor operations (addition, subtraction, multiplication, division, matrix multiplication, reshaping, transposition) using TensorFlow',

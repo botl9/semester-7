@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Deep Learning Lab Manuals" user={Astro.locals.user}>
+  <div style="display:flex;flex-direction:column;gap:12px;max-width:600px;">
+    <div>
+      <a href="/dashboard" style="font-size:12px;color:#0000cc;">← Dashboard</a>
+      <h1 class="text-lg font-bold" style="color:var(--win-title);margin-top:4px;">Deep Learning Lab</h1>
+      <p style="font-size:12px;color:#808080;">Lab Manual Downloads</p>
+    </div>
+
+    <div class="win-box" style="padding:12px;">
+      <h2 style="font-size:0.875rem;font-weight:700;margin:0 0 8px;">Lab Manuals</h2>
+      <p style="font-size:12px;color:#000000;margin-bottom:12px;">
+        Download the Deep Learning lab manual in two versions:
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid #d4d0c8;">
+          <span style="font-size:12px;font-weight:bold;">With Code</span>
+          <a href="/subjects/U23CS7L1/manual/DL_Lab_Manual_v2_with_code.pdf" target="_blank" rel="noopener" class="win-button" style="font-size:11px;text-decoration:none;">Download</a>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid #d4d0c8;">
+          <span style="font-size:12px;font-weight:bold;">Code-Free</span>
+          <a href="/subjects/U23CS7L1/manual/DL_Lab_Manual_v2_codefree.pdf" target="_blank" rel="noopener" class="win-button" style="font-size:11px;text-decoration:none;">Download</a>
+        </div>
+      </div>
+    </div>
+
+    <a href="/subjects/U23CS7L1" class="win-button" style="font-size:12px;text-decoration:none;text-align:center;">
+      Open Subject Page
+    </a>
+  </div>
+</BaseLayout>

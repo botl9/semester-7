@@ -1,7 +1,7 @@
 ---
 title: "Implement CNN architectures (LeNet, AlexNet, VGG etc) to classify multi category Satellite images with TensorFlow/Keras; detect and fix overfit/underfit"
 experimentNo: 7
-subjectCode: U23CM7L2
+subjectCode: U23CS7L1
 ---
 
 ## Aim

@@ -1,7 +1,7 @@
 ---
 title: "Design and implement to classify Fashion-MNIST images using MLP with TensorFlow/Keras and check the accuracy"
 experimentNo: 4
-subjectCode: U23CM7L2
+subjectCode: U23CS7L1
 ---
 
 ## Aim

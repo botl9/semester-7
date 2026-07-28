@@ -1,7 +1,7 @@
 ---
 title: "Design and implement a CNN model to classify multi category TIFF images with TensorFlow/Keras and check the accuracy; detect overfit/underfit and apply regularization, dropout etc"
 experimentNo: 6
-subjectCode: U23CM7L2
+subjectCode: U23CS7L1
 ---
 
 ## Aim
