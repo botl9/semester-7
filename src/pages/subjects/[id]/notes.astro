@@ -9,28 +9,48 @@ const userId = Astro.locals.userId;
 
 if (Astro.request.method === 'POST') {
   const contentType = Astro.request.headers.get('content-type') || '';
+  let action = 'create';
+  let noteId: string | null = null;
+  let title: string | null = null;
   let content = '';
 
   if (contentType.includes('application/json')) {
     const body = await Astro.request.json();
+    action = body.action || 'create';
+    noteId = body.noteId || null;
+    title = body.title || null;
     content = body.content || '';
   } else {
     const formData = await Astro.request.formData();
     content = formData.get('content')?.toString() || '';
   }
 
-  const [existing] = await db.select().from(notes).where(
-    and(eq(notes.userId, userId), eq(notes.subjectId, id))
-  );
+  if (action === 'delete') {
+    if (noteId) {
+      await db.delete(notes).where(
+        and(eq(notes.id, noteId), eq(notes.userId, userId))
+      );
+    }
+    return new Response(JSON.stringify({ ok: true }), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 
-  if (existing) {
-    await db.update(notes).set({ content, updatedAt: new Date() }).where(eq(notes.id, existing.id));
+  if (action === 'update' && noteId) {
+    const [existing] = await db.select().from(notes).where(
+      and(eq(notes.id, noteId), eq(notes.userId, userId))
+    );
+    if (existing) {
+      await db.update(notes).set({ title, content, updatedAt: new Date() }).where(eq(notes.id, noteId));
+    }
   } else {
     await db.insert(notes).values({
       id: crypto.randomUUID(),
       userId,
       subjectId: id,
+      title,
       content,
+      createdAt: new Date(),
       updatedAt: new Date(),
     });
   }

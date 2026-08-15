@@ -18,7 +18,7 @@ graph TB
         AT[AssignmentTable]
         TT[TestToggle]
         LE[LabExperimentTable]
-        NE[NotesEditor]
+        NB[NotesBoard]
     end
 
     subgraph "Data Layer"

@@ -93,7 +93,9 @@ export const notes = sqliteTable('notes', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id),
   subjectId: text('subject_id').notNull().references(() => subjects.id),
+  title: text('title'),
   content: text('content').notNull().default(''),
+  createdAt: integer('created_at', { mode: 'timestamp' }),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
 });
 

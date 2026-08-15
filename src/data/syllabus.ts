@@ -4,10 +4,19 @@ export interface Unit {
   topics: string[];
 }
 
+export interface Phase {
+  phaseNo: number;
+  title: string;
+  timeline: string;
+  goal: string;
+  deliverables: string[];
+}
+
 export interface SubjectSyllabus {
   code: string;
   units: Unit[];
   experiments?: string[];
+  phases?: Phase[];
 }
 
 const syllabus: Record<string, SubjectSyllabus> = {
@@ -363,50 +372,91 @@ const syllabus: Record<string, SubjectSyllabus> = {
   },
   'U23CS7P1': {
     code: 'U23CS7P1',
-    units: [
+    units: [],
+    phases: [
       {
-        unitNo: 1,
-        title: 'Project Proposal & Planning',
-        topics: [
-          'Problem identification and literature survey',
-          'Project objectives, scope, and methodology',
-          'Technology stack selection and feasibility study',
+        phaseNo: 0,
+        title: 'Requirements & Planning',
+        timeline: 'Aug 6',
+        goal: 'Finalize all requirements, assign roles, scaffold the repo, confirm the plan.',
+        deliverables: [
+          'plan.md finalized and committed',
+          'Team role files created (Ufraan, Faheem, Abrar)',
+          'GitHub repo live with directory structure',
+          'MVP component scope signed off by all 3 members',
+          '.gitignore and README committed',
         ],
       },
       {
-        unitNo: 2,
-        title: 'System Design & Architecture',
-        topics: [
-          'System architecture diagram and component design',
-          'Database schema design',
-          'API design and data flow',
+        phaseNo: 1,
+        title: 'MVP Component Demo',
+        timeline: 'Aug 6–8',
+        goal: 'Demonstrate 2 working pipeline components live to faculty — prove the project is buildable.',
+        deliverables: [
+          'Component 1: PDF upload → chunking → embeddings → pgvector storage',
+          'Component 2: BM25 vs TF-IDF vs dense retrieval comparison',
+          '3 sample PDFs saved and test queries prepared',
+          'Full 15-min run-through rehearsed, tag v0.1-mvp',
         ],
       },
       {
-        unitNo: 3,
-        title: 'Implementation (Phase 1)',
-        topics: [
-          'Core module implementation',
-          'Database setup and integration',
-          'Basic API endpoints and frontend scaffolding',
+        phaseNo: 2,
+        title: 'System Design & Dual-Indexing',
+        timeline: 'Aug 9–22',
+        goal: 'Architecture finalized, Neo4j knowledge graph operational, ingestion production-ready.',
+        deliverables: [
+          'ADRs written for all 5 major components',
+          'Neo4j Aura instance live with graph extraction → store → search',
+          'Dual-indexing: one upload updates BOTH vector + graph indexes',
+          'Image OCR pipeline for scanned PDFs',
         ],
       },
       {
-        unitNo: 4,
-        title: 'Testing & Validation',
-        topics: [
-          'Unit testing and integration testing',
-          'User acceptance testing',
-          'Performance and security testing',
+        phaseNo: 3,
+        title: 'Retrieval Implementation + Benchmark Setup',
+        timeline: 'Aug 23 – Sep 5',
+        goal: 'All 5 retrieval models implemented and operational; benchmark harness built; QA dataset finalized.',
+        deliverables: [
+          'BM25, TF-IDF, Dense, Word2Vec with a shared search interface',
+          'Hybrid retrieval (weighted fusion + score normalization)',
+          'Cross-encoder reranker (bge-reranker-v2-m3)',
+          'QA dataset (20–30 labeled questions) + full evaluation metrics',
         ],
       },
       {
-        unitNo: 5,
-        title: 'Documentation & Submission',
-        topics: [
-          'Project report writing (IEEE format)',
-          'Presentation preparation and demo',
-          'Code documentation and README',
+        phaseNo: 4,
+        title: 'Agentic Query Planning + Tools + Memory',
+        timeline: 'Sep 6–19',
+        goal: 'Agent loop plans multi-step retrieval, calls college tools, falls back to web search, maintains conversation memory.',
+        deliverables: [
+          'Agent loop end-to-end: plan → execute → generate → stream',
+          '5+ college tools returning structured JSON',
+          'Short-term + long-term memory across sessions',
+          'Web fallback with site:lords.ac.in constraint',
+        ],
+      },
+      {
+        phaseNo: 5,
+        title: 'Feedback + Analytics + Paper Draft',
+        timeline: 'Sep 20 – Oct 3',
+        goal: 'Users rate answers, admins see analytics and knowledge gaps, first full research paper draft written.',
+        deliverables: [
+          'Feedback widget (thumbs up/down + comment)',
+          'Admin analytics dashboard with metrics and charts',
+          'Feedback-driven knowledge-gap suggestions',
+          'Research paper first draft (IEEE, 4–6 pages)',
+        ],
+      },
+      {
+        phaseNo: 6,
+        title: 'Hardening, Paper Finalization & Eval Prep',
+        timeline: 'Oct 4–15',
+        goal: 'Production-quality code, paper finalized, judge handouts ready, internal evaluation prepared.',
+        deliverables: [
+          'Full test suite passing, ≥80% coverage, lint/TS clean',
+          'Frontend on Vercel, backend on Render, smoke test passed',
+          'Paper finalized and submitted',
+          'Judge handout booklets printed, demo rehearsed, tag v1.0.0',
         ],
       },
     ],

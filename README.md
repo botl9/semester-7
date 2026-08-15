@@ -104,7 +104,7 @@ src/
 │   ├── CieEditor.svelte          edit cie1/cie2 marks
 │   ├── LabExperimentTable.svelte experiment checkboxes + resource links + guide column
 │   ├── Notepad.svelte            textarea with localStorage auto-save
-│   ├── NotesEditor.svelte        auto-saving notes with indicator
+│   ├── NotesBoard.svelte          multi-note sticky-note grid with show more/less
 │   ├── PomodoroTimer.svelte      focus/break timer with topic, inline edit, stats
 │   ├── SubjectFilter.svelte      search/filter subjects
 │   ├── SubjectProgressCards.svelte dashboard cards with scores

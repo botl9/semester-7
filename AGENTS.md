@@ -33,6 +33,7 @@ No lint or typecheck scripts configured.
 - **`src/components/AppWindow.svelte`** — Reusable draggable Svelte 5 window wrapper (z-index stacking, close button, `launch-app` custom event listener)
 - **`src/components/Calculator.svelte`** — Basic arithmetic calculator (keyboard + click, inside AppWindow)
 - **`src/components/Notepad.svelte`** — Textarea with localStorage auto-save (500ms debounce), menu bar, status bar
+- **`src/components/NotesBoard.svelte`** — Multi-note sticky-note grid per subject (create/edit/delete via `POST /subjects/[id]/notes` JSON, show-more/less truncation)
 - **`src/components/AboutSystem.svelte`** — Browser/platform/system info dialog
 - **`src/components/PomodoroTimer.svelte`** — Svelte 5 timer with inline-editable minutes, topic input, start/pause/reset, Web Audio beep, actual elapsed tracking, localStorage persistence, today's stats
 - **Path alias**: `@/*` → `src/*`

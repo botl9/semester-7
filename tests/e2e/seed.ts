@@ -166,13 +166,17 @@ async function seed() {
     id: crypto.randomUUID(),
     userId: 'user-1',
     subjectId: 'U23CS701',
+    title: 'Test Note',
     content: '# Test Notes',
+    createdAt: now,
     updatedAt: now,
   }, {
     id: crypto.randomUUID(),
     userId: 'admin-1',
     subjectId: 'U23CS701',
+    title: 'Test Note',
     content: '# Test Notes',
+    createdAt: now,
     updatedAt: now,
   }]);
   console.log('Seeded notes');
