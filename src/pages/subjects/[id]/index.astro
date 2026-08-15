@@ -123,7 +123,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
             <CopySyllabusButton subjectTitle={subject.title} subjectCode={subject.code} units={units} experiments={[]} phases={phases} client:idle />
           </div>
           {hasPhases ? (
-            <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start;">
               {phases.sort((a, b) => a.phaseNo - b.phaseNo).map((p) => (
                 <div style="border:1px solid #d4d0c8;padding:6px 7px;font-size:11px;">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
@@ -139,7 +139,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
               ))}
             </div>
           ) : units.length > 0 ? (
-            <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start;">
               {units.sort((a, b) => a.unitNo - b.unitNo).map((u) => (
                 <div style="border:1px solid #d4d0c8;padding:5px 7px;font-size:11px;">
                   <span style="color:#000080;font-weight:bold;">Unit {u.unitNo}</span>
