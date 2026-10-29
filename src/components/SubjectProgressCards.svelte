@@ -71,7 +71,7 @@
     </p>
   {:else}
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">
-      {#each filtered as { subject, cieComponent, bestAssignAvg, bestTestAvg, internalTotal } (subject.id)}
+      {#each filtered as { subject, cieComponent, bestAssignAvg, bestTestAvg, internalTotal, thing1, thing2 } (subject.id)}
         <a
           href={`/subjects/${subject.id}`}
           class="win-box"
@@ -102,6 +102,9 @@
           <div style="display:flex;justify-content:space-between;font-size:11px;color:#000000;margin-top:4px;padding-top:4px;border-top:1px dotted #808080;">
             <span style="font-weight:bold;">Internal Total</span>
             <span style="font-weight:bold;">{internalTotal}/40</span>
+          </div>
+          <div style="font-size:10px;color:#808080;margin-top:2px;">
+            T1 {thing1?.filled ? thing1.total.toFixed(1) : '—'} · T2 {thing2?.filled ? thing2.total.toFixed(1) : '—'}
           </div>
         </a>
       {/each}

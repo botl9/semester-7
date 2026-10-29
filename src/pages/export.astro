@@ -2,6 +2,8 @@
 import { db } from '../lib/db';
 import { subjects, cieMarks, assignments, surpriseTests, ytLinks, resources } from '../../db/schema';
 import { eq, and } from 'drizzle-orm';
+import { scoreInternal } from '../lib/scoring';
+import { getSyllabus } from '../data/syllabus';
 
 const userId = Astro.locals.userId;
 
@@ -20,6 +22,9 @@ function bestTwoAvg(items: { marks: number | null }[]): number {
 let csv = 'Subject Code,Subject Title,Credits,Category,CIE1/20,CIE2/20,CIE Component/20,AT Best2 Avg/10,ST Best2 Avg/10,Internal Total/40,Assignment Marks,Tests Attended\n';
 
 for (const subject of allSubjects) {
+  // Labs and the project have no CIE/assignment/surprise-test marks to export.
+  if (subject.category === 'PROJ' || (getSyllabus(subject.id)?.experiments?.length ?? 0) > 0) continue;
+
   const cie = await db.select().from(cieMarks).where(
     and(eq(cieMarks.userId, userId), eq(cieMarks.subjectId, subject.id))
   );
@@ -47,7 +52,7 @@ for (const subject of allSubjects) {
   const testsAttended = tests.filter((t) => t.attended).length;
   const bestTestAvg = bestTwoAvg(tests).toFixed(1);
 
-  const internalTotal = (parseFloat(cieComponent) + parseFloat(bestAssignAvg) + parseFloat(bestTestAvg)).toFixed(1);
+  const internalTotal = scoreInternal(cie, assignList, tests).internalTotal.toFixed(1);
 
   csv += subject.code + ',"' + subject.title + '",' + subject.credits + ',' + subject.category + ','
     + cie1Marks + ',' + cie2Marks + ','

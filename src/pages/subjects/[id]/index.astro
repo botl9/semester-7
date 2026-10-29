@@ -8,6 +8,7 @@ import LabExperimentTable from '../../../components/LabExperimentTable.svelte';
 import EmptyState from '../../../components/EmptyState.astro';
 import CopySyllabusButton from '../../../components/CopySyllabusButton.svelte';
 import { getSyllabus } from '../../../data/syllabus';
+import { scoreInternal } from '../../../lib/scoring';
 import { db } from '../../../lib/db';
 import { subjects, cieMarks, assignments, surpriseTests, ytLinks, resources, notes, events } from '../../../../db/schema';
 import { eq, and, desc } from 'drizzle-orm';
@@ -26,7 +27,7 @@ const isLab = experiments.length > 0;
 const isProject = subject.category === 'PROJ';
 const hasPhases = phases.length > 0;
 
-const cie = isLab || isProject ? [] : await db.select().from(cieMarks).where(
+const cie = await db.select().from(cieMarks).where(
   and(eq(cieMarks.userId, userId), eq(cieMarks.subjectId, id))
 );
 const cie1 = cie?.find((c) => c.examNo === 1);
@@ -60,7 +61,7 @@ const bestTestAvg = bestTestMarks.length > 0
   ? bestTestMarks.reduce((s, m) => s + m, 0) / bestTestMarks.length
   : 0;
 
-const internalTotal = isLab || isProject ? 0 : cieComponent + bestAssignAvg + bestTestAvg;
+const { thing1, thing2, internalTotal } = scoreInternal(cie, assignList, tests);
 
 const yt = await db.select().from(ytLinks).where(
   and(eq(ytLinks.userId, userId), eq(ytLinks.subjectId, id))
@@ -112,6 +113,12 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
                 <a href="/subjects/U23CS7L1/manual/DL_Lab_Manual_v2_with_code.pdf" target="_blank" rel="noopener" style="font-size:11px;background:#ffffff;padding:2px 8px;border:1px outset #ffffff;text-decoration:none;color:#000080;font-weight:bold;">Download (with Code)</a>
                 <a href="/subjects/U23CS7L1/manual/DL_Lab_Manual_v2_codefree.pdf" target="_blank" rel="noopener" style="font-size:11px;background:#ffffff;padding:2px 8px;border:1px outset #ffffff;text-decoration:none;color:#000080;font-weight:bold;">Download (Code-Free)</a>
               </div>
+            </div>
+          )}
+          {isLab && cie1 && (
+            <div style="margin-bottom:10px;padding:6px 8px;background:#000080;color:#ffffff;display:flex;align-items:baseline;gap:8px;">
+              <span style="font-size:12px;font-weight:bold;">CIE Internal: {cie1.marksObtained} / {cie1.maxMarks}</span>
+              <span style="font-size:11px;opacity:0.8;">(Day-to-day 15 + Lab CIE 10)</span>
             </div>
           )}
           <LabExperimentTable experiments={experiments} subjectId={id} client:idle />
@@ -318,7 +325,7 @@ const daysUntil = (date: Date) => Math.ceil((date.getTime() - Date.now()) / (100
           Internal Total: {internalTotal.toFixed(1)} / 40
         </span>
         <span style="font-size:11px;margin-left:12px;opacity:0.8;">
-          (CIE {cieComponent.toFixed(1)} + AT {bestAssignAvg.toFixed(1)} + ST {bestTestAvg.toFixed(1)})
+          (Thing 1 {thing1.filled ? thing1.total.toFixed(1) : '—'}/40 + Thing 2 {thing2.filled ? thing2.total.toFixed(1) : '—'}/40)
         </span>
       </div>
       </>

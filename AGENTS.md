@@ -40,16 +40,20 @@ No lint or typecheck scripts configured.
 - **License**: AGPL-3.0 (see LICENSE)
 
 ## Scoring (Theory Subjects Only)
-- CIE = `Average(CIE1, CIE2)` — each out of 20
-- Assignments = `Average(best 2 of 3)` — each out of 10
-- Surprise Tests = `Average(best 2 of 3)` — each out of 10
-- **Internal Total** = CIE + AT avg + ST avg = **out of 40**
+- Internal marks are **two things, each out of 40, averaged**:
+  - Thing 1 = CIE1 (out of 20) + Assignment 1 (out of 10) + Surprise Test 1 (out of 10)
+  - Thing 2 = CIE2 (out of 20) + Assignment 2 (out of 10) + Surprise Test 2 (out of 10)
+- Assignment 3 / Surprise Test 3 are optional attempts: the third replaces the weaker cycle (or fills a missing one), i.e. "best 2 of 3"
+- `src/lib/scoring.ts` (`scoreInternal`) is the single implementation — used by `/api/subject-progress`, the subject page, and `/export`
+- `scripts/check-scoring.ts` asserts it still equals the old `avg(CIE) + best2(AT) + best2(ST)` math (run with `npx tsx scripts/check-scoring.ts`)
+- Incomplete data averages only over the things that have marks, so a half-filled subject no longer reads 40/40
 - SEE (60 marks) is tracked only as scheduled dates, not as marks
 - Displayed per-subject on dashboard cards, chart, and subject detail page
 
 ## Lab Pages
 - Lab subjects (`U23CS7L1`, `U23CS7L2`) use the same subject page template with conditional rendering
 - **No** assignments, surprise tests, CIE marks, or internal total shown for labs
+- **Lab internal marks** (day-to-day 15 + lab CIE 10 = 25) are stored as a `cie_marks` row with `examNo: 1` and `maxMarks: 25`, shown read-only on the lab page (not DC/CIE-editable, excluded from dashboard/internal totals)
 - **Experiment tracking**: per-experiment checkboxes for Learned / Record Written / Observation Written (stored per-user in `lab_experiments` table)
 - **Resources** (admin-managed, shared across all users):
   - `public/subjects/{code}/resources.json` — enables/disables PDFs and stores GitHub links

@@ -1,6 +1,8 @@
 import { db } from '../../lib/db';
 import { subjects, cieMarks, assignments, surpriseTests, events } from '../../../db/schema';
 import { eq, and } from 'drizzle-orm';
+import { scoreInternal } from '../../lib/scoring';
+import { getSyllabus } from '../../data/syllabus';
 
 export const prerender = false;
 
@@ -27,8 +29,11 @@ export async function GET({ locals }: { locals: App.Locals }) {
       const cie = await db.select().from(cieMarks).where(
         and(eq(cieMarks.userId, userId), eq(cieMarks.subjectId, subject.id))
       );
-      const cie1 = cie.find((c) => c.examNo === 1);
-      const cie2 = cie.find((c) => c.examNo === 2);
+      // Labs and the project track no CIE/assignment/surprise-test scoring.
+      const isLab = subject.category === 'PROJ' || (getSyllabus(subject.id)?.experiments?.length ?? 0) > 0;
+
+      const cie1 = isLab ? undefined : cie.find((c) => c.examNo === 1);
+      const cie2 = isLab ? undefined : cie.find((c) => c.examNo === 2);
 
       const cie1Marks = cie1?.marksObtained ?? null;
       const cie2Marks = cie2?.marksObtained ?? null;
@@ -39,14 +44,18 @@ export async function GET({ locals }: { locals: App.Locals }) {
       const assignList = await db.select().from(assignments).where(
         and(eq(assignments.userId, userId), eq(assignments.subjectId, subject.id))
       );
-      const bestAssignAvg = bestTwoAvg(assignList);
+      const bestAssignAvg = isLab ? 0 : bestTwoAvg(assignList);
 
       const tests = await db.select().from(surpriseTests).where(
         and(eq(surpriseTests.userId, userId), eq(surpriseTests.subjectId, subject.id))
       );
-      const bestTestAvg = bestTwoAvg(tests);
+      const bestTestAvg = isLab ? 0 : bestTwoAvg(tests);
 
-      const internalTotal = cieComponent + bestAssignAvg + bestTestAvg;
+      const { thing1, thing2, internalTotal } = scoreInternal(
+        isLab ? [] : cie,
+        isLab ? [] : assignList,
+        isLab ? [] : tests
+      );
 
       const subjectEvents = await db.select().from(events).where(
         eq(events.subjectId, subject.id)
@@ -64,6 +73,8 @@ export async function GET({ locals }: { locals: App.Locals }) {
         bestAssignAvg: Math.round(bestAssignAvg * 10) / 10,
         bestTestAvg: Math.round(bestTestAvg * 10) / 10,
         internalTotal: Math.round(internalTotal * 10) / 10,
+        thing1: { total: thing1.total, filled: thing1.filled },
+        thing2: { total: thing2.total, filled: thing2.filled },
         nextEvent: nextEvent ? { title: nextEvent.title, date: nextEvent.date.toISOString() } : null,
       };
     })

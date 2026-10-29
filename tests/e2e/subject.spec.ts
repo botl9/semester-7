@@ -4,7 +4,7 @@ test.describe('Subject Page', () => {
   test('theory subject page loads with correct title', async ({ page }) => {
     await page.goto('/subjects/U23CS701');
     await expect(page.getByRole('heading', { name: 'Distributed Systems' })).toBeVisible();
-    await expect(page.getByText('U23CS701')).toBeVisible();
+    await expect(page.getByText('U23CS701').first()).toBeVisible();
   });
 
   test('lab subject page loads with experiment table', async ({ page }) => {
@@ -67,7 +67,7 @@ test.describe('Subject Page', () => {
     await expect(page.getByRole('heading', { name: 'Major Project' })).toBeVisible();
     await expect(page.getByText('Phases', { exact: true })).toBeVisible();
     await expect(page.getByText('Phase 0', { exact: true })).toBeVisible();
-    await expect(page.getByText('Requirements & Planning')).toBeVisible();
+    await expect(page.getByText('Requirements & Planning').first()).toBeVisible();
     await expect(page.getByText('Phase 6', { exact: true })).toBeVisible();
     await expect(page.getByText('Assignments', { exact: true })).toHaveCount(0);
     await expect(page.getByText('Surprise Tests', { exact: true })).toHaveCount(0);
