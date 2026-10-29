@@ -14,18 +14,23 @@ const preselectedSubjectId = Astro.url.searchParams.get('subjectId');
 const preselectedSubject = preselectedSubjectId ? allSubjects.find(s => s.id === preselectedSubjectId) : null;
 
 if (Astro.request.method === 'POST') {
-  const formData = await Astro.request.formData();
+  const isJson = (Astro.request.headers.get('content-type') || '').includes('application/json');
+  const body = isJson ? await Astro.request.json() : null;
+  const formData = isJson ? null : await Astro.request.formData();
+  const field = (key: string) => (isJson ? body?.[key] : formData?.get(key)?.toString());
   const input = {
-    subjectId: formData.get('subjectId')?.toString(),
-    examNo: parseInt(formData.get('examNo')?.toString() || '0'),
-    marksObtained: parseFloat(formData.get('marksObtained')?.toString() || 'NaN'),
-    maxMarks: parseFloat(formData.get('maxMarks')?.toString() || '20'),
-    date: formData.get('date')?.toString(),
+    subjectId: field('subjectId'),
+    examNo: parseInt(String(field('examNo') ?? '0')),
+    marksObtained: parseFloat(String(field('marksObtained') ?? 'NaN')),
+    maxMarks: parseFloat(String(field('maxMarks') ?? '20')),
+    date: field('date'),
   };
 
   const parsed = cieMarksSchema.safeParse(input);
   if (!parsed.success) {
-    setToastCookie(Astro.cookies, parsed.error.issues[0].message, 'error');
+    const message = parsed.error.issues[0].message;
+    if (isJson) return new Response(JSON.stringify({ error: message }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+    setToastCookie(Astro.cookies, message, 'error');
     return Astro.redirect(`/marks/add?subjectId=${preselectedSubjectId || ''}`);
   }
 
@@ -47,6 +52,7 @@ if (Astro.request.method === 'POST') {
       date: new Date(date),
     });
   }
+  if (isJson) return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } });
   setToastCookie(Astro.cookies, 'Marks saved');
   return Astro.redirect(`/subjects/${subjectId}`);
 }
